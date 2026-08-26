@@ -2,10 +2,14 @@ harness:
   name: workspaces
   subdomain: workspaces
   service:
-     port: 8080
-     auto: true
-     name: workspaces
-  secured: false
+    port: 8080
+    auto: true
+    name: workspaces
+  # The gatekeeper fronts the application; every publicly reachable path is
+  # white-listed below. White-listed requests are proxied with the client's
+  # Authorization header intact, which is what lets the API keep returning
+  # owner-specific results on the public listing endpoints.
+  secured: true
   sentry: true
   livenessProbe:
     path: /api/live
@@ -20,11 +24,9 @@ harness:
     initialDelaySeconds: 10
     periodSeconds: 15
     timeoutSeconds: 5
-  # The server runs 4 gunicorn workers loading a heavy connexion/SQLAlchemy app
-  # and can take well over the ~50s liveness window to start serving — more so
-  # under the CPU contention of a spot-node reschedule storm. Without a startup
-  # probe, liveness kills it mid-boot and it crash-loops. Give it up to ~300s
-  # (30 x 10s) to come up before liveness/readiness apply.
+  # Boot is faster than the old connexion/SQLAlchemy stack, but the first start
+  # after a spot-node reschedule storm still contends for CPU, and liveness
+  # killing the pod mid-boot puts it in a crash loop. Keep a generous window.
   startupProbe:
     path: /api/live
     initialDelaySeconds: 10
@@ -34,17 +36,27 @@ harness:
   deployment:
     auto: true
     port: 8080
+    extraContainers:
+      run-migrations:
+        auto: true
+        initContainer: true
+        command: [python, manage.py, locked_migrate, --fake-initial]
+        # Required: without it the container gets no volumeMounts, so
+        # /opt/cloudharness/resources/allvalues.yaml is missing, the settings
+        # silently fall back to sqlite and the real database is never migrated.
+        shareVolume: true
     volume:
       name: workspaces-images
       size: 4G
-      mountpath: /usr/src/app/workspaces/static/workspaces
+      # The volume holds the per-workspace image folders. Mounted inside
+      # MEDIA_ROOT (/usr/src/app/persistent) under `workspaces`, so the paths
+      # stored in the database keep resolving unchanged.
+      mountpath: /usr/src/app/persistent/workspaces
     resources:
       requests:
         memory: 512Mi
         cpu: 100m
       limits:
-        # Raised 512Mi -> 1Gi: the app's steady-state RSS sits at ~490Mi, so a
-        # 512Mi limit caused recurring OOMKills (exit 137) under load.
         memory: 1Gi
   quotas:
     # sets the max number of workspaces per user
@@ -57,7 +69,7 @@ harness:
   dependencies:
     build:
       - cloudharness-base
-      - cloudharness-flask
+      - cloudharness-django
     soft:
       - events
       - workflows
@@ -66,6 +78,9 @@ harness:
     hard:
       - argo
       - accounts
+      - common
+  use_services:
+    - name: common
   database:
     auto: false
     name: workspaces-postgres-host
@@ -75,23 +90,88 @@ harness:
     initialdb: workspaces
     user: workspace
     password: secret
+    # cloudharness_django reads the credentials under these keys.
+    pass: secret
+    postgres:
+      initialdb: workspaces
     datavolume: /opt/data/
     pgdata: /opt/data/pgdata
     resources:
       requests:
         memory: 128Mi
         cpu: 20m
-      limits:          
+      limits:
         memory: "256Mi"
         cpu: "2000m"
+  uri_role_mapping:
+    # --- anonymous access, relied on by the portal's public pages ---
+    - uri: /api/live
+      white-listed: true
+    - uri: /api/ready
+      white-listed: true
+    - uri: /api/openapi.json
+      white-listed: true
+    - uri: /api/docs
+      white-listed: true
+    - uri: /api/docs/*
+      white-listed: true
+    - uri: /api/workspace
+      methods: [GET]
+      white-listed: true
+    - uri: /api/workspace/*
+      methods: [GET]
+      white-listed: true
+    - uri: /api/osbrepository
+      methods: [GET]
+      white-listed: true
+    - uri: /api/osbrepository/*
+      methods: [GET]
+      white-listed: true
+    - uri: /api/tag
+      methods: [GET]
+      white-listed: true
+    - uri: /api/tag/*
+      methods: [GET]
+      white-listed: true
+    # --- thumbnails and gallery images, served from the app root ---
+    - uri: /workspaces/*
+      methods: [GET]
+      white-listed: true
+    - uri: /repositories/*
+      methods: [GET]
+      white-listed: true
+    - uri: /media/*
+      methods: [GET]
+      white-listed: true
+    - uri: /static/*
+      methods: [GET]
+      white-listed: true
+    # --- privileged interfaces ---
+    - uri: /admin/*
+      roles: [administrator]
+    - uri: /prometheus/*
+      roles: [administrator]
+    # --- everything else requires a logged in user; the API itself decides
+    # --- what that user is allowed to do. Deliberately no `require-any-role`:
+    # --- existing accounts hold none of the workspaces client roles, so
+    # --- role-gating here would lock every current user out of writing.
+    - uri: /*
+      roles: []
   test:
+    api:
+      enabled: true
+      autotest: true
+      checks: [all]
+      runParams:
+        - "--hypothesis-max-examples=5"
+        - "--hypothesis-suppress-health-check=filter_too_much"
     unit:
       enabled: true
       commands:
-      - pip install -r /usr/src/app/test-requirements.txt
-      - pytest /usr/src/app/
-workspace_size: 2Gi
+        - pip install -r /usr/src/app/test-requirements.txt
+        - python /usr/src/app/manage.py test workspaces
 
+workspace_size: 2Gi
 
 sentry:
   dsn: https://fc2326dc50e34ac2b7188130e173f002@o4506739169951744.ingest.us.sentry.io/4506758817382400

@@ -1,0 +1,12 @@
+# Local development artefacts: the sqlite database and any uploaded media.
+persistent/*
+!persistent/.gitkeep
+
+# collectstatic output (STATIC_ROOT), produced during the image build.
+static/*
+!static/www/
+static/www/*
+!static/www/.gitkeep
+
+*.egg-info
+__pycache__/

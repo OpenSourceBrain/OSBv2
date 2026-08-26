@@ -1,0 +1,2 @@
+# Only needed to run the test suite, not by the application itself.
+responses>=0.22.0

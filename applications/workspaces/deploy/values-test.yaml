@@ -1,0 +1,7 @@
+harness:
+  accounts:
+    users:
+      - username: workspaces
+        email: workspaces@testuser.com
+        clientRoles: []
+        realmRoles: []
