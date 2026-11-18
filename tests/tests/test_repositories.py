@@ -21,7 +21,6 @@ Tests
 """
 
 import logging
-import time
 import uuid
 
 import pytest
@@ -69,7 +68,6 @@ class TestRepositories:
         repos_page = RepositoriesPage(driver)
         repos_page.navigate(base_url)
         repos_page.wait_for_repositories_list()
-        time.sleep(2)
 
         # Click the first repository card/link.
         repos_page.click_first_repository()
@@ -101,7 +99,6 @@ class TestRepositories:
         repos_page = RepositoriesPage(driver)
         repos_page.navigate(base_url)
         repos_page.wait_for_repositories_list()
-        time.sleep(2)
         repos_page.click_first_repository()
 
         repo_detail = RepositoryPage(driver)
@@ -131,7 +128,6 @@ class TestRepositories:
         repos_page = RepositoriesPage(driver)
         repos_page.navigate(base_url)
         repos_page.wait_for_repositories_list()
-        time.sleep(2)
         repos_page.click_first_repository()
 
         repo_detail = RepositoryPage(driver)
@@ -182,8 +178,7 @@ class TestRepositories:
         repos_page.fill_repository_name(repo_name)
 
         repos_page.click_add_repository()
-
-        time.sleep(3)
+        repos_page.wait_for_repositories_list()
 
         # Verify we're back on repositories listing.
         assert "/repositories" in driver.current_url, (
@@ -236,7 +231,7 @@ class TestRepositories:
         try:
             repos_page.click_first_repository()
         except RuntimeError:
-            pytest.skip("No repository detail links found — API may be down.")
+            pytest.xfail("No repository detail links found — API may be down.")
 
         repo_detail = RepositoryPage(driver)
         repo_detail.wait_for_page_loaded()
@@ -278,7 +273,7 @@ class TestRepositories:
         try:
             repos_page.click_first_repository()
         except RuntimeError:
-            pytest.skip("No repository detail links found — API may be down.")
+            pytest.xfail("No repository detail links found — API may be down.")
 
         repo_detail = RepositoryPage(driver)
         repo_detail.wait_for_page_loaded()
@@ -286,10 +281,12 @@ class TestRepositories:
         # Select all files.
         try:
             repo_detail.select_all_files()
-            time.sleep(1)
-            logger.info("All files selected in repository tree.")
         except Exception:
             logger.warning("Could not select all files.")
+
+        rows = repo_detail.get_file_tree_rows()
+        assert rows, "Repository file tree should have at least one row."
+        logger.info("All files selected in repository tree.")
 
         # Click "New workspace from selection".
         repo_detail.click_new_workspace_from_selection()
@@ -307,7 +304,7 @@ class TestRepositories:
             )
             logger.info("Workspace editor opened from repository selection.")
         except Exception:
-            pytest.skip("Workspace editor did not appear — API may be down.")
+            pytest.xfail("Workspace editor did not appear — API may be down.")
 
     def test_create_workspace_without_file_selection(self, driver, base_url, authenticated_user):
         """
@@ -333,7 +330,7 @@ class TestRepositories:
         try:
             repos_page.click_first_repository()
         except RuntimeError:
-            pytest.skip("No repository detail links found — API may be down.")
+            pytest.xfail("No repository detail links found — API may be down.")
 
         repo_detail = RepositoryPage(driver)
         repo_detail.wait_for_page_loaded()
@@ -344,10 +341,9 @@ class TestRepositories:
         # Wait for "No files selected" confirmation dialog.
         try:
             repo_detail.wait_for_no_files_dialog()
-            time.sleep(1)
             repo_detail.confirm_create_workspace()
             logger.info("Confirmed workspace creation without file selection.")
         except Exception:
             logger.info("'No files selected' dialog did not appear — API may handle this differently.")
 
-        time.sleep(2)
+        repos_page.wait_for_repositories_list()
