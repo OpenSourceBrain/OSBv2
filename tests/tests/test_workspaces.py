@@ -22,7 +22,6 @@ after the test run.
 """
 
 import logging
-import time
 import uuid
 
 import pytest
@@ -109,26 +108,15 @@ class TestWorkspaces:
 
         # Step 5: Wait for the workspace to appear in the listing.
         # The dialog closes and the page refreshes.
-        time.sleep(3)
         home.wait_for_workspaces_list()
         home.click_all_your_workspaces_tab()
-        time.sleep(2)
+        home.wait_for_workspaces_list()
 
-        # Find the newly created workspace by aria-label.
-        from selenium.webdriver.support.ui import WebDriverWait
-        from selenium.webdriver.support import expected_conditions as EC
-
-        try:
-            WebDriverWait(driver, 15).until(
-                EC.presence_of_element_located(
-                    ("css selector", f'a[aria-label="{workspace_name}"]')
-                )
-            )
-            logger.info("Created workspace '%s' appeared in listing.", workspace_name)
-        except Exception:
-            pytest.fail(
-                f"Could not find workspace '{workspace_name}' in listing."
-            )
+        # The newly created workspace must be listed by name.
+        assert home.is_workspace_listed(workspace_name), (
+            f"Could not find workspace '{workspace_name}' in listing."
+        )
+        logger.info("Created workspace '%s' appeared in listing.", workspace_name)
 
     def test_view_workspace_detail(self, driver, base_url):
         """
@@ -162,78 +150,56 @@ class TestWorkspaces:
         assert name, "Workspace name heading should not be empty."
         logger.info("Workspace detail page loaded: '%s'.", name)
 
-    def test_delete_workspace(self, driver, base_url, authenticated_user):
+    def test_delete_workspace(
+        self, driver, base_url, authenticated_user, workspace_factory
+    ):
         """
-        Delete a selenium-test-* workspace.
+        Delete a workspace created by ``workspace_factory``.
 
         Steps
         -----
-        1. Navigate to "My workspaces" tab.
-        2. Find any workspace whose name starts with ``selenium-test-``.
-           (If none exist from a prior test run, skip gracefully.)
-        3. Open its detail page.
-        4. Delete it via the actions menu.
-        5. Confirm deletion.
-        6. Verify the workspace is gone.
+        1. Navigate to the "My workspaces" tab.
+        2. Open the fixture-created workspace.
+        3. Delete it via the actions menu.
+        4. Confirm deletion.
+        5. Verify the workspace is gone.
         """
+        workspace_name = workspace_factory
+
         driver.get(base_url)
         home = HomePage(driver)
         home.wait_for_workspaces_list()
         home.click_all_your_workspaces_tab()
-        time.sleep(2)
+        home.wait_for_workspaces_list()
 
-        # Find selenium-test workspaces to clean up.
-        try:
-            selenium_test_cards = driver.find_elements(
-                "css selector",
-                'a[aria-label*="selenium-test-"]',
-            )
-        except Exception:
-            selenium_test_cards = []
+        logger.info("Deleting workspace: '%s'.", workspace_name)
+        home.click_workspace_by_name(workspace_name)
 
-        if not selenium_test_cards:
-            logger.info("No selenium-test workspaces to delete — skipping.")
-            return
+        workspace_page = WorkspacePage(driver)
+        workspace_page.wait_for_page_loaded()
 
-        logger.info(
-            "Found %d selenium-test workspace(s) to delete.",
-            len(selenium_test_cards),
+        # Open actions menu → delete.
+        workspace_page.open_actions_menu()
+        workspace_page.click_delete_workspace()
+
+        # Confirm deletion.
+        workspace_page.confirm_delete()
+
+        # Back on the listing page; the workspace must be gone.
+        driver.get(base_url)
+        home = HomePage(driver)
+        home.wait_for_workspaces_list()
+        home.click_all_your_workspaces_tab()
+        home.wait_for_workspaces_list()
+
+        assert not home.is_workspace_listed(workspace_name), (
+            f"Workspace '{workspace_name}' should have been deleted."
         )
+        logger.info("Workspace '%s' deleted successfully.", workspace_name)
 
-        # Delete each one.
-        for card in selenium_test_cards:
-            workspace_name = card.get_attribute("aria-label")
-            logger.info("Deleting workspace: '%s'.", workspace_name)
-            card.click()
-
-            workspace_page = WorkspacePage(driver)
-            workspace_page.wait_for_page_loaded()
-
-            # Open actions menu → delete.
-            workspace_page.open_actions_menu()
-            workspace_page.click_delete_workspace()
-
-            # Confirm deletion.
-            workspace_page.confirm_delete()
-            time.sleep(2)
-
-            # Back on listing page.
-            driver.get(base_url)
-            home = HomePage(driver)
-            home.wait_for_workspaces_list()
-            home.click_all_your_workspaces_tab()
-            time.sleep(2)
-
-        # Verify no selenium-test workspaces remain.
-        remaining = driver.find_elements(
-            "css selector", 'a[aria-label*="selenium-test-"]'
-        )
-        assert len(remaining) == 0, (
-            f"Expected 0 selenium-test workspaces, found {len(remaining)}."
-        )
-        logger.info("All selenium-test workspaces deleted successfully.")
-
-    def test_clone_workspace(self, driver, base_url, authenticated_user):
+    def test_clone_workspace(
+        self, driver, base_url, authenticated_user, workspace_factory
+    ):
         """
         Clone an existing workspace and verify the clone succeeds.
 
@@ -253,11 +219,8 @@ class TestWorkspaces:
         home = HomePage(driver)
         home.wait_for_workspaces_list()
 
-        # Navigate to a workspace detail page.
-        try:
-            home.click_first_workspace()
-        except RuntimeError:
-            pytest.skip("No workspace cards found — API may be down.")
+        # Navigate to the fixture-created workspace's detail page.
+        home.click_workspace_by_name(workspace_factory)
 
         workspace_page = WorkspacePage(driver)
         workspace_page.wait_for_page_loaded()
@@ -271,7 +234,7 @@ class TestWorkspaces:
             workspace_page.wait_for_clone_snackbar()
         except Exception:
             logger.warning("Clone snackbar did not appear — API may be down or quota exceeded.")
-            pytest.skip("Clone may have failed — API unavailable or quota exceeded.")
+            pytest.xfail("Clone may have failed — API unavailable or quota exceeded.")
 
         # Step 4: Open the cloned workspace.
         workspace_page.click_open_cloned_workspace()
@@ -283,7 +246,9 @@ class TestWorkspaces:
         )
         logger.info("Cloned workspace loaded successfully.")
 
-    def test_edit_workspace(self, driver, base_url, authenticated_user):
+    def test_edit_workspace(
+        self, driver, base_url, authenticated_user, workspace_factory
+    ):
         """
         Edit a workspace's name and visibility, then save.
 
@@ -299,10 +264,7 @@ class TestWorkspaces:
         home = HomePage(driver)
         home.wait_for_workspaces_list()
 
-        try:
-            home.click_first_workspace()
-        except RuntimeError:
-            pytest.skip("No workspace cards found — API may be down.")
+        home.click_workspace_by_name(workspace_factory)
 
         workspace_page = WorkspacePage(driver)
         workspace_page.wait_for_page_loaded()
@@ -333,7 +295,9 @@ class TestWorkspaces:
             f"Expected the saved workspace name '{new_name}'."
         )
 
-    def test_make_workspace_public(self, driver, base_url, authenticated_user):
+    def test_make_workspace_public(
+        self, driver, base_url, authenticated_user, workspace_factory
+    ):
         """
         Make a workspace public via the actions menu.
 
@@ -351,10 +315,7 @@ class TestWorkspaces:
         home = HomePage(driver)
         home.wait_for_workspaces_list()
 
-        try:
-            home.click_first_workspace()
-        except RuntimeError:
-            pytest.skip("No workspace cards found — API may be down.")
+        home.click_workspace_by_name(workspace_factory)
 
         workspace_page = WorkspacePage(driver)
         workspace_page.wait_for_page_loaded()
@@ -365,7 +326,7 @@ class TestWorkspaces:
         try:
             workspace_page.click_make_public()
         except Exception:
-            pytest.skip("'Make public' not available — workspace may already be public.")
+            pytest.xfail("'Make public' not available — workspace may already be public.")
 
         # The now-public workspace must show up on the Public tab.
         driver.get(base_url)
@@ -378,7 +339,9 @@ class TestWorkspaces:
             f"Workspace '{name}' should be listed on the Public tab."
         )
 
-    def test_make_workspace_private(self, driver, base_url, authenticated_user):
+    def test_make_workspace_private(
+        self, driver, base_url, authenticated_user, workspace_factory
+    ):
         """
         Make a workspace private via the actions menu.
 
@@ -395,10 +358,7 @@ class TestWorkspaces:
         home = HomePage(driver)
         home.wait_for_workspaces_list()
 
-        try:
-            home.click_first_workspace()
-        except RuntimeError:
-            pytest.skip("No workspace cards found — API may be down.")
+        home.click_workspace_by_name(workspace_factory)
 
         workspace_page = WorkspacePage(driver)
         workspace_page.wait_for_page_loaded()
@@ -409,7 +369,7 @@ class TestWorkspaces:
         try:
             workspace_page.click_make_private()
         except Exception:
-            pytest.skip("'Make private' not available.")
+            pytest.xfail("'Make private' not available.")
 
         # The now-private workspace must disappear from the Public tab.
         driver.get(base_url)

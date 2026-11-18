@@ -45,6 +45,7 @@ import logging
 import os
 import sys
 import shutil
+import uuid
 
 import pytest
 from selenium import webdriver
@@ -61,6 +62,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import APP_URL, PAGE_LOAD_TIMEOUT, WORKSPACE_LOAD_TIMEOUT
 from pages.home_page import HomePage
+from pages.workspace_page import WorkspacePage
 
 logging.basicConfig(
     level=logging.INFO,
@@ -166,6 +168,56 @@ def home_page(driver) -> HomePage:
     browser session persists.
     """
     return HomePage(driver)
+
+
+@pytest.fixture(scope="function")
+def workspace_factory(driver, base_url, authenticated_user):
+    """
+    Create a uniquely named workspace and delete it during teardown.
+
+    Function-scoped so parallel test workers stay isolated.  Yields the
+    generated workspace name.
+    """
+    driver.get(base_url)
+    home = HomePage(driver)
+    home.wait_for_workspaces_list()
+
+    home.click_create_new_button()
+    home.select_create_workspace_from_menu()
+    home.wait_for_template_toolbox()
+    home.click_template("#data-analysis")
+    home.wait_for_create_workspace_form()
+
+    name = f"selenium-test-{uuid.uuid4().hex[:8]}"
+    home.fill_workspace_name(name)
+    home.fill_workspace_description("Created by automated Selenium tests.")
+    home.click_create_workspace_submit()
+    home.wait_for_workspaces_list()
+
+    yield name
+
+    # Teardown: delete the workspace, tolerating one that is already gone.
+    try:
+        driver.get(base_url)
+        home.wait_for_workspaces_list()
+        home.click_all_your_workspaces_tab()
+
+        opened = False
+        for card in home.get_workspace_cards():
+            if card.get_attribute("aria-label") == name:
+                card.click()
+                opened = True
+                break
+        if not opened:
+            return
+
+        workspace_page = WorkspacePage(driver)
+        workspace_page.wait_for_page_loaded()
+        workspace_page.open_actions_menu()
+        workspace_page.click_delete_workspace()
+        workspace_page.confirm_delete()
+    except Exception as exc:
+        logger.info("Workspace '%s' already deleted or not deletable: %s", name, exc)
 
 
 # ==========================================================================
