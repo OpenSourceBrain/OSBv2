@@ -262,5 +262,36 @@ DIALOG_TITLE = "h2.MuiDialogTitle-root"
 # Cancel button (XPath for generality).
 CANCEL_BTN = '//button[contains(., "Cancel")]'
 
+# ---------------------------------------------------------------------------
+# Negative-path and dialog helpers (backlog Phase 1)
+# ---------------------------------------------------------------------------
+
+# Authentication error surfaces: Keycloak renders its feedback as
+# ``#input-error`` (older themes use ``.alert-error`` / ``.kc-feedback-text``).
+AUTH_ERROR = "#input-error, .alert-error, .kc-feedback-text"
+
+# Generic form validation surface used inside MUI dialogs: an explicit alert,
+# error-state helper text, or an error-state field.
+FORM_ERROR = '[role="alert"], .MuiFormHelperText-root.Mui-error, .Mui-error'
+
+# Add-repository dialog URL field.
+REPOSITORY_URL_FIELD = "#repositoryURL, #repositoryUrl"
+
+# Primary (submit) button of a modal dialog.
+DIALOG_SUBMIT_BTN = '//div[@role="dialog"]//button[@type="submit"]'
+
+# Buttons that open the dialogs exercised by the negative-path tests.
+ADD_REPOSITORY_BTN = '//button[contains(., "Add repository")]'
+EDIT_WORKSPACE_BTN = '//button[contains(., "Edit")]'
+DELETE_WORKSPACE_BTN = '//button[contains(., "Delete")]'
+EDIT_PROFILE_BTN = '//button[contains(., "Edit")]'
+
+# Header user menu and its "Profile" entry.
+USER_MENU_BTN = ".user-menu-btn"
+USER_PROFILE_MENU_ITEM = '//li[contains(., "Profile")]'
+
+# A repository entry link in the repositories listing.
+REPOSITORY_LINK = 'a[href*"/repositories/"]'
+
 # Delete confirmation button.
 DELETE_CONFIRM_BTN = '//button[contains(., "DELETE")]'

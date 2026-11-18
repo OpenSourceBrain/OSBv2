@@ -441,6 +441,16 @@ class HomePage(BasePage):
             description,
         )
 
+    def clear_workspace_name(self) -> None:
+        """
+        Clear the ``#workspaceName`` text field.
+
+        Used by the validation tests to submit the create-workspace form
+        with a genuinely blank name.
+        """
+        logger.info("Clearing the workspace name field.")
+        self.find("css selector", "#workspaceName").clear()
+
     def click_create_workspace_submit(self) -> None:
         """
         Click the ``#create-a-new-workspace-button`` submit button.

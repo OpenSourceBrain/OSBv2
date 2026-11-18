@@ -12,7 +12,9 @@ sign-in / user-menu interactions are in :class:`HomePage`.
 """
 
 import logging
+from typing import Optional
 
+from css_selectors import AUTH_ERROR
 from pages.base_page import BasePage
 
 logger = logging.getLogger(__name__)
@@ -77,3 +79,40 @@ class AuthPage(BasePage):
         logger.info("Waiting for Keycloak login form to load.")
         self.wait_for("css selector", "#username")
         self.wait_for("css selector", "#password")
+
+    # -- error feedback --------------------------------------------------------
+
+    def wait_for_error(self, timeout: Optional[int] = None) -> None:
+        """
+        Wait for the Keycloak error feedback to become visible.
+
+        Selector: :data:`css_selectors.AUTH_ERROR`
+        """
+        logger.info("Waiting for the Keycloak error message.")
+        self.wait_for_visible("css selector", AUTH_ERROR, timeout=timeout)
+
+    def get_error_message(self) -> str:
+        """
+        Return the visible Keycloak error text, or an empty string.
+
+        Returns
+        -------
+        str
+            The first non-empty error message, or ``""`` when the login
+            form shows no error.
+        """
+        for element in self.find_all("css selector", AUTH_ERROR):
+            text = (element.text or "").strip()
+            if text:
+                return text
+        return ""
+
+    def is_error_displayed(self) -> bool:
+        """
+        Return ``True`` when the login form shows an error message.
+
+        Returns
+        -------
+        bool
+        """
+        return bool(self.get_error_message())
