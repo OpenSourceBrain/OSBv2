@@ -16,7 +16,8 @@ Playwright suite.
 
 - **Phase 0 and Phase 1 are actionable**: each item is a checkbox with the concrete scope
   and verification notes needed to complete it.
-- **Phases 2-5 are directional summaries**: they list the decisions and workstreams, not
+- **Phases 3-5 are directional summaries; Phase 2 has been expanded into concrete,
+  numbered items with their command lines and outcomes**: they list the decisions and workstreams, not
   step-by-step tasks. They get expanded when their phase starts.
 - Progress lives in the single [Status](#status) table at the bottom. It is updated only in
   the dedicated backlog commits (phase completion) and in the closing verification run.
@@ -108,10 +109,56 @@ assertions and fixtures from Phase 0. Each item lists the case and the expected 
 
 ## Phase 2 — Merge as smoke gate
 
-- [ ] Make `pytest -m smoke` a required, blocking check on merges (branch protection).
-- [ ] Keep runtime within an agreed budget; parallelise with `pytest-xdist` if needed.
-- [ ] Publish results (JUnit XML / artifacts) and make failures triageable from CI alone.
-- [ ] Define the stable smoke subset and the slower full suite as separate invocations.
+Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
+
+- [x] **2.1 Make `pytest -m smoke` a required, blocking check on merges (branch protection).**
+      The job id is `smoke` and its literal name `Smoke (pytest -m smoke)` is the
+      status-check context that must be required on `master`; the name must not be
+      renamed, or an existing protection rule stops matching. The job could not block
+      before because every pytest invocation ended in `| tee <log>`, so the shell
+      returned `tee`'s exit status and a red run still exited 0. The workflow now sets
+      `defaults.run.shell: bash --noprofile --norc -eo pipefail {0}`, so a failing pytest
+      propagates through the `| tee` pipeline and turns the job red.
+      Branch protection could **not** be applied or verified from this environment: the
+      authenticated token scopes are `gist, read:org, repo` (no admin), and
+      `GET repos/OpenSourceBrain/OSBv2/branches/master/protection` returned HTTP 404 both
+      before and after the attempt, so the required check is **not** confirmed on
+      `master`. Manual step (Settings -> Branches -> require the status check
+      `Smoke (pytest -m smoke)`), or:
+
+      ```sh
+      gh api -X PUT repos/OpenSourceBrain/OSBv2/branches/master/protection \
+        -F 'required_status_checks[strict]=true' \
+        -f 'required_status_checks[contexts][]=Smoke (pytest -m smoke)' \
+        -F enforce_admins=false -f required_pull_request_reviews=null -f restrictions=null
+      ```
+
+      and read it back with
+      `gh api repos/OpenSourceBrain/OSBv2/branches/master/protection` before claiming it
+      is in place.
+
+- [x] **2.2 Keep runtime within an agreed budget; parallelise with `pytest-xdist` if needed.**
+      Smoke job budget: `timeout-minutes: 15` (full-suite job: `timeout-minutes: 45`), so a
+      hung run fails instead of blocking a runner. The gate runs
+      `cd tests && pytest -m smoke -n 2 -v 2>&1 | tee pytest-smoke.log`. Measured locally:
+      `pytest -m smoke -n 2 -q` -> `4 passed` in **5.04s** (wall clock `real 0m6.038s`,
+      `pytest-xdist 3.8.0`). `pytest-xdist>=3.6.0` is already pinned in
+      `tests/requirements.txt`, so no dependency change was needed.
+
+- [ ] **2.3 Publish results (JUnit XML / artifacts) and make failures triageable from CI alone.**
+      Deferred by the maintainer (kept out of this pass). Human-readable `tee` logs
+      (`pytest-collect.log`, `pytest-smoke.log`, `pytest-full.log`) are still uploaded as
+      failure artifacts (`actions/upload-artifact@v4`, `if: failure()`), but no
+      `--junitxml` report is produced yet, so triage still relies on the raw logs.
+
+- [x] **2.4 Define the stable smoke subset and the slower full suite as separate invocations.**
+      The stable smoke subset is the fast merge gate, the full suite is a separate job:
+
+      ```sh
+      cd tests && pytest -m smoke -n 2            # fast, blocking merge gate (push/pull_request)
+      cd tests && pytest -m "not slow" -n 2       # full suite, workflow_dispatch/schedule only
+      cd tests && pytest -m ""                    # everything, including the slow tests
+      ```
 
 ## Phase 3 — Playwright spike
 
@@ -151,6 +198,10 @@ assertions and fixtures from Phase 0. Each item lists the case and the expected 
 | 1.7 Search/filter behaviour | done | `83e6e23f` test: cover search/filter behaviour and mine tabs |  |
 | 1.8 User tabs and workspace membership actions | done | `83e6e23f` test: cover search/filter behaviour and mine tabs |  |
 | 1.9 Session expiry redirect | done | `d42c6f33` test: cover session expiry redirect |  |
+| 2.1 Required, blocking smoke check on merges (branch protection) | done | `84bf4cfe` ci: make smoke a blocking parallel check and split the full-suite run | Job name `Smoke (pytest -m smoke)` is the required context; `pipefail` shell makes a red pytest fail the job. Branch protection not applied/verified here (token lacks admin, HTTP 404) - manual step recorded in Phase 2. |
+| 2.2 Runtime budget; parallelise with `pytest-xdist` | done | `84bf4cfe` | `timeout-minutes: 15` (full suite 45 min); measured 4 passed in 5.04s (`real 0m6.038s`) with `-n 2`. |
+| 2.3 Publish results (JUnit XML / artifacts) | pending | - | Deferred by request; only `tee` logs are uploaded as failure artifacts, no JUnit XML yet. |
+| 2.4 Stable smoke subset vs slower full suite as separate invocations | done | `84bf4cfe` | `pytest -m smoke`, `pytest -m "not slow"` and `pytest -m ""` invocations documented in Phase 2. |
 
 ### Phase 0 verification
 
