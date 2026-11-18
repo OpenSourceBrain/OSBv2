@@ -28,38 +28,38 @@ Playwright suite.
 Goal: the suite can be collected and run by CI, and no test passes for the wrong reason
 (vacuous assertions, log-only checks, skip-masks, or fixed sleeps that hide flakiness).
 
-- [ ] **0.1 Register `smoke` / `slow` markers, deselect `slow` by default.**
+- [x] **0.1 Register `smoke` / `slow` markers, deselect `slow` by default.** — done in `2894cf82`
   Add a suite-root `pytest.ini` with `markers = smoke: ...` and `slow: ...`, and
   `addopts = -m "not slow"` so a bare `pytest` runs the fast set. Verify with
   `pytest --collect-only -q` that collection still succeeds and marker warnings are gone.
 
-- [ ] **0.2 Add a CI workflow that runs the smoke selection.**
+- [x] **0.2 Add a CI workflow that runs the smoke selection.** — done in `b31ae6f7`
   Create `.github/workflows/tests.yml` at the git root with
   `defaults.run.working-directory: tests`, installing `requirements.txt` and running
   `pytest -m smoke`. Verify the workflow YAML parses (`yamllint` or a `python -c` YAML
   load) and that the command matches a local `pytest -m smoke --collect-only` run.
 
-- [ ] **0.3 Replace the vacuous `len(cards) >= 0` assertion.**
+- [x] **0.3 Replace the vacuous `len(cards) >= 0` assertion.** — done in `5ebc6a2e`
   In `tests/test_workspaces.py`, assert a real property (expected card count from seeded
   data, or at least card identity/content) instead of a tautology. Verify by making the
   assertion fail intentionally once, then reverting.
 
-- [ ] **0.4 Convert log-only checks into real state assertions.**
+- [x] **0.4 Convert log-only checks into real state assertions.** — done in `5ebc6a2e`
   Grid/list view toggle, file-tree, make-public/make-private and edit-profile tests
   currently log or print instead of asserting. Replace each with assertions on visible
   DOM state (class/style/`aria-*`, item presence, persisted value after reload).
 
-- [ ] **0.5 Replace fixed sleeps with explicit waits.**
+- [x] **0.5 Replace fixed sleeps with explicit waits.** — done in `ffcf1556`, `743da277`, `417aec43`
   Swap `time.sleep(...)` in the test modules for `WebDriverWait` / existing
   `helpers/wait_conditions.py` or a `BasePage` wait method. Verify a full smoke run has no
   `time.sleep` left in the changed modules and no new flakiness.
 
-- [ ] **0.6 Convert skip-masks to strict `xfail` and remove the silent return.**
+- [x] **0.6 Convert skip-masks to strict `xfail` and remove the silent return.** — done in `743da277`, `417aec43`
   Tests currently skipped (or returning early) because of app limitations should be
   `@pytest.mark.xfail(strict=True, reason=...)`, which fails when the app is fixed. Delete
   the silent early `return` in `test_delete_workspace` so the test always asserts.
 
-- [ ] **0.7 Add self-contained create/delete data fixtures.**
+- [x] **0.7 Add self-contained create/delete data fixtures.** — done in `743da277`
   Add fixtures in `conftest.py` that create the workspace/repository they need and delete
   it in teardown, so tests no longer depend on pre-existing account state. Verify by
   running the affected tests twice in a row and on a clean account.
@@ -126,13 +126,13 @@ assertions and fixtures from Phase 0. Each item lists the case and the expected 
 
 | Item | State | Commit | Note |
 | ---- | ----- | ------ | ---- |
-| 0.1 smoke/slow markers, slow deselected by default | todo |  |  |
-| 0.2 CI workflow running the smoke selection | todo |  |  |
-| 0.3 Replace vacuous `len(cards) >= 0` assertion | todo |  |  |
-| 0.4 Log-only checks become real state assertions | todo |  |  |
-| 0.5 Fixed sleeps replaced with explicit waits | todo |  |  |
-| 0.6 Skip-masks become strict xfail; silent return removed | todo |  |  |
-| 0.7 Self-contained create/delete fixtures | todo |  |  |
+| 0.1 smoke/slow markers, slow deselected by default | done | `2894cf82` test: register smoke/slow markers, deselect slow by default |  |
+| 0.2 CI workflow running the smoke selection | done | `b31ae6f7` ci: add smoke test workflow |  |
+| 0.3 Replace vacuous `len(cards) >= 0` assertion | done | `5ebc6a2e` test: assert real UI state instead of vacuous checks |  |
+| 0.4 Log-only checks become real state assertions | done | `5ebc6a2e` test: assert real UI state instead of vacuous checks |  |
+| 0.5 Fixed sleeps replaced with explicit waits | done | `ffcf1556` test: replace fixed sleeps with explicit waits in auth/about/applications; `743da277` test: workspace sleeps and skip-masks; `417aec43` test: repository sleeps and skip-masks |  |
+| 0.6 Skip-masks become strict xfail; silent return removed | done | `743da277` test: workspace sleeps and skip-masks; `417aec43` test: repository sleeps and skip-masks |  |
+| 0.7 Self-contained create/delete fixtures | done | `743da277` test: self-contained workspace_factory fixtures |  |
 | 1.1 Invalid credentials | todo |  |  |
 | 1.2 Empty/duplicate workspace name | todo |  |  |
 | 1.3 Invalid repository URL | todo |  |  |
@@ -142,3 +142,16 @@ assertions and fixtures from Phase 0. Each item lists the case and the expected 
 | 1.7 Search/filter behaviour | todo |  |  |
 | 1.8 User tabs and workspace membership actions | todo |  |  |
 | 1.9 Session expiry redirect | todo |  |  |
+
+### Phase 0 verification
+
+Phase 0 was closed by the closing verification run with the following results:
+
+- `pytest --collect-only -q` collected 32 of 35 tests, with 3 `slow` tests deselected by
+  default, and no unregistered-marker warnings.
+- `pytest -m smoke` ran 4 tests, all passed in 5.68s.
+- No `time.sleep` or `pytest.skip` remains in the test modules.
+- Skip-mask to strict `xfail` conversions: 3 / 4 / 2 / 1.
+- There is no `.env` at the suite root, so the smoke run used the `config.py` defaults
+  without Keycloak credentials.
+- This backlog itself was added in `a77fd104`.
