@@ -111,7 +111,7 @@ assertions and fixtures from Phase 0. Each item lists the case and the expected 
 
 Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
 
-- [x] **2.1 Make `pytest -m smoke` a required, blocking check on merges (branch protection).**
+- [ ] **2.1 Make `pytest -m smoke` a required, blocking check on merges (branch protection) — deferred/todo.**
       The job id is `smoke` and its literal name `Smoke (pytest -m smoke)` is the
       status-check context that must be required on `master`; the name must not be
       renamed, or an existing protection rule stops matching. The job could not block
@@ -136,6 +136,10 @@ Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
       and read it back with
       `gh api repos/OpenSourceBrain/OSBv2/branches/master/protection` before claiming it
       is in place.
+      **Deferred/todo:** to be applied in a later pass at the maintainer's request. It
+      needs admin rights on `OpenSourceBrain/OSBv2` (the available token scopes are
+      `gist, read:org, repo`, and the `PUT` returned HTTP 404), so until it is run the
+      check is **not** required on `master` and merges are not gated by it.
 
 - [x] **2.2 Keep runtime within an agreed budget; parallelise with `pytest-xdist` if needed.**
       Smoke job budget: `timeout-minutes: 15` (full-suite job: `timeout-minutes: 45`), so a
@@ -198,7 +202,7 @@ Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
 | 1.7 Search/filter behaviour | done | `83e6e23f` test: cover search/filter behaviour and mine tabs |  |
 | 1.8 User tabs and workspace membership actions | done | `83e6e23f` test: cover search/filter behaviour and mine tabs |  |
 | 1.9 Session expiry redirect | done | `d42c6f33` test: cover session expiry redirect |  |
-| 2.1 Required, blocking smoke check on merges (branch protection) | done | `84bf4cfe` ci: make smoke a blocking parallel check and split the full-suite run | Job name `Smoke (pytest -m smoke)` is the required context; `pipefail` shell makes a red pytest fail the job. Branch protection not applied/verified here (token lacks admin, HTTP 404) - manual step recorded in Phase 2. |
+| 2.1 Required, blocking smoke check on merges (branch protection) | deferred | `84bf4cfe` | Deferred/todo by the maintainer; needs an admin on `OpenSourceBrain/OSBv2` (token scopes `gist, read:org, repo`, `PUT` returned HTTP 404). Workflow side is done: job name `Smoke (pytest -m smoke)` is the required context and the `pipefail` shell makes a red pytest fail the job; manual Settings / `gh api` step recorded in Phase 2. |
 | 2.2 Runtime budget; parallelise with `pytest-xdist` | done | `84bf4cfe` | `timeout-minutes: 15` (full suite 45 min); measured 4 passed in 5.04s (`real 0m6.038s`) with `-n 2`. |
 | 2.3 Publish results (JUnit XML / artifacts) | pending | - | Deferred by request; only `tee` logs are uploaded as failure artifacts, no JUnit XML yet. |
 | 2.4 Stable smoke subset vs slower full suite as separate invocations | done | `84bf4cfe` | `pytest -m smoke`, `pytest -m "not slow"` and `pytest -m ""` invocations documented in Phase 2. |
