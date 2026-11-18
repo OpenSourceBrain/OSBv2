@@ -8,26 +8,32 @@ These tests port and expand upon the existing Puppeteer e2e suite in `applicatio
 
 ## Quick Start
 
+Run every command below from inside the `tests/` suite directory — that is the
+directory pytest treats as its root (`pytest.ini` sets `testpaths = tests`), and
+it is the `working-directory` used in CI. From the repository root, prefix each
+command with `cd tests &&`.
+
 ```bash
 # 1. Create and activate a virtual environment
 uv venv .venv --python 3.12
 source .venv/bin/activate
 
 # 2. Install test dependencies
-uv pip install -r tests/requirements.txt
+uv pip install -r requirements.txt
 
 # 3. Set credentials
-cp tests/.env.example tests/.env
-# Edit tests/.env with your Keycloak username and password.
+cp .env.example .env
+# Edit .env with your Keycloak username (OSB_USERNAME) and password (OSB_PASSWORD).
 
-# 4. Run the smoke tests (no auth needed)
-pytest tests/tests/test_auth.py::TestAuth::test_home_page_loads
+# 4. Run a single smoke test (no auth needed)
+pytest tests/test_auth.py::TestAuth::test_home_page_loads
 
-# 5. Run all fast tests
-pytest tests/ -m smoke -n 2
+# 5. Run all smoke tests
+pytest -m smoke -n 2
 
-# 6. Run everything (including slow application-open tests)
-pytest tests/ -n 2
+# 6. Run everything, including slow application-open tests
+#    (an empty -m overrides the pytest.ini default of -m "not slow")
+pytest -m "" -n 2
 ```
 
 ---
@@ -39,13 +45,24 @@ All settings come from environment variables. Create a `tests/.env` file for loc
 | Variable | Default | Description |
 |---|---|---|
 | `APP_URL` | `https://www.v2dev.opensourcebrain.org/` | Instance under test. Must include the trailing slash. |
-| `USERNAME` | (empty) | Keycloak username for UI login. |
-| `PASSWORD` | (empty) | Keycloak password for UI login. |
+| `OSB_USERNAME` | (empty) | Keycloak username for UI login. |
+| `OSB_PASSWORD` | (empty) | Keycloak password for UI login. |
 | `AUTH_METHOD` | `ui` | `ui` to drive the login form, `cookie` to bypass it. |
 | `KC_ACCESS_TOKEN` | (empty) | Pre-obtained JWT token for `AUTH_METHOD=cookie`. |
-| `PUPPETEER_DISPLAY` | (unset) | Set to any value to see the browser window (not headless). |
+| `BROWSER` | `chrome` | Browser to drive (`chrome`/`chromium`); defaults to `chrome`, matching CI. |
+| `PUPPETEER_DISPLAY` | (unset) | Legacy name kept from the Puppeteer suite: set to any value to show the browser window (not headless). |
 | `CAPTURE_SCREENSHOTS` | `0` | Set to `1` to save screenshots of failures under `tests/screenshots/`. |
-| `PARALLEL_WORKERS` | `2` | Number of `pytest-xdist` parallel workers. |
+
+Parallelism is provided by `pytest-xdist`: pass `-n 2` on the command line
+(`PARALLEL_WORKERS` is **not** read by pytest — an earlier draft listed it, but
+it is not wired into `pytest.ini` or `conftest.py`).
+
+### Pytest configuration
+
+`pytest.ini` sets `testpaths = tests`, `addopts = -ra --strict-markers -m "not slow"`,
+and declares the `smoke` and `slow` markers. Because `--strict-markers` is on,
+using an undeclared marker is an error, so register any new marker in `pytest.ini`
+before relying on it.
 
 ---
 
@@ -54,7 +71,9 @@ All settings come from environment variables. Create a `tests/.env` file for loc
 ```
 tests/
 ├── README.md                     # This file
+├── BACKLOG.md                    # Outstanding work / known gaps for the suite
 ├── requirements.txt              # Python dependencies
+├── pytest.ini                    # pytest config: testpaths, addopts, markers
 ├── .env.example                  # Template for credentials (copy to .env)
 ├── .gitignore                   # Ignores .env, caches, screenshots
 ├── config.py                     # Configuration loader (env vars → Python)
@@ -67,6 +86,7 @@ tests/
 │   ├── workspace_page.py         # Workspace detail, open-with, actions menu
 │   ├── workspace_open_page.py    # Workspace-open page (application iframe)
 │   ├── repository_page.py        # RepositoriesPage + RepositoryPage (listing & detail)
+│   ├── dialog_page.py            # Generic modal/dialog helpers (about dialog, etc.)
 │   └── user_page.py              # User profile, tabs, groups
 ├── helpers/                      # Utility modules
 │   ├── auth.py                   # login(), logout(), ensure_logged_in()
@@ -77,38 +97,80 @@ tests/
     ├── test_applications.py      # Open workspace with NetPyNE/NWB/JupyterLab (slow)
     ├── test_repositories.py      # Repository listing, detail, navigation
     ├── test_user_profile.py      # Profile page, tabs, edit button
-    └── test_search_filter.py     # Search fields, filter popover
+    ├── test_search_filter.py     # Search fields, filter popover
+    ├── test_about_dialog.py      # About dialog open/close
+    ├── test_negative_paths.py    # Error/empty-state handling
+    └── test_visibility_deep_links.py  # Public/private visibility & deep links
 ```
+
+The GitHub Actions workflow is at the **repository root**, not in this tree:
+`.github/workflows/tests.yml` (it runs with `working-directory: tests` — see
+[Continuous Integration](#continuous-integration)).
 
 ---
 
 ## Test Selection
 
+Commands run from inside `tests/`.
+
 ```bash
-# Run everything (2 parallel workers)
-pytest tests/ -n 2
+# Run all fast tests (pytest.ini already applies -m "not slow"), 2 parallel workers
+pytest -n 2
+
+# Run everything, including slow application-open tests
+pytest -m "" -n 2
+
+# Run only the slow application-open tests
+pytest -m slow -n 2
 
 # Run a specific file
-pytest tests/tests/test_auth.py
+pytest tests/test_auth.py
 
 # Run a specific test class
-pytest tests/tests/test_auth.py::TestAuth
+pytest tests/test_auth.py::TestAuth
 
 # Run a specific test function
-pytest tests/tests/test_auth.py::TestAuth::test_login
+pytest tests/test_auth.py::TestAuth::test_login
 
 # Run smoke-only tests (fast, header-level checks)
-pytest tests/ -m smoke
+pytest -m smoke
 
-# Skip slow tests (application-open flows need minutes)
-pytest tests/ -m "not slow"
+# Skip slow tests explicitly (same as the pytest.ini default)
+pytest -m "not slow"
 
 # Extra verbose output
-pytest tests/ -v -s
+pytest -v -s
 
-# See the browser while it runs
-PUPPETEER_DISPLAY=1 pytest tests/tests/test_auth.py
+# See the browser while it runs (PUPPETEER_DISPLAY is a legacy name)
+PUPPETEER_DISPLAY=1 pytest tests/test_auth.py
 ```
+
+---
+
+## Continuous Integration
+
+The workflow lives at the **repository root** in `.github/workflows/tests.yml`
+and runs with `working-directory: tests`, so every command in it is relative to
+this directory. There are two jobs:
+
+| Job | Command | When | Budget |
+|---|---|---|---|
+| `Smoke (pytest -m smoke)` | `pytest -m smoke -n 2 -v` | every push and pull request | 15 min |
+| `Full suite (pytest -m "not slow")` | `pytest -m "not slow" -n 2 -v` | `workflow_dispatch` or the nightly `0 3 * * *` schedule only | 45 min |
+
+Notes:
+
+- Both jobs run under `bash --noprofile --norc -eo pipefail`. The `pipefail` is
+  required: without it the `pytest | tee` pipeline would return `tee`'s status
+  and a failing suite would still exit 0, so it could not block a merge.
+- Each job collects first (`pytest --collect-only -q`) and uploads the pytest
+  logs as artifacts when it fails.
+- CI pins Python 3.11 (the local Quick Start above uses 3.12) and defaults
+  `APP_URL=https://v2dev.opensourcebrain.org/` and `BROWSER=chrome`; credentials
+  come from the `OSB_USERNAME` / `OSB_PASSWORD` secrets.
+- Branch protection on `master` requiring the `Smoke (pytest -m smoke)` status
+  check is still **todo / deferred**. The job name above is that literal status
+  context, so renaming the job would invalidate the protection rule.
 
 ---
 
@@ -119,7 +181,7 @@ PUPPETEER_DISPLAY=1 pytest tests/tests/test_auth.py
 The test clicks "Sign in" on the portal header, fills the Keycloak `#username` and `#password` fields, and submits. This is the most realistic option.
 
 ```bash
-USERNAME=myuser PASSWORD=mypass AUTH_METHOD=ui pytest tests/
+OSB_USERNAME=myuser OSB_PASSWORD=mypass AUTH_METHOD=ui pytest
 ```
 
 ### Cookie Login (`AUTH_METHOD=cookie`)
@@ -127,7 +189,7 @@ USERNAME=myuser PASSWORD=mypass AUTH_METHOD=ui pytest tests/
 Bypasses the login form entirely. Faster for iterative development, but requires a valid JWT token. Obtain one from Keycloak or your browser's DevTools (Application → Cookies → `kc-access`).
 
 ```bash
-KC_ACCESS_TOKEN=eyJhbGci... AUTH_METHOD=cookie pytest tests/
+KC_ACCESS_TOKEN=eyJhbGci... AUTH_METHOD=cookie pytest
 ```
 
 ---
@@ -212,10 +274,17 @@ If the user has the maximum number of notebook servers already running, the appl
 
 ## Writing New Tests
 
-1. **Add selectors** to `selectors.py` rather than hardcoding CSS strings in test files.
+1. **Add selectors** to `css_selectors.py` (the one selectors module in this
+   suite — do not to add a second `selectors.py`) rather than hardcoding CSS
+   strings in test files.
 2. **Use page objects** — add new methods to existing page classes, or create new page classes under `pages/`.
 3. **Document flows** — every test function should have a docstring listing its step-by-step flow. Comment non-obvious Selenium interactions.
 4. **Mark slow tests** with `@pytest.mark.slow` so they can be filtered out for fast smoke runs.
-5. **Be tolerant of missing data** — use `pytest.skip()` rather than hard-failing when optional data isn't present.
+5. **Be tolerant of missing data** — use `pytest.skip()` rather than
+   hard-failing when optional data (the pre-existing staging workspace, a
+   populated repository list, …) isn't present. For flows that are *known* to be
+   broken by an upstream defect, prefer `@pytest.mark.xfail` (or
+   `pytest.xfail()`) so the test keeps running and the failure stays visible in
+   the report instead of silently disappearing as a skip.
 6. **Use unique names** for test-created workspaces (e.g. `selenium-test-{uuid}`) so parallel workers don't collide.
 7. **Clean up** — test workspace creation tests should also delete created workspaces.
