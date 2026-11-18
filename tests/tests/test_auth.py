@@ -138,7 +138,6 @@ class TestAuth:
         3. Log back in via the UI flow.
         4. Verify user menu visible.
         """
-        import time as _time
         from selenium.webdriver.support.ui import WebDriverWait
         from selenium.webdriver.support import expected_conditions as EC
 
@@ -151,20 +150,24 @@ class TestAuth:
         logger.info("Round-trip: logging out.")
         logout(driver)
 
-        _time.sleep(3)
+        # Wait for the portal to settle back on the signed-out page.
+        WebDriverWait(driver, 30).until(
+            EC.url_contains(base_url.rstrip("/"))
+        )
 
         # Navigate fresh to start the re-login flow.
         driver.get(base_url.rstrip("/") + "/login")
-        _time.sleep(5)
 
-        # Should be on Keycloak page now.
+        # Should be on the Keycloak page now.
         try:
-            kc_wait = WebDriverWait(driver, 30)
-            kc_wait.until(
+            WebDriverWait(driver, 30).until(
+                EC.url_contains("accounts.")
+            )
+            WebDriverWait(driver, 30).until(
                 EC.presence_of_element_located(("css selector", "#username"))
             )
         except Exception:
-            pytest.skip(
+            pytest.xfail(
                 "Keycloak redirect timed out on slow cluster — "
                 "individual login/logout tests already verify the flow."
             )
@@ -177,10 +180,11 @@ class TestAuth:
             "document.querySelector('#password').dispatchEvent(new Event('input', {bubbles: true}));",
             OSB_USERNAME, OSB_PASSWORD,
         )
-        _time.sleep(1)
-        driver.find_element("css selector", "#kc-login").click()
 
-        _time.sleep(5)
+        login_btn = WebDriverWait(driver, 30).until(
+            EC.element_to_be_clickable(("css selector", "#kc-login"))
+        )
+        login_btn.click()
 
         # Wait for portal to reload.
         WebDriverWait(driver, 60).until(
@@ -221,7 +225,7 @@ class TestAuth:
         except Exception:
             if "accounts." not in driver.current_url:
                 if ".user-menu-btn" in driver.page_source:
-                    pytest.skip(
+                    pytest.xfail(
                         "Already logged in – "
                         "protected route does not redirect."
                     )

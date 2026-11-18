@@ -12,6 +12,8 @@ Tests
 import logging
 
 import pytest
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 from pages.home_page import HomePage
 
@@ -63,9 +65,12 @@ class TestAboutDialog:
 
         home.close_about_dialog()
 
-        # Wait a moment for the close animation, then verify gone.
-        import time
-        time.sleep(1)
+        # Wait for the close animation to finish and the dialog to go away.
+        WebDriverWait(driver, 10).until(
+            EC.invisibility_of_element_located(
+                ("xpath", '//*[text()="About"]/ancestor::div[@role="dialog"]')
+            )
+        )
 
         assert not home.is_about_dialog_open(), (
             "About dialog should be closed after clicking the close button."

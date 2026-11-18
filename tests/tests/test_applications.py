@@ -20,7 +20,6 @@ load is :data:`config.WORKSPACE_LOAD_TIMEOUT` (10 minutes).
 """
 
 import logging
-import time
 
 import pytest
 
@@ -85,18 +84,18 @@ def _open_and_wait_for_app(
 
     # Try the "Featured" tab first — it typically has workspaces.
     home.click_featured_tab()
-    time.sleep(2)
+    home.wait_for_workspaces_list()
 
     # If there are workspace cards, click the first one.
     cards = home.get_workspace_cards()
     if not cards:
         # Fall back to "All / My workspaces" tab.
         home.click_all_your_workspaces_tab()
-        time.sleep(2)
+        home.wait_for_workspaces_list()
         cards = home.get_workspace_cards()
 
     if not cards:
-        pytest.skip("No workspace cards found — cannot test app opening.")
+        pytest.xfail("No workspace cards found — cannot test app opening.")
 
     home.click_first_workspace()
 
