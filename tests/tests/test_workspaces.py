@@ -58,10 +58,18 @@ class TestWorkspaces:
         home.click_public_tab()
         home.wait_for_workspaces_list()
 
-        # Public tab should show at least some cards (the staging
-        # instance typically has public workspaces).
+        # The Public tab must actually be the selected tab.
+        assert home.is_public_tab_active(), (
+            "Public tab should be selected after clicking it."
+        )
+
+        # Every workspace card must expose a non-empty accessible name.
         cards = home.get_workspace_cards()
-        assert len(cards) >= 0, "Public tab should load workspace cards."
+        assert cards, "Public tab should load at least one workspace card."
+        for card in cards:
+            assert card.get_attribute("aria-label"), (
+                "Workspace cards must expose a non-empty aria-label."
+            )
 
         logger.info("Public workspaces tab loaded with %d cards.", len(cards))
 
@@ -319,13 +327,11 @@ class TestWorkspaces:
         # Save.
         workspace_page.click_save_workspace()
 
-        time.sleep(2)
-        # Verify the new name appears on the detail page.
-        try:
-            displayed_name = workspace_page.get_workspace_name()
-            logger.info("Workspace name after edit: '%s'.", displayed_name)
-        except Exception:
-            logger.warning("Could not verify name after edit.")
+        # The detail page must show the unique name that was typed.
+        workspace_page.wait_for_page_loaded()
+        assert workspace_page.get_workspace_name() == new_name, (
+            f"Expected the saved workspace name '{new_name}'."
+        )
 
     def test_make_workspace_public(self, driver, base_url, authenticated_user):
         """
@@ -353,16 +359,24 @@ class TestWorkspaces:
         workspace_page = WorkspacePage(driver)
         workspace_page.wait_for_page_loaded()
 
+        name = workspace_page.get_workspace_name()
+
         workspace_page.open_actions_menu()
         try:
             workspace_page.click_make_public()
-            logger.info("'Make public' action clicked.")
         except Exception:
-            logger.info("'Make public' not available — workspace may already be public.")
-            pytest.skip("'Make public' not available.")
+            pytest.skip("'Make public' not available — workspace may already be public.")
 
-        time.sleep(2)
-        logger.info("Workspace visibility changed to public.")
+        # The now-public workspace must show up on the Public tab.
+        driver.get(base_url)
+        home = HomePage(driver)
+        home.wait_for_workspaces_list()
+        home.click_public_tab()
+        home.wait_for_workspaces_list()
+
+        assert home.is_workspace_listed(name), (
+            f"Workspace '{name}' should be listed on the Public tab."
+        )
 
     def test_make_workspace_private(self, driver, base_url, authenticated_user):
         """
@@ -389,13 +403,21 @@ class TestWorkspaces:
         workspace_page = WorkspacePage(driver)
         workspace_page.wait_for_page_loaded()
 
+        name = workspace_page.get_workspace_name()
+
         workspace_page.open_actions_menu()
         try:
             workspace_page.click_make_private()
-            logger.info("'Make private' action clicked.")
         except Exception:
-            logger.info("'Make private' not available.")
             pytest.skip("'Make private' not available.")
 
-        time.sleep(2)
-        logger.info("Workspace visibility changed to private.")
+        # The now-private workspace must disappear from the Public tab.
+        driver.get(base_url)
+        home = HomePage(driver)
+        home.wait_for_workspaces_list()
+        home.click_public_tab()
+        home.wait_for_workspaces_list()
+
+        assert not home.is_workspace_listed(name), (
+            f"Workspace '{name}' should not be listed on the Public tab."
+        )

@@ -18,6 +18,7 @@ Repository detail
 import logging
 from typing import Optional
 
+from css_selectors import REPOSITORY_DETAIL_LINK_XPATH
 from pages.base_page import BasePage
 
 logger = logging.getLogger(__name__)
@@ -107,6 +108,26 @@ class RepositoriesPage(BasePage):
             "xpath",
             '(//div[@aria-label="Disabled elevation buttons"]//button)[2]',
         )
+
+    def get_repository_link_x_offsets(self) -> list[int]:
+        """
+        Return the horizontal offset of every visible repository link.
+
+        Repository links are located with
+        :data:`css_selectors.REPOSITORY_DETAIL_LINK_XPATH`.  The number of
+        distinct offsets tells the layouts apart: a single distinct x means
+        the list (table) layout, several mean the grid (card) layout.
+
+        Returns
+        -------
+        list[int]
+            One x coordinate per visible repository link.
+        """
+        return [
+            link.location["x"]
+            for link in self.find_all("xpath", REPOSITORY_DETAIL_LINK_XPATH)
+            if link.is_displayed()
+        ]
 
     # ==========================================================================
     # Add repository (EditRepoDialog)

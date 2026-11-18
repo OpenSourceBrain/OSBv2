@@ -19,8 +19,10 @@ WORKSPACES = "#workspaces-list"
 
 # Tabs on the workspaces page.
 PUBLIC_WORKSPACES_TAB = "#public-tab"
+PUBLIC_WORKSPACES_TAB_SELECTED = '#public-tab[aria-selected="true"]'
 FEATURED_WORKSPACES_TAB = "#featured-tab"
 ALL_YOUR_WORKSPACES_TAB = "#your-all-workspaces-tab"
+ALL_YOUR_WORKSPACES_TAB_SELECTED = '#your-all-workspaces-tab[aria-selected="true"]'
 
 # Individual workspace card link – anchors on the listing page.
 WORKSPACE_PAGE_LINK = ".workspace-page-link"
@@ -145,6 +147,9 @@ CREATE_NEW_MENU = "#create-new-workspace-repository-menu"
 # Outer container for the repository listing.
 REPOSITORIES_LIST = "#repositories-list"
 
+# Link to a repository detail page (XPath; href contains the repository id).
+REPOSITORY_DETAIL_LINK_XPATH = '//a[contains(@href, "/repositories/")]'
+
 # "Add selection to existing workspace" button on repository detail.
 ADD_EXISTING_WORKSPACE_BTN = "#add-existing-workspace-button"
 
@@ -212,6 +217,9 @@ PROFILE_INFO = "#profile-info"
 
 # User name heading on profile.
 PROFILE_NAME = ".name"
+
+# Profile picture URL field on the profile edit form.
+PROFILE_PICTURE_URL = "#profilePictureURL"
 
 # "Edit My Profile" button. Use with XPath: //button[contains(., "Edit My Profile")]
 EDIT_PROFILE_BTN = '//button[contains(., "Edit My Profile")]'

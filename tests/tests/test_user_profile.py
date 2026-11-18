@@ -13,7 +13,7 @@ Tests
 """
 
 import logging
-import time
+import uuid
 
 import pytest
 
@@ -165,22 +165,28 @@ class TestUserProfile:
         user_page.click_edit_profile()
         user_page.wait_for_edit_dialog()
 
-        # Verify at least the profile picture URL field is present.
-        from selenium.webdriver.support.ui import WebDriverWait
-        from selenium.webdriver.support import expected_conditions as EC
+        original_url = user_page.get_profile_picture_url()
+        new_url = f"https://example.org/selenium-test-{uuid.uuid4().hex[:8]}.png"
 
         try:
-            WebDriverWait(driver, 10).until(
-                EC.presence_of_element_located(
-                    ("css selector", "#profilePictureURL")
-                )
+            user_page.fill_profile_picture_url(new_url)
+            user_page.click_save_profile()
+
+            # Reopen the editor so the value is read back from the server.
+            user_page.wait_for_page_loaded()
+            user_page.click_edit_profile()
+            user_page.wait_for_edit_dialog()
+
+            assert user_page.get_profile_picture_url() == new_url, (
+                "Saved profile picture URL should persist after saving."
             )
-            logger.info("Edit profile dialog opened with form fields.")
-        except Exception:
-            logger.warning("Profile picture URL field not found in dialog.")
-
-        # Cancel to discard any changes.
-        user_page.click_cancel_profile_edit()
-        time.sleep(1)
-
-        logger.info("Edit profile dialog cancelled successfully.")
+        finally:
+            # Restore the original value so the profile is left unchanged.
+            try:
+                user_page.fill_profile_picture_url(original_url)
+            except Exception:
+                user_page.wait_for_page_loaded()
+                user_page.click_edit_profile()
+                user_page.wait_for_edit_dialog()
+                user_page.fill_profile_picture_url(original_url)
+            user_page.click_save_profile()

@@ -18,6 +18,7 @@ The "Edit My Profile" button opens a UserEditor dialog.
 import logging
 from typing import Optional
 
+from css_selectors import PROFILE_PICTURE_URL
 from pages.base_page import BasePage
 
 logger = logging.getLogger(__name__)
@@ -210,6 +211,18 @@ class UserPage(BasePage):
         """
         logger.info('Filling profile picture URL: "%s".', url)
         self.type_text("css selector", "#profilePictureURL", url)
+
+    def get_profile_picture_url(self) -> str:
+        """
+        Return the current value of the profile picture URL field.
+
+        Returns
+        -------
+        str
+            The field's current value, or an empty string when unset.
+        """
+        el = self.wait_for_visible("css selector", PROFILE_PICTURE_URL)
+        return el.get_attribute("value") or ""
 
     def click_save_profile(self) -> None:
         """

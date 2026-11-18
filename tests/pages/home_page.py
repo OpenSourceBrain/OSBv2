@@ -26,6 +26,7 @@ from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+from css_selectors import PUBLIC_WORKSPACES_TAB_SELECTED
 from pages.base_page import BasePage
 
 logger = logging.getLogger(__name__)
@@ -73,6 +74,23 @@ class HomePage(BasePage):
         """
         logger.info("Clicking 'All / My workspaces' tab.")
         self.click("css selector", "#your-all-workspaces-tab")
+
+    def is_public_tab_active(self) -> bool:
+        """
+        Check whether the "Public" workspaces tab is currently selected.
+
+        Returns
+        -------
+        bool
+            ``True`` if the selected Public tab element is present,
+            ``False`` otherwise.  Never raises when the element is
+            absent.
+        """
+        try:
+            self.find("css selector", PUBLIC_WORKSPACES_TAB_SELECTED)
+            return True
+        except Exception:
+            return False
 
     # ==========================================================================
     # Workspace listing content
@@ -130,6 +148,28 @@ class HomePage(BasePage):
         """
         logger.info('Clicking workspace with name "%s".', name)
         self.click("css selector", f'a[aria-label="{name}"]')
+
+    def is_workspace_listed(self, name: str) -> bool:
+        """
+        Check whether a workspace card with the given ``aria-label`` is
+        present in the current listing.
+
+        Parameters
+        ----------
+        name : str
+            The workspace name (exact match on aria-label).
+
+        Returns
+        -------
+        bool
+            ``True`` if the card is present, ``False`` otherwise.  Never
+            raises when the element is absent.
+        """
+        try:
+            self.find("css selector", f'a[aria-label="{name}"]')
+            return True
+        except Exception:
+            return False
 
     # ==========================================================================
     # Sidebar / MainDrawer

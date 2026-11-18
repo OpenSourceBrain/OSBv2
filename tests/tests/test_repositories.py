@@ -207,11 +207,17 @@ class TestRepositories:
 
         # The toggle is in a ButtonGroup with aria-label.
         repos_page.click_list_view()
-        time.sleep(1)
-        repos_page.click_grid_view()
-        time.sleep(1)
+        offsets = repos_page.get_repository_link_x_offsets()
+        assert offsets, "List view should render repository links."
+        assert len(set(offsets)) == 1, (
+            "List view should align all repository links at the same x offset."
+        )
 
-        logger.info("Grid/list toggle interacted with successfully.")
+        repos_page.click_grid_view()
+        offsets = repos_page.get_repository_link_x_offsets()
+        assert len(set(offsets)) > 1, (
+            "Grid view should place repository links at multiple x offsets."
+        )
 
     def test_file_tree_browsing(self, driver, base_url):
         """
@@ -235,15 +241,19 @@ class TestRepositories:
         repo_detail = RepositoryPage(driver)
         repo_detail.wait_for_page_loaded()
 
-        # Check the file tree table exists.
         rows = repo_detail.get_file_tree_rows()
-        logger.info("File tree has %d rows.", len(rows))
+        assert rows, "Repository file tree should have at least one row."
 
-        if rows:
-            # Click the first file row to select it.
-            rows[0].click()
-            time.sleep(1)
-            logger.info("First file row clicked.")
+        name = rows[0].text.split()[0]
+        repo_detail.click_file_by_name(name)
+        assert repo_detail.is_file_selected(name), (
+            f"File '{name}' should be selected after clicking it."
+        )
+
+        repo_detail.click_file_by_name(name)
+        assert not repo_detail.is_file_selected(name), (
+            f"File '{name}' should be deselected after clicking it again."
+        )
 
     def test_create_workspace_from_repository(self, driver, base_url, authenticated_user):
         """
