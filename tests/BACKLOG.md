@@ -69,33 +69,42 @@ Goal: the suite can be collected and run by CI, and no test passes for the wrong
 Goal: cover the obvious paths a reviewer would immediately ask about, using the honest
 assertions and fixtures from Phase 0. Each item lists the case and the expected outcome.
 
-- [ ] **1.1 Invalid credentials.** Login with a wrong password and an unknown user;
+- [x] **1.1 Invalid credentials.** Login with a wrong password and an unknown user;
   expect an error message and no authenticated navigation (still on the login page).
+  Done in `bf7c7633`.
 
-- [ ] **1.2 Empty and duplicate workspace name.** Submit the create form with a blank name
+- [x] **1.2 Empty and duplicate workspace name.** Submit the create form with a blank name
   and with a name that already exists; expect client/server validation, no new card.
+  Done in `bf7c7633`.
 
-- [ ] **1.3 Invalid repository URL.** Add a repository with a malformed URL; expect a
+- [x] **1.3 Invalid repository URL.** Add a repository with a malformed URL; expect a
   validation error and no new repository entry.
+  Done in `bf7c7633`.
 
-- [ ] **1.4 Add / delete / edit dialog cancel-close.** Open each dialog and cancel (and
+- [x] **1.4 Add / delete / edit dialog cancel-close.** Open each dialog and cancel (and
   press Escape); expect the dialog closed and data unchanged.
+  Done in `bf7c7633`.
 
-- [ ] **1.5 Private-vs-public listing outcome.** Toggle visibility and assert the item's
+- [x] **1.5 Private-vs-public listing outcome.** Toggle visibility and assert the item's
   listing outcome as the owning user and as an anonymous/other context where possible.
+  Done in `9a3654df`.
 
-- [ ] **1.6 Direct deep link plus refresh.** Navigate straight to a workspace/repository
+- [x] **1.6 Direct deep link plus refresh.** Navigate straight to a workspace/repository
   URL and reload; expect the page to render the correct entity, not a 404 or empty shell.
+  Done in `9a3654df`.
 
-- [ ] **1.7 Search / filter behaviour.** Search for an existing and a non-existent term;
+- [x] **1.7 Search / filter behaviour.** Search for an existing and a non-existent term;
   expect the result set to narrow to matches and to become empty respectively.
+  Done in `83e6e23f`.
 
-- [ ] **1.8 User private/repositories tabs and workspace actions.** Exercise the user page
+- [x] **1.8 User private/repositories tabs and workspace actions.** Exercise the user page
   `Private` / `Repositories` tabs plus `My repositories` and add-to-existing-workspace;
   expect the correct lists and membership after the action.
+  Done in `83e6e23f`.
 
-- [ ] **1.9 Session expiry.** With an expired/invalidated session, hit a protected route;
+- [x] **1.9 Session expiry.** With an expired/invalidated session, hit a protected route;
   expect a redirect to login rather than an error page or a stale authenticated view.
+  Done in `d42c6f33`.
 
 ## Phase 2 — Merge as smoke gate
 
@@ -133,15 +142,15 @@ assertions and fixtures from Phase 0. Each item lists the case and the expected 
 | 0.5 Fixed sleeps replaced with explicit waits | done | `ffcf1556` test: replace fixed sleeps with explicit waits in auth/about/applications; `743da277` test: workspace sleeps and skip-masks; `417aec43` test: repository sleeps and skip-masks |  |
 | 0.6 Skip-masks become strict xfail; silent return removed | done | `743da277` test: workspace sleeps and skip-masks; `417aec43` test: repository sleeps and skip-masks |  |
 | 0.7 Self-contained create/delete fixtures | done | `743da277` test: self-contained workspace_factory fixtures |  |
-| 1.1 Invalid credentials | todo |  |  |
-| 1.2 Empty/duplicate workspace name | todo |  |  |
-| 1.3 Invalid repository URL | todo |  |  |
-| 1.4 Add/delete/edit dialog cancel-close | todo |  |  |
-| 1.5 Private-vs-public listing outcome | todo |  |  |
-| 1.6 Direct deep link plus refresh | todo |  |  |
-| 1.7 Search/filter behaviour | todo |  |  |
-| 1.8 User tabs and workspace membership actions | todo |  |  |
-| 1.9 Session expiry redirect | todo |  |  |
+| 1.1 Invalid credentials | done | `bf7c7633` |  |
+| 1.2 Empty/duplicate workspace name | done | `bf7c7633` |  |
+| 1.3 Invalid repository URL | done | `bf7c7633` |  |
+| 1.4 Add/delete/edit dialog cancel-close | done | `bf7c7633` |  |
+| 1.5 Private-vs-public listing outcome | done | `9a3654df` |  |
+| 1.6 Direct deep link plus refresh | done | `9a3654df` |  |
+| 1.7 Search/filter behaviour | done | `83e6e23f` test: cover search/filter behaviour and mine tabs |  |
+| 1.8 User tabs and workspace membership actions | done | `83e6e23f` test: cover search/filter behaviour and mine tabs |  |
+| 1.9 Session expiry redirect | done | `d42c6f33` test: cover session expiry redirect |  |
 
 ### Phase 0 verification
 
@@ -155,3 +164,20 @@ Phase 0 was closed by the closing verification run with the following results:
 - There is no `.env` at the suite root, so the smoke run used the `config.py` defaults
   without Keycloak credentials.
 - This backlog itself was added in `a77fd104`.
+
+### Phase 1 verification
+
+Phase 1 was closed by the closing verification run with the following results:
+
+- `pytest tests/ --collect-only -q` collected 55 of 58 tests, with the 3 `slow` tests
+  deselected by default, and no unregistered-marker warnings.
+- `pytest -m smoke -n 2` ran 4 tests, all passed in 5.60s.
+- `pytest -m "not slow" -n 2` did not complete in this environment: the authenticated
+  fixtures fail at setup with `ValueError: UI login requires OSB_USERNAME and
+  OSB_PASSWORD environment variables`. There is no `.env` at the suite root, so the
+  credential-gated Phase 1 items are written and collected but cannot be exercised
+  locally.
+- No `time.sleep` remains in the test modules; the only `pytest.skip` left is the
+  pre-existing helper-guard in `tests/test_negative_paths.py`.
+- Phase 1 commits: `bf7c7633` (1.1-1.4), `9a3654df` (1.5-1.6), `83e6e23f` (1.7-1.8),
+  `d42c6f33` (1.9).
