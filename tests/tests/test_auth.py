@@ -233,3 +233,54 @@ class TestAuth:
                     f"Expected redirect to accounts subdomain, "
                     f"got {driver.current_url}"
                 )
+
+    def test_session_expiry_redirects_to_login(self, driver, base_url):
+        """
+        An invalidated session redirects a protected route to the login surface.
+
+        Steps
+        -----
+        1. Navigate to the portal home page.
+        2. Log in via the configured ``AUTH_METHOD`` and confirm the user
+           menu is visible.
+        3. Invalidate the session by dropping all cookies (this removes the
+           ``kc-access`` token).
+        4. Navigate to a protected URL
+           (``/workspaces/open/1/jupyter``).
+        5. Assert the browser is redirected to the Keycloak login surface
+           (URL contains ``accounts.`` and ``#username`` is shown).
+        """
+        from selenium.webdriver.support.ui import WebDriverWait
+        from selenium.webdriver.support import expected_conditions as EC
+
+        logger.info(
+            "Navigating to %s for the session-expiry test.", base_url
+        )
+        driver.get(base_url)
+
+        login(driver)
+
+        # Confirm we really are logged in before invalidating the session.
+        WebDriverWait(driver, 15).until(
+            EC.presence_of_element_located(("css selector", ".user-menu-btn"))
+        )
+
+        # Drop the session cookies (including ``kc-access``).
+        driver.delete_all_cookies()
+
+        driver.get(base_url.rstrip("/") + "/workspaces/open/1/jupyter")
+
+        WebDriverWait(driver, 30).until(
+            EC.url_contains("accounts.")
+        )
+        assert "accounts." in driver.current_url, (
+            "Expected redirect to the Keycloak login surface after session "
+            f"expiry, got {driver.current_url}"
+        )
+        WebDriverWait(driver, 15).until(
+            EC.presence_of_element_located(("css selector", "#username"))
+        )
+        logger.info(
+            "Session expiry redirected to login surface: %s",
+            driver.current_url,
+        )
