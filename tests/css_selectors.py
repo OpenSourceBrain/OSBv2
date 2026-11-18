@@ -295,3 +295,10 @@ REPOSITORY_LINK = 'a[href*"/repositories/"]'
 
 # Delete confirmation button.
 DELETE_CONFIRM_BTN = '//button[contains(., "DELETE")]'
+
+# A selectable option inside the workspaces filter popover: tag/type
+# checkboxes, chips, list items or ARIA options.
+FILTER_OPTION = (
+    '#popover [role="checkbox"], #popover [role="option"], '
+    '#popover input[type="checkbox"], #popover li, #popover .MuiChip-root'
+)
