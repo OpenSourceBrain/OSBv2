@@ -1,0 +1,54 @@
+name: Selenium E2E tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    name: Smoke (pytest -m smoke)
+    runs-on: ubuntu-latest
+
+    # The suite lives in the tests/ subdirectory of the repository, so run all
+    # commands from there and use suite-relative paths.
+    defaults:
+      run:
+        working-directory: tests
+
+    env:
+      OSB_USERNAME: ${{ secrets.OSB_USERNAME }}
+      OSB_PASSWORD: ${{ secrets.OSB_PASSWORD }}
+      APP_URL: ${{ vars.APP_URL || 'https://v2dev.opensourcebrain.org/' }}
+      BROWSER: chrome
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Collect tests
+        run: |
+          pytest --collect-only -q 2>&1 | tee pytest-collect.log
+
+      - name: Run smoke tests
+        run: |
+          pytest -m smoke -n 2 -v 2>&1 | tee pytest-smoke.log
+
+      - name: Upload pytest logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-logs
+          path: |
+            tests/pytest-collect.log
+            tests/pytest-smoke.log
+          if-no-files-found: ignore
