@@ -254,6 +254,45 @@ staging workspaces) or have the quota raised server-side. No code change can
 make a rejected creation appear, and the suite must not delete those workspaces
 on the maintainer's behalf.
 
+
+#### Post-quota re-run of bucket (a) -- per-id outcome
+
+The account owner freed the staging workspace quota and the workspace-cleanup
+fixture is now in place, so the 9 bucket-(a) ids were re-run **unchanged**
+(same ids, no skip added, no xfail added, no assertion loosened):
+
+```sh
+cd tests && BROWSER=firefox python -m pytest <the 9 bucket-(a) ids> -v -rA -p no:cacheprovider
+# 4 failed, 4 passed, 1 xfailed, 17 warnings in 263.30s (0:04:23), pytest exit 1
+```
+
+The `Workspaces quota exceeded` blocker is gone: in this run the only matches
+for `quota`/`exceeded` are the clone helper's own xfail message text, creation
+succeeds, and the teardown log shows the created workspace being deleted
+(`Cleaning up workspace 'selenium-test-bf75f4da'` -> `Workspace
+'selenium-test-bf75f4da' is already gone.` after the test deleted it itself).
+
+**Now passing (4 of the 9):**
+
+- `tests/tests/test_workspaces.py::TestWorkspaces::test_create_workspace`
+- `tests/tests/test_workspaces.py::TestWorkspaces::test_delete_workspace`
+- `tests/tests/test_workspaces.py::TestWorkspaces::test_make_workspace_public`
+- `tests/tests/test_search_filter.py::TestUserPageTabs::test_private_tab_lists_the_users_workspace`
+
+**Still failing for code reasons (4) -- failing locator / assertion:**
+
+- `tests/tests/test_workspaces.py::TestWorkspaces::test_clone_workspace` -- E       selenium.common.exceptions.TimeoutException: Message: None E       Stacktrace: E       RemoteError@chrome://remote/content/shared/RemoteError.sys.mjs:14:8; raised at `pages/workspace_page.py:58: in wait_for_page_loaded`
+- `tests/tests/test_workspaces.py::TestWorkspaces::test_edit_workspace` -- E       AssertionError: Expected the saved workspace name 'selenium-test-ab5a7367-edited-39ca56d0'. E       assert 'selenium-test-ab5a7367' == 'selenium-tes...ited-39ca56d0' E         - selenium-test-ab5a7367-edited-39ca56d0; raised at `tests/test_workspaces.py:324: AssertionError`
+- `tests/tests/test_visibility_deep_links.py::TestVisibilityOutcome::test_private_workspace_is_listed_publicly_only_when_public` -- traceback recorded in the run log (/tmp/osb-quota-free.log)
+- `tests/tests/test_visibility_deep_links.py::TestWorkspaceDeepLink::test_workspace_deep_link_renders_and_survives_refresh` -- traceback recorded in the run log (/tmp/osb-quota-free.log)
+
+**Still xfail (1):** `tests/tests/test_workspaces.py::TestWorkspaces::test_make_workspace_private`
+-- `'Make private' not available.` The xfail is the test's own pre-existing
+condition, not something added here: the app still renders no "Make private"
+action for this workspace, so the visibility toggle back to private is not
+reachable through the UI. No skip and no xfail was introduced by this pass; the
+remaining work is an app-side control and a locator for it.
+
 ### Residual ids (27) with the next diagnosis step
 
 Bucket (a) - **9 ids, workspace-quota blocked** (creation-dependent):
