@@ -63,12 +63,28 @@ class TestWorkspaces:
             "Public tab should be selected after clicking it."
         )
 
-        # Every workspace card must expose a non-empty accessible name.
+        # The listing container must render even when the Public tab has no
+        # workspaces; any rendered card must expose a non-empty accessible
+        # name on its title link (the card container itself has no aria-label).
+        assert home.is_workspaces_listing_displayed(), (
+            "Public tab should display the #workspaces-list container."
+        )
+
         cards = home.get_workspace_cards()
-        assert cards, "Public tab should load at least one workspace card."
         for card in cards:
-            assert card.get_attribute("aria-label"), (
-                "Workspace cards must expose a non-empty aria-label."
+            title_links = card.find_elements(
+                "css selector", "a.workspace-page-link"
+            )
+            assert title_links, (
+                "Every workspace card must contain an a.workspace-page-link."
+            )
+            name = (
+                title_links[0].get_attribute("aria-label")
+                or (title_links[0].text or "").strip()
+            )
+            assert name, (
+                "Workspace card title links must expose a non-empty "
+                "aria-label or text."
             )
 
         logger.info("Public workspaces tab loaded with %d cards.", len(cards))

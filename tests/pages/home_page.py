@@ -111,42 +111,74 @@ class HomePage(BasePage):
         """
         self.wait_for("css selector", "#workspaces-list", timeout=timeout)
 
+    def is_workspaces_listing_displayed(self) -> bool:
+        """Return ``True`` when the ``#workspaces-list`` container is visible."""
+        try:
+            self.wait_for_visible("css selector", "#workspaces-list")
+            return True
+        except Exception:
+            return False
+
     def get_workspace_cards(self) -> list[WebElement]:
         """
-        Return all workspace card elements currently visible.
+        Return all workspace card containers currently visible.
 
-        Workspace cards are links with an ``aria-label`` attribute inside
-        the workspaces listing.  Returns an empty list if no cards are
-        present (e.g. API is unavailable or user has no workspaces).
+        A card is a ``div.workspace-card`` inside the ``#workspaces-list``
+        container.  The container carries neither ``href`` nor
+        ``aria-label``; the workspace name lives on the card's title anchor
+        (``a.workspace-page-link``), so callers address that anchor.
 
         Returns
         -------
         list[WebElement]
+            The rendered card containers.  The asynchronous render is waited
+            for first, so an empty list means the listing is genuinely empty.
         """
-        return self.find_all("css selector", '[aria-label]:not([aria-label=""])')
+        self.wait_for_visible("css selector", "#workspaces-list")
+        return self.find_all("css selector", "#workspaces-list div.workspace-card")
+
+    def wait_for_workspace_cards(self, timeout: Optional[int] = None) -> None:
+        """
+        Wait for at least one workspace card to render inside the listing.
+
+        A freshly created workspace renders its card before it becomes
+        actionable (the card text starts with "Cloning workspace. Please
+        wait."), so every card-consuming helper waits here instead of
+        reading the DOM immediately.
+        """
+        self.wait_for(
+            "css selector",
+            "#workspaces-list div.workspace-card",
+            timeout=timeout,
+        )
 
     def click_first_workspace(self) -> None:
         """
-        Click the first workspace card link on the page.
+        Click the title link of the first workspace card on the page.
 
-        Uses the ``aria-label`` attribute pattern.  Raises
-        ``RuntimeError`` if no workspace cards are found.
+        The card container has no ``href``; the navigable element is the
+        title anchor ``a.workspace-page-link`` inside the card, which the
+        probe confirmed navigates from ``/`` to ``/workspaces/<id>``.
+        Raises ``RuntimeError`` with the URL, selector and card count when
+        no card is rendered.
         """
         logger.info("Clicking the first workspace card.")
+        selector = "#workspaces-list div.workspace-card .workspace-page-link"
         cards = self.get_workspace_cards()
         if not cards:
-            raise RuntimeError("No workspace cards found — API may be down.")
-        # Find the first card that links to /workspaces/
-        for card in cards:
-            href = card.get_attribute("href") or ""
-            if "/workspaces/" in href:
-                card.click()
-                return
-        raise RuntimeError("No workspace link found among aria-label elements.")
+            raise RuntimeError(
+                "No workspace cards found at "
+                f"{self.driver.current_url} (selector: '{selector}')."
+            )
+        self.click("css selector", selector)
 
     def click_workspace_by_name(self, name: str) -> None:
         """
-        Click a workspace card whose ``aria-label`` matches the given name.
+        Click the title link of the workspace card with the given name.
+
+        The match is on the card's title anchor (``a.workspace-page-link``),
+        which is where the workspace name is rendered; the card container
+        itself carries neither ``href`` nor ``aria-label``.
 
         Parameters
         ----------
@@ -154,12 +186,33 @@ class HomePage(BasePage):
             The workspace name to search for (exact match on aria-label).
         """
         logger.info('Clicking workspace with name "%s".', name)
-        self.click("css selector", f'a[aria-label="{name}"]')
+        selector = (
+            "#workspaces-list div.workspace-card "
+            f'a.workspace-page-link[aria-label="{name}"]'
+        )
+        self.wait_for_workspace_cards()
+        if not self.is_workspace_listed(name):
+            titles = [
+                link.get_attribute("aria-label")
+                for link in self.find_all(
+                    "css selector",
+                    "#workspaces-list div.workspace-card a.workspace-page-link",
+                )
+            ]
+            raise RuntimeError(
+                f"Workspace '{name}' is not listed at "
+                f"{self.driver.current_url} (selector: '{selector}'; "
+                f"rendered cards: {titles})."
+            )
+        self.click("css selector", selector)
 
     def is_workspace_listed(self, name: str) -> bool:
         """
-        Check whether a workspace card with the given ``aria-label`` is
-        present in the current listing.
+        Check whether a workspace card with the given name is present.
+
+        Waits (bounded) for the asynchronous listing to render the card,
+        then matches the card's title anchor ``aria-label``, which is where
+        the workspace name is rendered.
 
         Parameters
         ----------
@@ -172,8 +225,12 @@ class HomePage(BasePage):
             ``True`` if the card is present, ``False`` otherwise.  Never
             raises when the element is absent.
         """
+        selector = (
+            "#workspaces-list div.workspace-card "
+            f'a.workspace-page-link[aria-label="{name}"]'
+        )
         try:
-            self.find("css selector", f'a[aria-label="{name}"]')
+            self.wait_for("css selector", selector, timeout=10)
             return True
         except Exception:
             return False

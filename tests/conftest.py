@@ -204,14 +204,9 @@ def workspace_factory(driver, base_url, authenticated_user):
         home.wait_for_workspaces_list()
         home.click_all_your_workspaces_tab()
 
-        opened = False
-        for card in home.get_workspace_cards():
-            if card.get_attribute("aria-label") == name:
-                card.click()
-                opened = True
-                break
-        if not opened:
+        if not home.is_workspace_listed(name):
             return
+        home.click_workspace_by_name(name)
 
         workspace_page = WorkspacePage(driver)
         workspace_page.wait_for_page_loaded()

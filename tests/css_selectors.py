@@ -27,8 +27,9 @@ ALL_YOUR_WORKSPACES_TAB_SELECTED = '#your-all-workspaces-tab[aria-selected="true
 # Individual workspace card link – anchors on the listing page.
 WORKSPACE_PAGE_LINK = ".workspace-page-link"
 
-# Name heading on a workspace card.
-WORKSPACE_CARD = "a.MuiCardActionArea-root"
+# Workspace card container (a div; the workspace name lives on the
+# title anchor, `WORKSPACE_PAGE_LINK`, inside it).
+WORKSPACE_CARD = "div.workspace-card"
 
 
 # ============================================================================
