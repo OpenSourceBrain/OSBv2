@@ -442,17 +442,26 @@ class HomePage(BasePage):
 
     def is_about_dialog_open(self) -> bool:
         """
-        Check whether the About dialog is currently open.
+        Check whether the About dialog is currently open and visible.
+
+        MUI keeps a closed modal mounted with ``aria-hidden="true"`` (and the
+        ``MuiModal-hidden`` class), so a presence-only check keeps reporting
+        the dialog as open after it has been closed.  The dialog counts as
+        open only when it is both displayed and not ``aria-hidden``.
+
+        Selector: ``//*[text()="About"]/ancestor::div[@role="dialog"]``
 
         Returns
         -------
         bool
         """
-        try:
-            self.find("xpath", '//*[text()="About"]/ancestor::div[@role="dialog"]')
-            return True
-        except Exception:
-            return False
+        selector = '//*[text()="About"]/ancestor::div[@role="dialog"]'
+        for dialog in self.find_all("xpath", selector):
+            displayed = dialog.is_displayed()
+            aria_hidden = dialog.get_attribute("aria-hidden") == "true"
+            if displayed and not aria_hidden:
+                return True
+        return False
 
     # ==========================================================================
     # Workspace toolbar / creation from templates
