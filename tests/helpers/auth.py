@@ -209,22 +209,45 @@ def logout(driver: WebDriver) -> None:
     from selenium.webdriver.support.ui import WebDriverWait
     from selenium.webdriver.support import expected_conditions as EC
 
-    # Slow cluster: wait up to 30s for the user menu to appear.
-    wait = WebDriverWait(driver, 30)
-
+    from selenium.common.exceptions import TimeoutException
+    from selenium.webdriver.common.by import By
+    
+    # Assert the authenticated state before touching the user menu: the menu
+    # only exists after a successful login, so an empty wait here would hide
+    # the real cause (no session) instead of naming it.
+    try:
+        WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, USER_MENU_BTN))
+        )
+    except TimeoutException:
+        raise RuntimeError(
+            "logout() needs an authenticated session: the user menu "
+            f"({USER_MENU_BTN!r}) was not visible within 10s at "
+            f"{driver.current_url!r}."
+        ) from None
+    
     # Open the user menu.
     logger.info("Opening user menu.")
-    wait.until(EC.element_to_be_clickable(("css selector", USER_MENU_BTN)))
     driver.find_element("css selector", USER_MENU_BTN).click()
-
+    
     # Click the "Logout" menu item.
+    wait = WebDriverWait(driver, 30)
     wait.until(EC.element_to_be_clickable(("css selector", LOGOUT_MENU_ITEM)))
     driver.find_element("css selector", LOGOUT_MENU_ITEM).click()
-
-    # Wait for sign-in button to reappear (confirms logout).
-    wait.until(EC.element_to_be_clickable(("css selector", LOGIN_BTN)))
-
-    logger.info("Logout successful – sign-in button is now visible.")
+    
+    # The unauthenticated portal renders the sign-in control again, so waiting
+    # on it is a real post-logout signal rather than a fixed sleep.
+    try:
+        WebDriverWait(driver, 30).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, LOGIN_BTN))
+        )
+    except TimeoutException:
+        raise RuntimeError(
+            f"logout() did not complete: {LOGIN_BTN!r} never became "
+            f"visible after signing out (still at {driver.current_url!r})."
+        ) from None
+    
+    logger.info("Logout complete - the sign-in control is visible again.")
 
 
 def ensure_logged_in(driver: WebDriver) -> None:
