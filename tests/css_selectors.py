@@ -347,3 +347,37 @@ FILTER_OPTION = (
     '.MuiAutocomplete-option, '
     '.MuiAutocomplete-popper [role="option"]'
 )
+
+
+# ============================================================================
+# Add-repository dialog (RepositoryEditor) and its entry points
+# ============================================================================
+
+# "Create new" sidebar button and its "Repository" menu entry.  Both are
+# matched by their visible text so the clicks do not depend on generated ids.
+CREATE_NEW_BTN = '//button[normalize-space(.)="Create new"]'
+CREATE_NEW_REPOSITORY_MENU_ITEM = '//li[normalize-space(.)="Repository"]'
+
+# Source selector (e.g. GitHub) in the add-repository dialog.  The MUI wrapper
+# is a ``<div>``, so the element carrying ``role="combobox"`` is the clickable
+# node.
+REPOSITORY_SOURCE_COMBOBOX = 'div.repository-source-input-element [role="combobox"]'
+
+# Repository URL field: the wrapper is a ``<div>``, this targets the real
+# ``<input>`` inside it.
+REPOSITORY_URL_INPUT = 'input[placeholder="Repository URL"]'
+
+# Repository name and type fields.
+REPOSITORY_NAME_INPUT = "#repo-name"
+REPOSITORY_TYPE_INPUT = "#repo-type"
+
+# Repository tags input.
+REPOSITORY_TAGS_INPUT = "#repository-tags-input-element"
+
+# "Edit" button of the repository edit flow.
+REPOSITORY_EDIT_BTN = '//button[normalize-space(.)="Edit"]'
+
+# Deliberately not redefined here - reuse the existing constants instead:
+#   REPOSITORY_DIALOG        -> DIALOG ('div[role="dialog"]')
+#   REPOSITORY_DIALOG_CANCEL -> CANCEL_BTN
+#   REPOSITORY_LINK          -> '#repositories-list tbody tr'

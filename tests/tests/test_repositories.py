@@ -34,6 +34,120 @@ logger = logging.getLogger(__name__)
 class TestRepositories:
     """Repository listing and detail page tests."""
 
+    def test_github_repository_create_list_and_missing_delete_path(
+        self, driver, base_url, authenticated_user
+    ):
+        """
+        List the Klea GitHub repository and document the missing delete path.
+
+        Steps
+        -----
+        1. Open ``/repositories`` and read the rendered repository rows.
+        2. Assert the ``klea`` row exists and its text carries the ``Github``
+           source plus the ``modeling`` and ``development`` tags.
+        3. Open that row and assert the detail page names
+           ``github.com/neuroml/klea`` and still shows ``development`` and
+           ``modeling``.
+        4. Open "Create new" -> "Repository", fill
+           ``https://github.com/NeuroML/klea`` with a generated name, pick
+           the ``Modeling`` type and the ``development`` tag, then cancel.
+           Cancelling is deliberate: the fixed URL is already registered, so
+           it cannot be added a second time, and the portal offers no way to
+           remove it again.
+        5. Assert :meth:`RepositoryPage.find_destructive_controls` is empty
+           both on the detail page and inside the open ``Edit`` dialog.
+
+        Why step 5 asserts the *absence* of a delete control
+        ---------------------------------------------------
+        Probe evidence: the detail page's only mutation control is the
+        ``Edit`` button, the ``Edit`` dialog renders only ``Clear`` /
+        ``Browse files`` / ``Cancel`` / ``Save``, and the keyword checks for
+        ``delete``, ``remove`` and ``archive`` returned ``False`` on both
+        surfaces.
+
+        The add dialog has no branch input: ``development`` is the
+        repository's Default Branch/Version and the portal renders it as a
+        tag.
+        """
+        repos_page = RepositoriesPage(driver)
+        repos_page.navigate(base_url)
+        repos_page.wait_for_repositories_list()
+
+        # Step 1: read the rows exactly as they are rendered.
+        rows = repos_page.get_repository_row_texts()
+        assert rows, (
+            "The repositories listing rendered no rows at "
+            f"{driver.current_url}."
+        )
+
+        # Step 2: the Klea row must be listed with its source and tags.
+        klea_rows = [text for text in rows if "klea" in text.lower()]
+        assert klea_rows, (
+            f"No repository row mentions 'klea' at {driver.current_url}. "
+            f"Rows: {rows}"
+        )
+        klea_text = " ".join(klea_rows).lower()
+        assert "github" in klea_text, (
+            f"The 'klea' row does not show its Github source: {klea_rows}"
+        )
+        assert "modeling" in klea_text, (
+            f"The 'klea' row does not show 'modeling': {klea_rows}"
+        )
+        assert "development" in klea_text, (
+            f"The 'klea' row does not show the 'development' tag: {klea_rows}"
+        )
+
+        # Step 3: the detail page names the GitHub URL and re-shows the tags.
+        repos_page.open_repository_by_title("klea")
+        repo_detail = RepositoryPage(driver)
+        repo_detail.wait_for_page_loaded()
+        assert "/repositories/" in driver.current_url, (
+            f"Expected a repository detail URL, got {driver.current_url}"
+        )
+        detail_text = (
+            repo_detail.find("tag name", "body").text or ""
+        ).lower()
+        assert "github.com/neuroml/klea" in detail_text, (
+            "The repository detail page does not name its GitHub URL "
+            f"github.com/neuroml/klea at {driver.current_url}."
+        )
+        assert "development" in detail_text, (
+            "The repository detail page does not show the 'development' tag."
+        )
+        assert "modeling" in detail_text, (
+            "The repository detail page does not show 'modeling'."
+        )
+
+        # Step 4: exercise the add dialog, then cancel on purpose.
+        repos_page.open_create_repository_dialog()
+        repos_page.fill_repository_form(
+            url="https://github.com/NeuroML/klea",
+            name=f"selenium-test-klea-{uuid.uuid4().hex[:8]}",
+            type_option="Modeling",
+            tags=["development"],
+        )
+        repos_page.cancel_repository_dialog()
+
+        # Step 5: no destructive control exists on either surface.
+        detail_controls = repo_detail.find_destructive_controls()
+        assert not detail_controls, (
+            "The repository detail page exposes a destructive control, but "
+            "the probe found the 'Edit' button as its only mutation control "
+            f"(observed: {[el.text for el in detail_controls]})."
+        )
+
+        repo_detail.open_repository_edit_dialog()
+        dialog_controls = repo_detail.find_destructive_controls()
+        assert not dialog_controls, (
+            "The repository Edit dialog exposes a destructive control, but "
+            "the probe found it renders only Clear / Browse files / Cancel "
+            f"/ Save (observed: {[el.text for el in dialog_controls]})."
+        )
+        logger.info(
+            "Repository 'klea' listed, detailed, and confirmed to have no "
+            "delete control on the detail page or in the edit dialog."
+        )
+
     @pytest.mark.smoke
     def test_repository_listing_loads(self, driver, base_url):
         """

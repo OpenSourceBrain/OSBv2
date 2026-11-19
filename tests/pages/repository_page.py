@@ -16,9 +16,27 @@ Repository detail
 """
 
 import logging
+import re
 from typing import Optional
 
-from css_selectors import REPOSITORY_DETAIL_LINK_XPATH
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+from css_selectors import (
+    CANCEL_BTN,
+    CREATE_NEW_BTN,
+    CREATE_NEW_REPOSITORY_MENU_ITEM,
+    DIALOG,
+    REPOSITORY_EDIT_BTN,
+    REPOSITORY_DETAIL_LINK_XPATH,
+    REPOSITORY_LINK,
+    REPOSITORY_NAME_INPUT,
+    REPOSITORY_TAGS_INPUT,
+    REPOSITORY_TYPE_INPUT,
+    REPOSITORY_URL_INPUT,
+)
 from pages.base_page import BasePage
 
 logger = logging.getLogger(__name__)
@@ -184,6 +202,98 @@ class RepositoriesPage(BasePage):
         self.click("css selector", ".repository-add-button")
 
     # ==========================================================================
+    # Create-repository dialog
+    # ==========================================================================
+
+    def open_create_repository_dialog(
+        self, timeout: Optional[int] = None
+    ) -> None:
+        """
+        Open the "Create new" → "Repository" dialog.
+
+        Clicks the sidebar "Create new" button, then the "Repository" menu
+        entry, and waits until the dialog is displayed.
+
+        Selectors: :data:`css_selectors.CREATE_NEW_BTN`,
+        :data:`css_selectors.CREATE_NEW_REPOSITORY_MENU_ITEM`,
+        :data:`css_selectors.DIALOG`.
+        """
+        logger.info("Opening the create-repository dialog.")
+        self.click("xpath", CREATE_NEW_BTN)
+        self.click("xpath", CREATE_NEW_REPOSITORY_MENU_ITEM)
+        self.wait_for_visible("css selector", DIALOG, timeout=timeout)
+
+    def fill_repository_form(
+        self,
+        url: str,
+        name: str,
+        type_option: Optional[str] = None,
+        tags: Optional[list[str]] = None,
+    ) -> None:
+        """
+        Fill the add-repository dialog.
+
+        Parameters
+        ----------
+        url : str
+            Repository URL typed into the URL input.
+        name : str
+            Repository name typed into the name input.
+        type_option : str, optional
+            Repository type selected in the type field (typed and confirmed
+            with ``ENTER`` so no option-list selector is needed).
+        tags : list[str], optional
+            Tags, each committed with ``ENTER``.
+
+        Selectors: :data:`css_selectors.REPOSITORY_URL_INPUT`,
+        :data:`css_selectors.REPOSITORY_NAME_INPUT`,
+        :data:`css_selectors.REPOSITORY_TYPE_INPUT`,
+        :data:`css_selectors.REPOSITORY_TAGS_INPUT`.
+        """
+        logger.info('Filling repository form: url="%s", name="%s".', url, name)
+
+        url_input = self.wait_for_visible("css selector", REPOSITORY_URL_INPUT)
+        url_input.clear()
+        url_input.send_keys(url)
+
+        name_input = self.wait_for_visible("css selector", REPOSITORY_NAME_INPUT)
+        name_input.clear()
+        name_input.send_keys(name)
+
+        if type_option:
+            type_input = self.wait_for_visible(
+                "css selector", REPOSITORY_TYPE_INPUT
+            )
+            type_input.click()
+            type_input.send_keys(type_option)
+            type_input.send_keys(Keys.ENTER)
+
+        for tag in tags or []:
+            tag_input = self.wait_for_visible(
+                "css selector", REPOSITORY_TAGS_INPUT
+            )
+            tag_input.click()
+            tag_input.send_keys(tag)
+            tag_input.send_keys(Keys.ENTER)
+
+    def cancel_repository_dialog(self, timeout: Optional[int] = None) -> None:
+        """
+        Cancel the open repository dialog and wait until it is gone.
+
+        The dialog must be open first; the cancel button is then clicked and
+        the call blocks until no dialog is visible.
+
+        Selectors: :data:`css_selectors.DIALOG`,
+        :data:`css_selectors.CANCEL_BTN`.
+        """
+        logger.info("Cancelling the repository dialog.")
+        self.wait_for_visible("css selector", DIALOG, timeout=timeout)
+        self.click("xpath", CANCEL_BTN)
+        WebDriverWait(self.driver, timeout or 20).until(
+            EC.invisibility_of_element_located((By.CSS_SELECTOR, DIALOG))
+        )
+
+    # ==========================================================================
     # Search and filter
     # ==========================================================================
 
@@ -239,6 +349,81 @@ class RepositoriesPage(BasePage):
         logger.info('Clicking repository with name "%s".', name)
         self.click("xpath", f'//a[contains(., "{name}")]')
 
+    def get_repository_row_texts(self) -> list[str]:
+        """
+        Return the visible text of every repository row in the listing.
+
+        Selector: :data:`css_selectors.REPOSITORY_LINK`.
+
+        Returns
+        -------
+        list[str]
+            One stripped text per displayed row.
+        """
+        return [
+            (row.text or "").strip()
+            for row in self.find_all("css selector", REPOSITORY_LINK)
+            if row.is_displayed()
+        ]
+
+    def find_repository_row(self, fragment: str):
+        """
+        Return the first repository row whose text contains ``fragment``.
+
+        Selector: :data:`css_selectors.REPOSITORY_LINK`.
+
+        Parameters
+        ----------
+        fragment : str
+            Case-insensitive substring of the row text.
+
+        Returns
+        -------
+        WebElement
+            The matching row.
+
+        Raises
+        ------
+        RuntimeError
+            When no row matches; the message quotes the observed row count
+            and the current URL instead of returning an empty value.
+        """
+        rows = self.find_all("css selector", REPOSITORY_LINK)
+        needle = fragment.strip().lower()
+        for row in rows:
+            if needle in (row.text or "").lower():
+                return row
+        raise RuntimeError(
+            f"No repository row contains {fragment!r} — "
+            f"row count: {len(rows)}, URL: {self.driver.current_url}"
+        )
+
+    def open_repository_by_title(self, fragment: str) -> None:
+        """
+        Open the repository whose title contains ``fragment``.
+
+        The rendered title anchors carry no ``href`` attribute (client-side
+        routing), so the anchor inside the matching row is clicked directly.
+
+        Selector: :data:`css_selectors.REPOSITORY_LINK`.
+
+        Parameters
+        ----------
+        fragment : str
+            Case-insensitive substring of the row text.
+        """
+        logger.info('Opening repository matching title "%s".', fragment)
+        row = self.find_repository_row(fragment)
+        titles = row.find_elements("xpath", ".//a")
+        if titles:
+            titles[0].click()
+            return
+        rows = self.find_all("css selector", REPOSITORY_LINK)
+        raise RuntimeError(
+            f"Repository row for {fragment!r} has no title anchor — "
+            f"row count: {len(rows)}, URL: {self.driver.current_url}"
+        )
+
 
 class RepositoryPage(BasePage):
     """
@@ -287,6 +472,92 @@ class RepositoryPage(BasePage):
         """
         el = self.wait_for_visible("css selector", "h1")
         return el.text or ""
+
+    # ==========================================================================
+    # Edit dialog and dialog introspection
+    # ==========================================================================
+
+    # A control is destructive when its text or ``aria-label`` says so.
+    _DESTRUCTIVE_LABEL_RE = re.compile(r"delete|remove|archive", re.IGNORECASE)
+
+    def open_repository_edit_dialog(self, timeout: Optional[int] = None) -> None:
+        """
+        Click the repository "Edit" button and wait for its dialog.
+
+        Selectors: :data:`css_selectors.REPOSITORY_EDIT_BTN`,
+        :data:`css_selectors.DIALOG`.
+        """
+        logger.info("Opening the repository edit dialog.")
+        self.click("xpath", REPOSITORY_EDIT_BTN)
+        self.wait_for_visible("css selector", DIALOG, timeout=timeout)
+
+    def get_open_dialog_text(self) -> str:
+        """
+        Return the combined text of every visible dialog.
+
+        Selector: :data:`css_selectors.DIALOG`.
+
+        Returns
+        -------
+        str
+            The dialogs' visible text, one dialog per line.
+
+        Raises
+        ------
+        RuntimeError
+            When no dialog is open; the message quotes the current URL.
+        """
+        dialogs = [
+            dialog
+            for dialog in self.find_all("css selector", DIALOG)
+            if dialog.is_displayed()
+        ]
+        if not dialogs:
+            raise RuntimeError(
+                f"No dialog is open — URL: {self.driver.current_url}"
+            )
+        return "\n".join((dialog.text or "").strip() for dialog in dialogs)
+
+    def find_destructive_controls(self):
+        """
+        Return visible controls that would destroy data.
+
+        Scoped to the open dialog when one is displayed, otherwise to the
+        detail page body.  A control qualifies when its visible text or
+        ``aria-label`` matches ``delete|remove|archive`` (case-insensitive).
+
+        Selector: :data:`css_selectors.DIALOG`.
+
+        Returns
+        -------
+        list[WebElement]
+            The matching controls (possibly empty).
+        """
+        dialog_scope = [
+            dialog
+            for dialog in self.find_all("css selector", DIALOG)
+            if dialog.is_displayed()
+        ]
+        scopes = dialog_scope or [self.find("tag name", "body")]
+        controls = []
+        for scope in scopes:
+            candidates = scope.find_elements(
+                "xpath", './/button | .//*[@role="button"] | .//a'
+            )
+            for element in candidates:
+                label = " ".join(
+                    part
+                    for part in (
+                        element.get_attribute("aria-label") or "",
+                        element.text or "",
+                    )
+                    if part.strip()
+                )
+                if not element.is_displayed():
+                    continue
+                if self._DESTRUCTIVE_LABEL_RE.search(label):
+                    controls.append(element)
+        return controls
 
     # ==========================================================================
     # Selection and workspace creation
