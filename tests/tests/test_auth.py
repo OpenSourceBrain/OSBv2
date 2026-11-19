@@ -20,7 +20,7 @@ import logging
 
 import pytest
 
-from helpers.auth import login, logout
+from helpers.auth import ensure_logged_in, login, logout
 
 logger = logging.getLogger(__name__)
 
@@ -142,10 +142,14 @@ class TestAuth:
         from selenium.webdriver.support import expected_conditions as EC
 
         from config import OSB_USERNAME, OSB_PASSWORD
-        from helpers.auth import _login_via_ui
 
         logger.info("Round-trip: navigating to portal first.")
         driver.get(base_url)
+
+        # The session-scoped driver may already be signed out because an
+        # earlier test called ``logout()``; establish the precondition
+        # here instead of trusting leaked fixture state.
+        ensure_logged_in(driver)
 
         logger.info("Round-trip: logging out.")
         logout(driver)
@@ -180,9 +184,10 @@ class TestAuth:
                 EC.presence_of_element_located(("css selector", "#username"))
             )
         except Exception:
-            pytest.xfail(
-                "Keycloak redirect timed out on slow cluster — "
-                "individual login/logout tests already verify the flow."
+            pytest.fail(
+                "Keycloak redirect did not complete: expected the "
+                "login surface, but the browser is at "
+                f"{driver.current_url!r}"
             )
 
         # Fill the form and submit.
@@ -223,29 +228,37 @@ class TestAuth:
         """
         logger.info("Testing protected route redirect.")
 
-        driver.get(base_url.rstrip("/") + "/workspaces/open/1/jupyter")
+        # Establish the signed-out precondition instead of trusting leaked
+        # fixture state: the shared driver may still be signed in, and a live
+        # Keycloak SSO cookie would silently sign the browser back in when the
+        # protected route bounces through ``accounts.``.  ``logout()`` drives
+        # the app's own sign-out, which clears the SPA tokens and ends the
+        # Keycloak SSO session.
+        driver.get(base_url)
+        ensure_logged_in(driver)
+        logout(driver)
 
         from selenium.webdriver.support.ui import WebDriverWait
         from selenium.webdriver.support import expected_conditions as EC
 
-        try:
-            WebDriverWait(driver, 15).until(
-                EC.url_contains("accounts.")
-            )
-            logger.info(
-                "Redirected to Keycloak: %s", driver.current_url
-            )
-        except Exception:
-            if "accounts." not in driver.current_url:
-                if ".user-menu-btn" in driver.page_source:
-                    pytest.xfail(
-                        "Already logged in – "
-                        "protected route does not redirect."
-                    )
-                pytest.fail(
-                    f"Expected redirect to accounts subdomain, "
-                    f"got {driver.current_url}"
-                )
+        WebDriverWait(driver, 15).until(
+            EC.presence_of_element_located(("css selector", ".sign-in")),
+            message=(
+                "Expected a signed-out portal before visiting the protected "
+                f"route, got {driver.current_url!r}"
+            ),
+        )
+
+        driver.get(base_url.rstrip("/") + "/workspaces/open/1/jupyter")
+
+        WebDriverWait(driver, 15).until(
+            EC.url_contains("accounts."),
+            message=(
+                "Expected redirect to the accounts subdomain, got "
+                f"{driver.current_url!r}"
+            ),
+        )
+        logger.info("Redirected to Keycloak: %s", driver.current_url)
 
     def test_session_expiry_redirects_to_login(self, driver, base_url):
         """
@@ -271,20 +284,62 @@ class TestAuth:
         )
         driver.get(base_url)
 
-        login(driver)
+        ensure_logged_in(driver)
 
         # Confirm we really are logged in before invalidating the session.
         WebDriverWait(driver, 15).until(
             EC.presence_of_element_located(("css selector", ".user-menu-btn"))
         )
 
-        # Drop the session cookies (including ``kc-access``).
+        # Invalidate the session the way a real expiry does.  Dropping the
+        # portal cookies alone is not enough: the Keycloak SSO session on the
+        # ``accounts.`` host outlives them and silently signs the browser back
+        # in, so sign out through the app first (that ends the SSO session too)
+        # and then clear every cookie and both web storages.
+        logout(driver)
         driver.delete_all_cookies()
+        driver.execute_script(
+            "window.localStorage.clear(); window.sessionStorage.clear();"
+        )
+
+        # Reload the portal and prove the session really is gone before touching
+        # the protected route.
+        driver.get(base_url)
+        WebDriverWait(driver, 30).until(
+            EC.presence_of_element_located(("css selector", ".sign-in")),
+            message=(
+                "Expected a signed-out portal after invalidating the session, "
+                f"got {driver.current_url!r}"
+            ),
+        )
+
+        remaining = {cookie["name"] for cookie in driver.get_cookies()}
+        assert not remaining & {"kc-access", "accessToken"}, (
+            "Session cookies survived sign-out: "
+            f"{sorted(remaining)}"
+        )
+
+        stores = driver.execute_script(
+            "return [Object.keys(window.localStorage), "
+            "Object.keys(window.sessionStorage)];"
+        )
+        leaked = [
+            key
+            for store in stores
+            for key in store
+            if "token" in key.lower() or key.lower().startswith("kc")
+        ]
+        assert not leaked, f"Session tokens survived sign-out: {leaked}"
 
         driver.get(base_url.rstrip("/") + "/workspaces/open/1/jupyter")
 
         WebDriverWait(driver, 30).until(
-            EC.url_contains("accounts.")
+            EC.url_contains("accounts."),
+            message=(
+                "Expected redirect to the Keycloak login surface after "
+                "invalidating cookies and storage, got "
+                f"{driver.current_url!r}"
+            ),
         )
         assert "accounts." in driver.current_url, (
             "Expected redirect to the Keycloak login surface after session "
