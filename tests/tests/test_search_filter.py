@@ -135,7 +135,7 @@ def _workspace_links(home) -> list:
 
 def _repository_links(driver) -> list:
     """
-    Return the repository entries currently listed.
+    Return the repository entry rows currently listed.
 
     Parameters
     ----------
@@ -172,27 +172,13 @@ def _type_search(page, query: str) -> None:
 
 def _repository_query(link) -> str:
     """
-    Derive a search term from a listed repository entry.
-
-    Parameters
-    ----------
-    link : selenium.webdriver.remote.webelement.WebElement
-        A repository entry link.
-
-    Returns
-    -------
-    str
+    Return a search term derived from a repository row title text.
     """
-    label = (link.text or "").strip()
-    if not label:
-        label = (link.find_element(By.XPATH, "..").text or "").strip()
-    if not label:
-        href = link.get_attribute("href") or ""
-        label = href.rstrip("/").rsplit("/", 1)[-1]
-    tokens = [token for token in label.replace("/", " ").split() if len(token) >= 3]
-    return tokens[0] if tokens else label[:3]
-
-
+    text = " ".join((link.text or "").split())
+    for token in text.split(" "):
+        if len(token) >= 4:
+            return token
+    return text
 def _selection_state(option) -> tuple:
     """
     Snapshot the selected state of a filter option.
@@ -568,8 +554,8 @@ class TestRepositorySearch:
 
         links = _repository_links(driver)
         assert links, "The repositories listing shows no repository to search for."
-        href = links[0].get_attribute("href")
-        assert href, "The first repository entry has no href."
+        title = links[0].text
+        assert title, "The first repository entry has no title text."
         query = _repository_query(links[0])
         assert query, "Could not derive a repository search term from the first entry."
         before = len(links)
@@ -589,8 +575,8 @@ class TestRepositorySearch:
             f"Searching for '{query}' grew the listing from {before} to "
             f"{len(after)} entries."
         )
-        assert any((link.get_attribute("href") or "") == href for link in after), (
-            f"Searching for '{query}' dropped its own repository '{href}'."
+        assert any(link.text == title for link in after), (
+            f"Searching for '{query}' dropped its own repository '{title}'."
         )
 
     def test_repository_search_with_non_existent_term_empties_listing(
@@ -747,8 +733,8 @@ class TestUserPageTabs:
         links = _repository_links(driver)
         assert links, "The user page's Repositories tab listed no repository."
         assert all(
-            "/repositories/" in (link.get_attribute("href") or "") for link in links
-        ), "The user page's Repositories tab rendered non-repository links."
+            link.find_elements(By.CSS_SELECTOR, "a") for link in links
+        ), "The user page's Repositories tab rendered rows without a title link."
 
 
 # =============================================================================
@@ -791,8 +777,8 @@ class TestMyRepositoriesAndAddToWorkspace:
             f"{len(before)}."
         )
         assert all(
-            "/repositories/" in (link.get_attribute("href") or "") for link in mine
-        ), "'My repositories' rendered non-repository links."
+            link.find_elements(By.CSS_SELECTOR, "a") for link in mine
+        ), "'My repositories' rendered rows without a title link."
 
     def test_add_to_existing_workspace_dialog_opens_and_cancels(
         self, driver, base_url, authenticated_user

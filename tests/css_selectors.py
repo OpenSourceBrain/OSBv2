@@ -300,8 +300,10 @@ EDIT_PROFILE_BTN = '//button[contains(., "Edit")]'
 USER_MENU_BTN = ".user-menu-btn"
 USER_PROFILE_MENU_ITEM = '//li[contains(., "Profile")]'
 
-# A repository entry link in the repositories listing.
-REPOSITORY_LINK = 'a[href*"/repositories/"]'
+# A repository entry row in the repositories listing table.  The rendered
+# title anchors carry no ``href`` attribute (client-side routing), so the row
+# element inside the list container is the only stable entry handle.
+REPOSITORY_LINK = '#repositories-list tbody tr'
 
 # Delete confirmation button.
 DELETE_CONFIRM_BTN = '//button[contains(., "DELETE")]'

@@ -49,6 +49,11 @@ class RepositoriesPage(BasePage):
         self.wait_for_visible(
             "css selector", "#repositories-list", timeout=timeout
         )
+        # Rows are fetched asynchronously after the container paints, so
+        # also wait for the first repository row before returning.
+        self.wait_for_visible(
+            "css selector", "#repositories-list tbody tr", timeout=timeout
+        )
 
     # ==========================================================================
     # Tabs
@@ -208,19 +213,21 @@ class RepositoriesPage(BasePage):
         """
         Open the first repository in the listing.
 
-        Finds any link whose ``href`` contains ``/repositories/``
-        (skipping the listing page itself).  If no repository links
-        are found, raises ``RuntimeError``.
+        Entries render as table rows inside ``#repositories-list`` whose
+        title is a link element without an ``href`` (client-side routing),
+        so the first row's title anchor is clicked.  If no rows render,
+        raises ``RuntimeError`` reporting the real row count.
         """
         logger.info("Clicking first repository in the list.")
-        links = self.find_all("xpath", "//a[contains(@href, '/repositories/')]")
-        for link in links:
-            href = link.get_attribute("href") or ""
-            # Skip the listing page itself.
-            if href.rstrip("/") != self.PAGE_PATH.rstrip("/"):
-                link.click()
-                return
-        raise RuntimeError("No repository links found — API may be down.")
+        self.wait_for_visible("css selector", "#repositories-list tbody tr")
+        rows = self.find_all("css selector", "#repositories-list tbody tr")
+        if not rows:
+            raise RuntimeError(
+                "No repository rows rendered in the repositories listing "
+                f"(row count: {len(rows)}) — API may be down."
+            )
+        titles = rows[0].find_elements("xpath", ".//a")
+        (titles[0] if titles else rows[0]).click()
 
     def click_repository_by_name(self, name: str) -> None:
         """
