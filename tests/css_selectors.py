@@ -309,9 +309,25 @@ REPOSITORY_LINK = '#repositories-list tbody tr'
 # Delete confirmation button.
 DELETE_CONFIRM_BTN = '//button[contains(., "DELETE")]'
 
-# A selectable option inside the workspaces filter popover: tag/type
-# checkboxes, chips, list items or ARIA options.
+# The workspaces filter popover is a MUI "Tags" autocomplete, not a
+# checkbox / chip list: the opened ``#popover`` contains a ``<p>Tags</p>``
+# heading plus a single ``div.MuiAutocomplete-root`` and has *zero*
+# checkbox, option, ``li`` or ``.MuiChip-root`` descendants, so the old
+# option selector below could never match anything.
+#
+# Old value (WRONG - matched 0 nodes):
+#   FILTER_OPTION = (
+#       '#popover [role="checkbox"], #popover [role="option"], '
+#       '#popover input[type="checkbox"], #popover li, #popover .MuiChip-root'
+#   )
+FILTER_TAGS_HEADING = "#popover p"
+FILTER_TAGS_AUTOCOMPLETE = "#popover .MuiAutocomplete-root"
+FILTER_TAGS_INPUT = "#popover .MuiAutocomplete-root input"
+
+# Selectable tag options.  MUI mounts the option list in a popper that is a
+# sibling of ``#popover``, so both scopes are listed.
 FILTER_OPTION = (
-    '#popover [role="checkbox"], #popover [role="option"], '
-    '#popover input[type="checkbox"], #popover li, #popover .MuiChip-root'
+    '.MuiAutocomplete-popper li[role="option"], '
+    '.MuiAutocomplete-option, '
+    '.MuiAutocomplete-popper [role="option"]'
 )

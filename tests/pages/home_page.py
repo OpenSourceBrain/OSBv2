@@ -137,6 +137,29 @@ class HomePage(BasePage):
         self.wait_for_visible("css selector", "#workspaces-list")
         return self.find_all("css selector", "#workspaces-list div.workspace-card")
 
+    def get_workspace_title_links(self) -> list[WebElement]:
+        """
+        Return the title anchor of every rendered workspace card.
+
+        A card is a ``div.workspace-card``; the workspace name is rendered on
+        the card's title anchor ``a.workspace-page-link`` (its ``aria-label``,
+        falling back to its text).  The card container itself carries neither
+        ``href`` nor ``aria-label``, so the name is read from this anchor.
+
+        This is a pure read: it deliberately does **not** wait, so a caller
+        that asserts an *empty* listing is not blocked by a wait.  Callers
+        that need at least one card call ``wait_for_workspace_cards()`` first.
+
+        Returns
+        -------
+        list[WebElement]
+            The rendered title anchors, in DOM order.
+        """
+        return self.find_all(
+            "css selector",
+            "#workspaces-list div.workspace-card a.workspace-page-link",
+        )
+
     def wait_for_workspace_cards(self, timeout: Optional[int] = None) -> None:
         """
         Wait for at least one workspace card to render inside the listing.

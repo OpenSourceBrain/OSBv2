@@ -112,9 +112,40 @@ def _wait_for_body_text(driver, text: str, timeout: int = PAGE_TIMEOUT) -> None:
     )
 
 
+_WORKSPACE_TITLE_LINKS = (
+    "#workspaces-list div.workspace-card a.workspace-page-link"
+)
+
+
+def _title(card) -> str:
+    """
+    Return a workspace card title anchor's accessible name.
+
+    Parameters
+    ----------
+    card : selenium.webdriver.remote.webelement.WebElement
+        A card title anchor (``a.workspace-page-link``).
+
+    Returns
+    -------
+    str
+        The ``aria-label`` when present, otherwise the rendered text.
+    """
+    return (card.get_attribute("aria-label") or (card.text or "")).strip()
+
+
 def _workspace_links(home) -> list:
     """
-    Return the workspace cards that actually link to ``/workspaces/``.
+    Return the title anchor of every rendered workspace card.
+
+    The card container (``div.workspace-card``) carries neither ``href`` nor
+    ``aria-label``; the workspace name is rendered on the card's title anchor
+    ``a.workspace-page-link``.  Filtering the containers on an ``href`` that
+    contains ``/workspaces/`` therefore always produced an empty list while
+    cards were demonstrably rendered.
+
+    This is a pure read with no implicit wait, so the "the search emptied
+    the listing" assertions are not blocked by a wait for a card to appear.
 
     Parameters
     ----------
@@ -124,13 +155,9 @@ def _workspace_links(home) -> list:
     Returns
     -------
     list[WebElement]
+        The rendered title anchors, in DOM order.
     """
-    links = []
-    for card in home.get_workspace_cards():
-        href = card.get_attribute("href") or ""
-        if "/workspaces/" in href:
-            links.append(card)
-    return links
+    return home.get_workspace_title_links()
 
 
 def _repository_links(driver) -> list:
@@ -184,7 +211,10 @@ def _selection_state(option) -> tuple:
     Snapshot the selected state of a filter option.
 
     Covers ARIA state, native checkbox state and the MUI selected/checked
-    classes, so the assertion works for checkboxes, chips and list items.
+    classes, so it works for the tag-autocomplete options
+    (``li[role="option"].MuiAutocomplete-option``, whose selection is
+    exposed through ``aria-selected``) as well as for checkboxes, chips
+    and list items.
 
     Parameters
     ----------
@@ -205,6 +235,57 @@ def _selection_state(option) -> tuple:
         or "Mui-checked" in classes
         or "selected" in classes,
     )
+
+
+def _option_state_by_text(driver, label: str):
+    """
+    Return the selection state of the tag option whose text is ``label``.
+
+    MUI re-renders the option list on every selection, so the previously
+    captured ``WebElement`` may be stale; the lookup is repeated by text
+    instead of reusing the element.
+
+    Parameters
+    ----------
+    driver : selenium.webdriver.remote.webdriver.WebDriver
+        The browser session.
+    label : str
+        The rendered text of the tag option.
+
+    Returns
+    -------
+    tuple or None
+        ``None`` when no option with that text is rendered.
+    """
+    for option in driver.find_elements(By.CSS_SELECTOR, FILTER_OPTION):
+        if (option.text or "").strip() == label:
+            return _selection_state(option)
+    return None
+
+
+def _tag_chip_labels(driver) -> list:
+    """
+    Return the text of the tag chips rendered in the filter popover.
+
+    A selected tag is also rendered as an MUI chip inside the popover's
+    autocomplete, so the selection can be observed even when the option
+    popper closes.
+
+    Parameters
+    ----------
+    driver : selenium.webdriver.remote.webdriver.WebDriver
+        The browser session.
+
+    Returns
+    -------
+    list[str]
+    """
+    return [
+        (chip.text or "").strip()
+        for chip in driver.find_elements(
+            By.CSS_SELECTOR, "#popover .MuiAutocomplete-root .MuiChip-root"
+        )
+    ]
 
 
 def _close_filter_popover(driver) -> None:
@@ -458,7 +539,9 @@ class TestSearchFilter:
 class TestWorkspaceSearch:
     """The workspace search narrows the listing to the matches."""
 
-    def test_workspace_search_keeps_the_matching_card(self, driver, base_url):
+    def test_workspace_search_keeps_the_matching_card(
+        self, driver, base_url, authenticated_user
+    ):
         """
         An existing term keeps its own card listed and never grows the listing.
 
@@ -472,11 +555,17 @@ class TestWorkspaceSearch:
         home.navigate(base_url)
         home.wait_for_workspaces_list()
 
+        home.wait_for_workspace_cards()
         cards = _workspace_links(home)
-        assert cards, "The workspace listing shows no workspace to search for."
-        href = cards[0].get_attribute("href")
-        name = (cards[0].get_attribute("aria-label") or "").strip()
-        assert name, "The first workspace card has no aria-label to search for."
+        assert cards, (
+            "The workspace listing shows no workspace to search for at "
+            f"{driver.current_url} (selector: '{_WORKSPACE_TITLE_LINKS}')."
+        )
+        name = _title(cards[0])
+        assert name, (
+            "The first workspace card has no aria-label or text to search "
+            f"for at {driver.current_url}."
+        )
         query = name[: max(3, len(name) // 2)]
         before = len(cards)
 
@@ -495,12 +584,17 @@ class TestWorkspaceSearch:
             f"Searching for '{query}' grew the listing from {before} to "
             f"{len(after)} cards."
         )
-        assert any((card.get_attribute("href") or "") == href for card in after), (
+        names = [_title(card) for card in after]
+        assert all(query in listed for listed in names), (
+            f"Searching for '{query}' left workspaces that do not match it: "
+            f"{names}."
+        )
+        assert name in names, (
             f"Searching for '{query}' dropped its own workspace '{name}'."
         )
 
     def test_workspace_search_with_non_existent_term_empties_listing(
-        self, driver, base_url
+        self, driver, base_url, authenticated_user
     ):
         """
         A non-existent term empties the workspace listing.
@@ -514,8 +608,10 @@ class TestWorkspaceSearch:
         home = HomePage(driver)
         home.navigate(base_url)
         home.wait_for_workspaces_list()
+        home.wait_for_workspace_cards()
         assert _workspace_links(home), (
-            "The workspace listing is empty before the search."
+            "The workspace listing is empty before the search at "
+            f"{driver.current_url} (selector: '{_WORKSPACE_TITLE_LINKS}')."
         )
 
         _type_search(home, NON_EXISTENT_TERM)
@@ -620,54 +716,126 @@ class TestFilterBehaviour:
 
     def test_filter_popover_exposes_options(self, driver, base_url):
         """
-        The filter popover renders at least one filter option.
+        The filter popover renders the tag-filter controls it exposes.
+
+        The popover is a MUI "Tags" autocomplete: it renders a ``Tags``
+        heading plus one ``div.MuiAutocomplete-root`` search field, and no
+        checkbox / option / ``li`` / chip rows until a term is typed.
 
         Steps
         -----
         1. Open the workspaces listing and the filter popover.
-        2. Assert the popover renders at least one filter option.
+        2. Assert the popover renders its heading and tag autocomplete.
         """
+        from css_selectors import (
+            FILTER_TAGS_AUTOCOMPLETE,
+            FILTER_TAGS_HEADING,
+        )
+
         home = HomePage(driver)
         home.navigate(base_url)
         home.wait_for_workspaces_list()
         home.open_filter_popover()
         home.wait_for_filter_popover()
 
-        options = driver.find_elements(By.CSS_SELECTOR, FILTER_OPTION)
-        assert options, "The filter popover rendered no filter option."
+        headings = driver.find_elements(By.CSS_SELECTOR, FILTER_TAGS_HEADING)
+        assert headings, (
+            "The filter popover rendered no heading at "
+            f"{driver.current_url} (selector: '{FILTER_TAGS_HEADING}')."
+        )
+        heading_texts = [heading.text.strip() for heading in headings]
+        assert "Tags" in heading_texts, (
+            "The filter popover heading should be 'Tags', got "
+            f"{heading_texts} at {driver.current_url}."
+        )
+
+        autocompletes = driver.find_elements(
+            By.CSS_SELECTOR, FILTER_TAGS_AUTOCOMPLETE
+        )
+        assert autocompletes, (
+            "The filter popover rendered no tag autocomplete at "
+            f"{driver.current_url} (selector: '{FILTER_TAGS_AUTOCOMPLETE}')."
+        )
 
     def test_selecting_filter_option_changes_its_state(self, driver, base_url):
         """
-        Selecting a filter option changes that option's selected state.
+        Selecting a tag option changes that option's selected state.
+
+        The filter popover is a MUI "Tags" autocomplete: it renders no option
+        until a term is typed, and MUI mounts the option list in a popper that
+        is a sibling of ``#popover`` (so ``#popover li`` never matches).
 
         Steps
         -----
         1. Open the workspaces listing and the filter popover.
-        2. Snapshot the first option's selected state.
-        3. Click the option and wait until its state changes.
-        4. Close the popover with Escape and assert the listing still renders.
+        2. Type a term into the tag autocomplete so it renders options.
+        3. Snapshot the first option's selected state.
+        4. Click the option and wait until its state changes.
+        5. Close the popover with Escape and assert the listing still renders.
         """
+        from css_selectors import FILTER_TAGS_INPUT
+
         home = HomePage(driver)
         home.navigate(base_url)
         home.wait_for_workspaces_list()
         home.open_filter_popover()
         home.wait_for_filter_popover()
 
-        options = driver.find_elements(By.CSS_SELECTOR, FILTER_OPTION)
-        assert options, "The filter popover rendered no filter option to select."
-        option = options[0]
-        before = _selection_state(option)
-
-        option.click()
+        inputs = driver.find_elements(By.CSS_SELECTOR, FILTER_TAGS_INPUT)
+        assert inputs, (
+            "The filter popover rendered no tag search field at "
+            f"{driver.current_url} (selector: '{FILTER_TAGS_INPUT}')."
+        )
+        inputs[0].click()
+        inputs[0].send_keys("a")
 
         _wait_for(
-            lambda: _selection_state(option) != before,
+            lambda: driver.find_elements(By.CSS_SELECTOR, FILTER_OPTION),
             driver,
-            "Selecting a filter option did not change that option's selected state.",
+            "Typing into the tag search field rendered no tag option "
+            f"(selector: '{FILTER_OPTION}').",
         )
-        assert _selection_state(option) != before, (
-            "Selecting a filter option did not change that option's selected state."
+        options = driver.find_elements(By.CSS_SELECTOR, FILTER_OPTION)
+        assert options, (
+            "No tag option was rendered to select at "
+            f"{driver.current_url} (selector: '{FILTER_OPTION}')."
         )
+        label = (options[0].text or "").strip()
+        assert label, (
+            "The first tag option rendered no text to select at "
+            f"{driver.current_url}."
+        )
+        before = _option_state_by_text(driver, label)
+
+        options[0].click()
+
+        def _selection_observed() -> bool:
+            state = _option_state_by_text(driver, label)
+            if state is not None and state != before:
+                return True
+            return label in _tag_chip_labels(driver)
+
+        _wait_for(
+            _selection_observed,
+            driver,
+            f"Selecting the tag option '{label}' left no visible selection "
+            f"(option state before: {before}).",
+        )
+
+        state_after = _option_state_by_text(driver, label)
+        chips_after = _tag_chip_labels(driver)
+        option_changed = state_after is not None and state_after != before
+        assert option_changed or label in chips_after, (
+            f"Selecting the tag option '{label}' left no visible selection: "
+            f"option state before={before}, after={state_after}; popover "
+            f"chips={chips_after}."
+        )
+        if option_changed:
+            assert state_after[0] == "true" or state_after[4], (
+                f"The tag option '{label}' changed to {state_after}, which "
+                "does not report aria-selected='true' or an MUI selected "
+                "class."
+            )
 
         _close_filter_popover(driver)
         home.wait_for_workspaces_list()
