@@ -421,3 +421,34 @@ loosened and no skip/xfail was added.
 **Not applicable.** The two repository workspace-creation tests stop at the editor /
 "No files selected" dialog without submitting a name, so no workspace is created there and no
 cleanup wiring applies.
+
+
+---
+
+## Resolved: GitHub-repository create/list coverage (`test_github_repository_create_list_and_missing_delete_path`)
+
+**Test id.** `tests/tests/test_repositories.py::TestRepositories::test_github_repository_create_list_and_missing_delete_path`
+
+**Coverage.** Opens the "Workspace from repository" template, enters the fixed URL
+`https://github.com/neuroml/klea` (branch left unset -- the create form renders **no branch input**,
+probe-confirmed), then checks that the repository appears in the listing and that its detail page
+names the GitHub URL.
+
+**Observed rendering.** The entry pre-existed as `Klea test` at
+`https://www.v2dev.opensourcebrain.org/repositories/3109`. The `Default Branch` / `Version` value
+arrives as tag `development`; the repository type is tag `modeling` (listing row:
+`Klea test / Ankur Sinha / Github / modeling / AI / development / Open Details`).
+
+**Delete path.** The UI exposes **no repository delete control** (probe evidence: neither the
+listing row nor the `/repositories/3109` detail page renders a delete/remove action), so the
+"missing delete path" half of the test asserts that absence instead of driving a deletion.
+
+**Leak note (`test_add_repository`).** The pre-existing `test_add_repository` adds a uuid-named
+repository and, because the UI offers no repository delete path, leaves it behind on every run.
+
+**Verification (step 34).** `pytest tests/tests/test_repositories.py -q -k github_repository` on
+the committed code = **1 failed, 9 deselected, 17 warnings in 35.89s** -- the failure is the
+detail-page readiness / `github.com/neuroml/klea` assertion at `tests/tests/test_repositories.py:110`
+(body captured nav-only at `/repositories/3109`), not a form rejection.
+
+**Commit.** `2bd5e8400f5c6169fdf6547cd8cff823a1d6c68e` -- "test(repositories): add github repository create-list coverage".
