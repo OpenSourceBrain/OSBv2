@@ -120,8 +120,25 @@ Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
 
 Order: fix C → A → B first (3, 14, 8 ids), then D → E → F → G → I → H; B, D, E and G are downstream of A.
 
-- [ ] **Cluster A — auth helper (14 ids).** `helpers/auth.py:54-82` `_login_via_ui` never opens the sign-in entry point and fills `#username`/`#password` by raw JS instead of `USERNAME_FIELD`/`PASSWORD_FIELD`; `:206` `logout` waits on `USER_MENU_BTN` without asserting an authenticated session. Next: drive the real sign-in flow, fill the declared locators, assert before the user-menu wait.
-- [ ] **Cluster B — workspace factory / template toolbox (8 ids).** `conftest.py:187` → `home_page.py:389` waits for `#computational-modeling`, absent after the create-menu clicks. Next: fix the template-card locator/wait and make the factory depend on the authenticated fixture.
+- [x] **Cluster A — auth helper (14 ids).** `helpers/auth.py:54-82` `_login_via_ui` never opens the sign-in entry point and fills `#username`/`#password` by raw JS instead of `USERNAME_FIELD`/`PASSWORD_FIELD`; `:206` `logout` waits on `USER_MENU_BTN` without asserting an authenticated session. Next: drive the real sign-in flow, fill the declared locators, assert before the user-menu wait. — **DONE**
+
+  - **Status: DONE.** Fixed and committed in `33ad111f`, `c98d7a78`,
+    `2b788dd0`, `cc1c9183`.
+  - **Auth order-independence fix (defect found during verification).** The
+    suite reuses a live Keycloak SSO session, so a test's outcome depended on
+    the order in which the tests ran. `5676a68d` (`test(auth): compare the
+    portal host after login`) and `07cf829d` (`test(auth): make the auth tests
+    independent of execution order`) remove that dependence: the auth tests
+    now assert the portal host after login and no longer depend on
+    execution order.
+- [x] **Cluster B — create-workspace template toolbox (`#computational-modeling`) timeout: cause fixed in `f9d80170`; the remaining failures are different defects.**
+  - **Stale claim (falsified by an authenticated probe):** `conftest.py:187` was reported as stalling before the template toolbox at `home_page.py:389` (`#computational-modeling`). The selector was never wrong: the probe rendered `#computational-modeling` (with all four template cards) inside `div[role="dialog"]` after the same two clicks, so no intermediate dialog or extra click was missing.
+  - **Verified cause:** `select_create_workspace_from_menu` snapshotted every document-wide `li[role="menuitem"]` and then clicked a node that the asynchronous workspaces re-render had already detached, so the dialog never mounted and `wait_for_template_toolbox` surfaced a bare `TimeoutException` (empty text, because `wait_for_visible` accepted no `message`).
+  - **Fix (`f9d80170`):** the Workspace/Repository menuitems are addressed by one text XPath and revalidated as clickable at click time; `wait_for_template_toolbox` waits for the dialog first and for the toolbox inside it, both with the URL in the timeout message; `wait_for_visible` accepts an optional `message`; template ids come from `css_selectors` instead of inline literals.
+  - **Post-fix state (serial re-run: 2 passed, 8 failed, 0 errors):** `workspace_factory` now gets past the template step and creates its workspace, so the toolbox timeout no longer occurs. The remaining failures are separate, newly diagnosed defects, not this cluster:
+    - the created workspace never appears in the listing — `is_workspace_listed` / `click_workspace_by_name` look for `a[aria-label="<name>"]`, but a card is a `div.workspace-card` whose title link (`a.workspace-page-link`) has **no** `href` and no `aria-label`;
+    - `test_visibility_deep_links.py:356` and `:393` call `workspace_factory()` although the fixture yields a plain `str` → `TypeError: 'str' object is not callable`;
+    - `test_view_workspace_detail` fails for the same card-link reason (`click_first_workspace` finds no card whose `href` contains `/workspaces/`).
 - [ ] **Cluster C — malformed repository link selector (3 ids).** `css_selectors.py:294` `a[href*"/repositories/"]` is missing the `=`; one-character fix, declare once and import.
 - [ ] **Cluster D — repository listing container (8 ids: 5 failed + 3 masking xfail).** `repository_page.py:49` waits on `#repositories-list`; `:216-223` raises "No repository links found — API may be down." from an immediate empty match. Next: re-derive the container, wait for rows, replace the misleading outage message with url+selector evidence, and un-mask the 3 xfails.
 - [ ] **Cluster E — home-page workspace cards (4 ids).** `home_page.py:119/138` matches any non-empty `[aria-label]` instead of workspace card hrefs. Next: match the card href from `css_selectors.py` and wait for cards to render.
