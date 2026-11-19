@@ -37,6 +37,7 @@ from css_selectors import (
     USERNAME_FIELD,
     USER_MENU_BTN,
 )
+from css_selectors import SIGN_IN, USERNAME_FIELD, PASSWORD_FIELD, LOGIN_BUTTON, LOGOUT_MENU_ITEM
 
 logger = logging.getLogger(__name__)
 
@@ -96,13 +97,23 @@ def _login_via_ui(driver: WebDriver) -> None:
     # Some Keycloak versions require specific JS events (input/change)
     # that send_keys may not trigger in all browsers.
     _time.sleep(1)
-    driver.execute_script(
-        "document.querySelector('#username').value = arguments[0];"
-        "document.querySelector('#password').value = arguments[1];"
-        "document.querySelector('#username').dispatchEvent(new Event('input', {bubbles: true}));"
-        "document.querySelector('#password').dispatchEvent(new Event('input', {bubbles: true}));",
-        OSB_USERNAME, OSB_PASSWORD,
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support import expected_conditions as EC
+    from selenium.webdriver.support.ui import WebDriverWait
+    # Fill the declared Keycloak fields with real keystrokes: the inputs are
+    # controlled, so a raw value assignment leaves them unsubmitted. Exactly
+    # one submit click follows further down this function, so no second wait
+    # is issued for #kc-login after the page has already left Keycloak.
+    _username_input = WebDriverWait(driver, 120).until(
+        EC.visibility_of_element_located((By.CSS_SELECTOR, USERNAME_FIELD))
     )
+    _username_input.clear()
+    _username_input.send_keys(OSB_USERNAME)
+    _password_input = WebDriverWait(driver, 120).until(
+        EC.visibility_of_element_located((By.CSS_SELECTOR, PASSWORD_FIELD))
+    )
+    _password_input.clear()
+    _password_input.send_keys(OSB_PASSWORD)
     _time.sleep(1)
 
     # Step 4: Submit by clicking the #kc-login button.
@@ -207,7 +218,6 @@ def logout(driver: WebDriver) -> None:
     driver.find_element("css selector", USER_MENU_BTN).click()
 
     # Click the "Logout" menu item.
-    from css_selectors import LOGOUT_MENU_ITEM
     wait.until(EC.element_to_be_clickable(("css selector", LOGOUT_MENU_ITEM)))
     driver.find_element("css selector", LOGOUT_MENU_ITEM).click()
 
