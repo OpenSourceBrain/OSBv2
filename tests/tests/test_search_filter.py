@@ -695,7 +695,7 @@ class TestUserPageTabs:
         4. Assert ``get_workspace_cards_in_tab`` returns it among the cards.
         5. Delete the workspace in a ``finally`` block.
         """
-        name = _workspace_name(workspace_factory())
+        name = _workspace_name(workspace_factory)
         try:
             user = _open_user_page(driver, base_url)
             user.click_private_workspaces_tab()

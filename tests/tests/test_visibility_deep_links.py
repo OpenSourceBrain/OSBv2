@@ -353,7 +353,7 @@ class TestVisibilityOutcome:
         5. Switch the workspace back to private and save.
         6. Open the ``Public`` tab again and assert it is no longer listed.
         """
-        name = _workspace_name(workspace_factory())
+        name = _workspace_name(workspace_factory)
         try:
             home = _open_public_tab(driver, base_url)
             assert home.is_workspace_listed(name) is False, (
@@ -390,7 +390,7 @@ class TestWorkspaceDeepLink:
         5. Assert the URL is unchanged and the name is still rendered, i.e.
            no 404 and no empty shell.
         """
-        name = _workspace_name(workspace_factory())
+        name = _workspace_name(workspace_factory)
         try:
             url = _workspace_url(driver, base_url, name)
             expected = url.split("#")[0].rstrip("/")
