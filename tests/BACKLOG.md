@@ -369,3 +369,55 @@ Phase 1 was closed by the closing verification run with the following results:
 - Phase 1 commits: `bf7c7633` (1.1-1.4), `9a3654df` (1.5-1.6), `83e6e23f` (1.7-1.8),
   `d42c6f33` (1.9).
 - Baseline (full suite): `pytest -v -m "" -n 2` = 26 failed, 11 passed, 3 xfailed, 18 errors in 628.95s (58 items); every failure is a test-suite bug - no dev-instance defect (probes 200 on `/`, `/repositories`, `/user`, `/workspaces`).
+
+
+---
+
+## Resolved: selenium suite cleanup + workspace create-flow fix
+
+**Defect 1 -- leaked workspaces (no teardown).** `tests/tests/test_workspaces.py:92`
+(`test_create_workspace`) created a workspace from the template card and never deleted it, and
+`tests/tests/test_workspaces.py:222` (`test_clone_workspace`) left a
+`Clone of selenium-test-...` behind. Every run therefore accumulated
+`selenium-test-*` / `Clone of selenium-test-*` objects in the staging account until the
+staging workspace quota was exhausted.
+
+**Guard.** Cleanup only ever targets the two suite-owned prefixes `selenium-test-` and
+`Clone of selenium-test-`; no other object in the account is deleted.
+
+**Fix (deletion).** The delete logic lives in one shared helper in
+`tests/pages/workspace_page.py` (open workspace from `tests/pages/home_page.py:211`, actions
+menu `workspace_page.py:144`, "Delete workspace" `workspace_page.py:153`, confirm
+`workspace_page.py:300`, log `workspace_page.py:382`). The `workspace_cleanup` fixture at
+`tests/conftest.py:162-194` calls that helper after each test, and the two previously
+duplicated per-test cleanup helpers now reuse it instead of re-implementing deletion.
+
+**Defect 2 -- create flow never opened the editor.** `HomePage.click_template`
+(`tests/pages/home_page.py:507-518`) clicked the non-interactive `div#<template-id>` MUI grid
+wrapper; Firefox rejected it with `ElementClickInterceptedException` (`#data-analysis` resolves
+to 2 nodes and the `<button>` inside the card intercepted the wrapper click).
+`HomePage.wait_for_create_workspace_form` (`home_page.py:524-530`) waited on the generic
+`.MuiDialogContent-root`, a class already present on the template picker dialog, so it returned
+before the editor existed and `fill_workspace_name` then timed out on `#workspaceName`.
+
+**Fix (create flow).** `click_template` now waits for and clicks the card's descendant
+`<button>`, scoped to the open dialog (`div[role="dialog"] #<template-id> button`) so the
+page-level duplicate card cannot intercept the click; `wait_for_create_workspace_form` now waits
+for the `#workspaceName` field itself. Public method signatures are unchanged, no assertion was
+loosened and no skip/xfail was added.
+
+**Verification.**
+
+- `pytest tests/tests/test_workspaces.py -k create_workspace`: **1 passed, 7 deselected** -- the
+  teardown log shows `Cleaning up workspace 'selenium-test-data-analysis-f6a0512c'` followed by
+  `Workspace 'selenium-test-data-analysis-f6a0512c' deleted.`
+- Workspace listing probe after that run: `MY WORKSPACES` count **0**; rendered suite leftovers
+  (`selenium-test-*` / `Clone of selenium-test-*`): **0**.
+- Commit: `f730d8094f79b5f764b04a22a3f80207ee72dae9` --
+  "fix(workspaces): delete created workspaces and open the editor form".
+- The maintainer freed the staging quota, so workspace creation could succeed again during the
+  verification runs above.
+
+**Not applicable.** The two repository workspace-creation tests stop at the editor /
+"No files selected" dialog without submitting a name, so no workspace is created there and no
+cleanup wiring applies.
