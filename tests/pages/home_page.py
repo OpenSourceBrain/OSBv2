@@ -346,12 +346,21 @@ class HomePage(BasePage):
         """
         Click the "Sign in" button in the header.
 
-        Selector: ``.sign-in``
+        The header renders the sign-in control only in the signed-out state,
+        so that precondition is established first; with a live session the
+        signed-in header renders the user menu instead and this click would
+        wait on a control that never appears.
+
+        Selector: ``.sign-in`` (precondition via
+        :func:`helpers.auth.ensure_logged_out`)
 
         This redirects the browser to the Keycloak login page on the
         accounts subdomain.
         """
+        from helpers.auth import ensure_logged_out
+
         logger.info("Clicking 'Sign in' button.")
+        ensure_logged_out(self.driver)
         self.click("css selector", ".sign-in")
 
     def open_user_menu(self) -> None:

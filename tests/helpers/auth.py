@@ -32,12 +32,12 @@ from config import AUTH_METHOD, OSB_USERNAME, OSB_PASSWORD
 from css_selectors import (
     LOGIN_BTN,
     LOGIN_BUTTON,
+    LOGOUT_MENU_ITEM,
     PASSWORD_FIELD,
     SIGN_IN,
     USERNAME_FIELD,
     USER_MENU_BTN,
 )
-from css_selectors import SIGN_IN, USERNAME_FIELD, PASSWORD_FIELD, LOGIN_BUTTON, LOGOUT_MENU_ITEM
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +76,11 @@ def _login_via_ui(driver: WebDriver) -> None:
 
     from selenium.webdriver.support.ui import WebDriverWait
     from selenium.webdriver.support import expected_conditions as EC
+
+    # The header renders the sign-in control only in the signed-out state, so
+    # reach that state first: waiting on a control a live session suppresses
+    # would only time out.
+    ensure_logged_out(driver)
 
     # Step 1: Wait for the "Sign in" button to be clickable, then click.
     # The staging cluster is on slim resources — generous timeouts needed.
@@ -248,6 +253,47 @@ def logout(driver: WebDriver) -> None:
         ) from None
     
     logger.info("Logout complete - the sign-in control is visible again.")
+
+
+def ensure_logged_out(driver: WebDriver) -> None:
+    """
+    Make sure the portal header shows its signed-out state.
+
+    The header renders the sign-in control only when the SPA is signed out;
+    with a live Keycloak session it renders the user menu instead, so a
+    sign-in click from a stale session waits on a control that never appears.
+    This helper logs out first when necessary, then waits for the sign-in
+    control and names the URL when the header never reaches that state.
+
+    Raises
+    ------
+    RuntimeError
+        If the header does not reach the signed-out state.
+    """
+    from selenium.common.exceptions import TimeoutException
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support import expected_conditions as EC
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    try:
+        WebDriverWait(driver, 5).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, USER_MENU_BTN))
+        )
+    except TimeoutException:
+        pass
+    else:
+        logger.info("Header shows the user menu - logging out before signing in.")
+        logout(driver)
+
+    try:
+        WebDriverWait(driver, 30).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, SIGN_IN))
+        )
+    except TimeoutException:
+        raise RuntimeError(
+            "The header never reached the signed-out state: "
+            f"{SIGN_IN!r} was not visible at {driver.current_url!r}."
+        ) from None
 
 
 def ensure_logged_in(driver: WebDriver) -> None:

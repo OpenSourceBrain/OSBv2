@@ -208,8 +208,9 @@ PASSWORD_FIELD = "#password"
 # Submit / "Sign In" button on the Keycloak login page.
 LOGIN_BUTTON = "#kc-login"
 
-# Sign-in button text on the portal header.
-LOGIN_BTN = 'button.sign-in'
+# Sign-in button on the portal header.  This is the same control as
+# :data:`SIGN_IN` above, so it aliases it instead of duplicating the literal.
+LOGIN_BTN = SIGN_IN
 
 
 # ============================================================================
