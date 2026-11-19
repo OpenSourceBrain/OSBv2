@@ -26,7 +26,14 @@ from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from css_selectors import PUBLIC_WORKSPACES_TAB_SELECTED
+from css_selectors import (
+    CREATE_NEW_MENU,
+    CREATE_NEW_MENU_ITEM_REPOSITORY,
+    CREATE_NEW_MENU_ITEM_WORKSPACE,
+    DIALOG,
+    PUBLIC_WORKSPACES_TAB_SELECTED,
+    TEMPLATE_COMPUTATIONAL_MODELING,
+)
 from pages.base_page import BasePage
 
 logger = logging.getLogger(__name__)
@@ -188,23 +195,20 @@ class HomePage(BasePage):
         """
         From the "Create new" dropdown menu, select "Workspace".
 
-        The menu appears after clicking "Create new".  This method
-        clicks the menuitem whose text contains "Workspace".
+        The menu appears after clicking "Create new".  The menuitem is
+        addressed by its text through one XPath and only clicked once it is
+        clickable, so clickability is re-evaluated at the moment of the
+        click instead of relying on a snapshot taken before the listing
+        finished re-rendering.
         """
         logger.info("Selecting 'Workspace' from the create-new menu.")
 
         # Wait for the menu to open.
-        self.wait_for("css selector", "#create-new-workspace-repository-menu")
+        self.wait_for("css selector", CREATE_NEW_MENU)
 
-        # Find the menuitem containing "Workspace" (not "Repository").
-        menu_items = self.find_all("css selector", 'li[role="menuitem"]')
-        for item in menu_items:
-            if "Workspace" in (item.text or ""):
-                item.click()
-                logger.info("Clicked workspace menuitem.")
-                return
-
-        raise RuntimeError("Could not find 'Workspace' menuitem in create-new menu.")
+        self.wait_for_clickable("xpath", CREATE_NEW_MENU_ITEM_WORKSPACE)
+        self.click("xpath", CREATE_NEW_MENU_ITEM_WORKSPACE)
+        logger.info("Clicked workspace menuitem.")
 
     def select_create_repository_from_menu(self) -> None:
         """
@@ -212,20 +216,17 @@ class HomePage(BasePage):
 
         The menu appears after clicking "Create new".  This clicks the
         menuitem whose text contains "Repository", which opens the
-        ``EditRepoDialog`` (Add repository form).
+        ``EditRepoDialog`` (Add repository form).  As with the workspace
+        entry, the node is addressed by one XPath and revalidated as
+        clickable at the moment of the click.
         """
         logger.info("Selecting 'Repository' from the create-new menu.")
 
-        self.wait_for("css selector", "#create-new-workspace-repository-menu")
+        self.wait_for("css selector", CREATE_NEW_MENU)
 
-        menu_items = self.find_all("css selector", 'li[role="menuitem"]')
-        for item in menu_items:
-            if "Repository" in (item.text or ""):
-                item.click()
-                logger.info("Clicked repository menuitem.")
-                return
-
-        raise RuntimeError("Could not find 'Repository' menuitem in create-new menu.")
+        self.wait_for_clickable("xpath", CREATE_NEW_MENU_ITEM_REPOSITORY)
+        self.click("xpath", CREATE_NEW_MENU_ITEM_REPOSITORY)
+        logger.info("Clicked repository menuitem.")
 
     # ==========================================================================
     # Header / AppBar
@@ -384,9 +385,26 @@ class HomePage(BasePage):
         The toolbox is shown inside the "Create new workspace" dialog
         and also on the "My workspaces" tab when the user has 0 workspaces.
 
-        Selector: ``#computational-modeling`` (the grid container).
+        Selector: ``#computational-modeling`` (the grid container), which is
+        mounted inside the dialog -- so the dialog is waited for first, then
+        the toolbox inside it.  Both waits report the URL they gave up on.
         """
-        self.wait_for_visible("css selector", "#computational-modeling")
+        self.wait_for_visible(
+            "css selector",
+            DIALOG,
+            message=(
+                "The create-workspace dialog never opened; the 'Workspace' "
+                "menuitem click did not open it (url=%s)." % self.driver.current_url
+            ),
+        )
+        self.wait_for_visible(
+            "css selector",
+            TEMPLATE_COMPUTATIONAL_MODELING,
+            message=(
+                "The create-workspace template toolbox never appeared inside "
+                "the dialog (url=%s)." % self.driver.current_url
+            ),
+        )
 
     def click_template(self, template_id: str) -> None:
         """

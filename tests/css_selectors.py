@@ -139,6 +139,16 @@ CREATE_NEW_WORKSPACE_REPOSITORY = "#create-new-workspace-repository"
 # Dropdown menu that appears after clicking "Create new".
 CREATE_NEW_MENU = "#create-new-workspace-repository-menu"
 
+# Menuitems of that dropdown.  Matched by visible text via XPath so the click
+# targets a single, re-located node instead of a stale snapshot of every
+# document-wide ``li[role="menuitem"]``.
+CREATE_NEW_MENU_ITEM_WORKSPACE = (
+    '//li[@role="menuitem"][contains(normalize-space(.), "Workspace")]'
+)
+CREATE_NEW_MENU_ITEM_REPOSITORY = (
+    '//li[@role="menuitem"][contains(normalize-space(.), "Repository")]'
+)
+
 
 # ============================================================================
 # Repository pages

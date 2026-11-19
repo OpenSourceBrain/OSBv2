@@ -102,11 +102,17 @@ class BasePage:
             self.driver, timeout or self.DEFAULT_TIMEOUT
         ).until(EC.presence_of_element_located((by, value)))
 
-    def wait_for_visible(self, by: str, value: str, timeout: Optional[int] = None):
+    def wait_for_visible(
+        self,
+        by: str,
+        value: str,
+        timeout: Optional[int] = None,
+        message: Optional[str] = None,
+    ):
         """Wait for an element to be *visible* (not just present)."""
         return WebDriverWait(
             self.driver, timeout or self.DEFAULT_TIMEOUT
-        ).until(EC.visibility_of_element_located((by, value)))
+        ).until(EC.visibility_of_element_located((by, value)), message=message)
 
     def wait_for_clickable(self, by: str, value: str, timeout: Optional[int] = None):
         """Wait for an element to be clickable."""

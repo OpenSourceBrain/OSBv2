@@ -185,7 +185,9 @@ def workspace_factory(driver, base_url, authenticated_user):
     home.click_create_new_button()
     home.select_create_workspace_from_menu()
     home.wait_for_template_toolbox()
-    home.click_template("#data-analysis")
+    from css_selectors import TEMPLATE_DATA_ANALYSIS
+
+    home.click_template(TEMPLATE_DATA_ANALYSIS)
     home.wait_for_create_workspace_form()
 
     name = f"selenium-test-{uuid.uuid4().hex[:8]}"

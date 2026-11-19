@@ -27,6 +27,7 @@ import uuid
 import pytest
 
 from pages.home_page import HomePage
+from css_selectors import TEMPLATE_DATA_ANALYSIS
 from pages.workspace_page import WorkspacePage
 
 logger = logging.getLogger(__name__)
@@ -95,7 +96,7 @@ class TestWorkspaces:
 
         # Step 2: Pick the "Data analysis" template.
         home.wait_for_template_toolbox()
-        home.click_template("#data-analysis")
+        home.click_template(TEMPLATE_DATA_ANALYSIS)
 
         # Step 3: Fill the workspace editor form.
         home.wait_for_create_workspace_form()
