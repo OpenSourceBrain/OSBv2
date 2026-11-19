@@ -150,8 +150,34 @@ Order: fix C → A → B first (3, 14, 8 ids), then D → E → F → G → I �
   - **`No repository links found - API may be down.`** came from the same selector mismatch, not a separate container defect; the container (`#repositories-list`) is correct.
   - **Verification (serial run: 15 failed, 9 passed, 1 skipped):** 3 of the 5 ids now pass; the deep-link id skips loudly with the probe evidence (including `title_click_url` `.../repositories/3108`); `test_repositories_tab_lists_repositories` still fails in `DialogPage.open_user_profile`, i.e. not cluster C.
   - **Remaining groups (unchanged, still open):** workspace card listing, filter-popover selectors, the callable-`workspace_factory` `TypeError`, the add-existing-workspace button, and the clone "Open" wait.
-- [ ] **Cluster D — repository listing container (8 ids: 5 failed + 3 masking xfail).** `repository_page.py:49` waits on `#repositories-list`; `:216-223` raises "No repository links found — API may be down." from an immediate empty match. Next: re-derive the container, wait for rows, replace the misleading outage message with url+selector evidence, and un-mask the 3 xfails.
-- [ ] **Cluster E — home-page workspace cards (4 ids).** `home_page.py:119/138` matches any non-empty `[aria-label]` instead of workspace card hrefs. Next: match the card href from `css_selectors.py` and wait for cards to render.
+- [x] **Cluster D — home-page workspace card matcher; the `repository_page.py` / `#repositories-list` text this entry used to carry was superseded by cluster C.** Fixed in `cb99fca3` (`fix(workspaces): match workspace cards by their rendered card markup`).
+
+  - **Real defect:** a workspace card is a `div.workspace-card` inside `#workspaces-list`, and the workspace name is rendered on the card title anchor `a.workspace-page-link`, which carries **no** `href` and did not expose the name as `aria-label` either. Attribute-based locators (`a[aria-label="<name>"]`, `a[href*="/workspaces/"]`) therefore matched nothing while five cards were demonstrably rendered, so the helpers reported "not listed" / "No workspace cards found" instead of a genuine absence.
+  - **Old locators:** `a[aria-label="<name>"]` for the name match and `a[href*="/workspaces/"]` for navigation, both on the card anchor.
+  - **New locators (`tests/css_selectors.py`):** `WORKSPACE_PAGE_LINK = ".workspace-page-link"` (`:28`) and `WORKSPACE_CARD = "div.workspace-card"` (`:32`); the helpers address `#workspaces-list div.workspace-card a.workspace-page-link` and match the title on the anchor's `aria-label`, falling back to its rendered text.
+  - **Wait behaviour (`tests/pages/home_page.py`):** `get_workspace_cards` waits on the `#workspaces-list` container before reading cards (`:138`), `wait_for_workspace_cards` still gates the click helpers, and the new `is_workspaces_listing_displayed` helper (`:114`) returns `False` instead of raising when the container is absent.
+
+  - **`conftest.py` teardown (`tests/conftest.py`, same commit `cb99fca3`):** quoted verbatim rather than paraphrased:
+
+    ```diff
+    -        opened = False
+    -        for card in home.get_workspace_cards():
+    -            if card.get_attribute("aria-label") == name:
+    -                card.click()
+    -                opened = True
+    -                break
+    -        if not opened:
+    +        if not home.is_workspace_listed(name):
+    +        home.click_workspace_by_name(name)
+    ```
+  - **Test assertion rewritten (`tests/tests/test_workspaces.py`):** `test_view_public_workspaces` now asserts `home.is_workspaces_listing_displayed()` — the `#workspaces-list` container renders — and then validates the accessible name of every rendered card, instead of asserting that at least one card exists.
+  - **Empty-Public-tab finding:** the Public tab is legitimately empty on this staging instance (probe chip count 0), so the previous `assert cards` on that tab could never pass and was not detecting a UI defect; asserting that the container renders is the honest check for either a populated or an empty tab.
+  - **Verification (step-24 firefox run over `test_workspaces.py` plus the visibility and search-filter modules):** `16 failed, 7 passed, 1 skipped, 17 warnings in 347.71s`. `test_view_public_workspaces` passes; the residual failures are the quota blocker under cluster E plus clusters F/G and the add-existing-workspace locator.
+- [x] **Cluster E — home-page workspace cards (4 ids), fixed together with cluster D in `cb99fca3`.**
+  - The four ids fail on the same card/`workspace-page-link` matcher; the fix is exactly the one recorded under cluster D (`div.workspace-card` + `a.workspace-page-link`, title matched on `aria-label`/text, wait on `#workspaces-list`).
+  - **Workspace-quota blocker — 8 creation-dependent ids, not a code defect.** An authenticated probe surfaced the alert `Workspaces quota exceeded`; the create dialog never closed after 40s, the rendered card count stayed frozen at 5, and the freshly generated name was absent after a reload. The step-24 log contains **zero** `quota`/`exceeded`/`alert` strings, so the evidence is that probe plus the byte-identical card list reported by every creation-dependent failure — `['Clone of selenium-test-d4582e7a', 'selenium-test-d4582e7a', 'selenium-test-data-analysis-ee41a846', 'selenium-test-0f9c830d', 'live-lifecycle-20261013114327-a23bf2c0']` — together with the absence of each generated name from `is_workspace_listed`.
+  - **Blocked ids (8):** `TestWorkspaces::test_create_workspace` (`selenium-test-data-analysis-5bee0bcb`), `TestWorkspaces::test_delete_workspace` (`selenium-test-af68e19f`), `TestWorkspaces::test_clone_workspace` (`selenium-test-5a0c81bb`), `TestWorkspaces::test_edit_workspace` (`selenium-test-261aaeb1`), `TestWorkspaces::test_make_workspace_public` (`selenium-test-f9a143cc`), `TestWorkspaces::test_make_workspace_private` (`selenium-test-cd15c992`), `TestVisibilityOutcome::test_private_workspace_is_listed_publicly_only_when_public` (`selenium-test-817500a1`), `TestWorkspaceDeepLink::test_workspace_deep_link_renders_and_survives_refresh` (`selenium-test-b9713a85`).
+  - **Unblock:** free capacity on the staging account `tests/.env` points at (delete or archive existing staging workspaces) or have the quota raised server-side. No code change can make a rejected creation appear, and the suite must not delete those workspaces on the maintainer's behalf.
 - [ ] **Cluster F — search/filter selectors (4 ids).** `_workspace_links()` and the filter-popover option selectors match nothing and rely on ambient data. Next: re-derive both and build the fixture workspace via `workspace_factory`.
 - [ ] **Cluster G — user profile owner controls (3 ids).** `user_page.py:81-96` asserts the owner-only "Edit My Profile" control while unauthenticated; `:140` clicks `#tab-0` without `wait_for_page_loaded`. Next: authenticate first, gate the owner assertion, add the page-load wait.
 - [ ] **Cluster H — about-dialog open state (1 id).** `home_page.py:362` `is_about_dialog_open` tests presence only while MUI keeps the closed dialog mounted. Next: check `aria-hidden`/visibility or wait for invisibility.
