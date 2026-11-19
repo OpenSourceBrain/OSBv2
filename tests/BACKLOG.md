@@ -207,6 +207,118 @@ Order: fix C → A → B first (3, 14, 8 ids), then D → E → F → G → I �
   - **Fix (flow, not selector):** new `ensure_logged_out(driver)` in `tests/helpers/auth.py` - if `USER_MENU_BTN` is visible within 5s it calls `logout(driver)`, then waits for `SIGN_IN` visibility and raises a `RuntimeError` quoting `driver.current_url` if the header never reaches the signed-out state. It is called at the top of `_login_via_ui` before the unchanged 60s clickable wait, and from `HomePage.click_sign_in` before its click. No skip, no xfail, no assertion weakening and no timeout lengthening was added.
   - **Verification (step 56, `BROWSER=firefox pytest tests/test_auth.py tests/test_negative_paths.py::TestInvalidCredentials -q -rA`):** `8 passed, 17 warnings in 102.40s`, pytest exit 0. Both recorded cluster I ids pass (`test_login_with_wrong_password_shows_error`, `test_login_with_unknown_user_shows_error`), and the same helper unblocked `TestAuth::test_login`, `::test_session_expiry_redirects_to_login` and `::test_login_logout_round_trip`; no credential value was logged (password-pattern count 0).
 
+## Phase 6 — One-pass outcome (the pass stops here)
+
+This pass fixed clusters D, E, F (3 of its 4 ids), G, H and I, made the
+`workspace_factory` fixture reach the create dialog, and **stopped after this
+single pass by request**: no further round was started on the residual ids
+listed below. Nothing in this pass was skipped or masked - the previously
+xfailed repository ids were un-masked into real failures.
+
+### Final run
+
+```sh
+cd tests && BROWSER=firefox python -m pytest -q -n 2 -p no:cacheprovider
+# 27 failed, 27 passed, 1 skipped, 51 warnings in 356.66s (0:05:56)
+```
+
+Baseline before the pass (recorded full-suite log): `26 failed, 11 passed,
+3 xfailed, 18 errors in 628.95s`. Delta: passed 11 -> 27, errors 18 -> 0,
+xfailed 3 -> 0 (the three repository xfails are now honest failures instead of
+masked passes), skipped 1 -> 1 (the pre-existing repository deep-link skip with
+its probe evidence), failed 26 -> 27 because those three un-masked xfails joined
+the failure list while eight ids moved to passing.
+
+### Per cluster
+
+- **cluster B residual - `workspace_factory` (`TypeError: 'str' object is not callable`)**: fixed in `97232288`; the fixture now reaches the template dialog and submits. The created workspace still never appears in the listing - see the quota blocker below.
+- **cluster D + cluster E - home-page workspace cards**: fixed in `cb99fca3` (`fix(workspaces): match workspace cards by their rendered card markup`). `div.workspace-card` + `a.workspace-page-link`, title matched on `aria-label`/text, wait on `#workspaces-list`; `test_view_public_workspaces` passes.
+- **cluster F - search/filter selectors**: fixed in `2737b33e` (`fix(search): match the rendered filter options and workspace links`); 3 of its 4 ids pass (`test_filter_popover_exposes_options`, `test_selecting_filter_option_changes_its_state`, `test_workspace_search_with_non_existent_term_empties_listing`), 1 residual (below).
+- **cluster G - user profile menu/tabs**: fixed in `4cdeb6b4` (`fix(profile): target the signed-in user profile menu and tabs`); the `open_user_profile` timeout is gone and the header-menu ids pass.
+- **cluster H - about-dialog open state**: fixed in `fc3cde71` (`fix(about): assert the about dialog open state instead of its presence`); `BROWSER=firefox pytest tests/test_about_dialog.py` -> `2 passed`.
+- **cluster I - sign-in entry point**: fixed in `a33dbceb` (`fix(auth): target the current sign-in entry point`); `pytest tests/test_auth.py tests/test_negative_paths.py::TestInvalidCredentials` -> `8 passed, 17 warnings in 102.40s`.
+
+### Blocker that only the account owner can clear
+
+**Workspace quota exceeded on the staging account `tests/.env` points at.** An
+authenticated probe surfaced the alert `Workspaces quota exceeded`; the create
+dialog never closed, the rendered card count stayed frozen at 5 and the freshly
+generated name was absent after a reload. Every creation-dependent failure
+reports the same byte-identical card list:
+`['Clone of selenium-test-d4582e7a', 'selenium-test-d4582e7a',
+'selenium-test-data-analysis-ee41a846', 'selenium-test-0f9c830d',
+'live-lifecycle-20261013114327-a23bf2c0']`.
+
+To unblock: free capacity on that staging account (delete or archive existing
+staging workspaces) or have the quota raised server-side. No code change can
+make a rejected creation appear, and the suite must not delete those workspaces
+on the maintainer's behalf.
+
+### Residual ids (27) with the next diagnosis step
+
+Bucket (a) - **9 ids, workspace-quota blocked** (creation-dependent):
+`test_workspaces.py::TestWorkspaces::test_create_workspace`,
+`::test_delete_workspace`, `::test_clone_workspace`, `::test_edit_workspace`,
+`::test_make_workspace_public`, `::test_make_workspace_private`,
+`test_visibility_deep_links.py::TestVisibilityOutcome::test_private_workspace_is_listed_publicly_only_when_public`,
+`test_visibility_deep_links.py::TestWorkspaceDeepLink::test_workspace_deep_link_renders_and_survives_refresh`,
+`test_search_filter.py::TestUserPageTabs::test_private_tab_lists_the_users_workspace`.
+Next: clear the quota, then re-run this bucket unchanged - no locator work is
+warranted while creation is rejected.
+
+Bucket (b) - **1 id, cluster F residual**:
+`test_search_filter.py::TestWorkspaceSearch::test_workspace_search_keeps_the_matching_card`
+(`AssertionError: Searching for 'Clone of seleni' left workspaces that do not
+match it`). Next: probe which fields the in-page search actually filters (name
+vs description vs tag) and whether it is server-side, then align the assertion
+with the real behaviour instead of loosening it.
+
+Bucket (c) - **1 id, separate locator defect**:
+`test_search_filter.py::TestMyRepositoriesAndAddToWorkspace::test_add_to_existing_workspace_dialog_opens_and_cancels`
+(bare `TimeoutException` in `repository_page.py:316` on
+`#add-existing-workspace-button`). Next: capture that click's full traceback and
+probe the repository detail page for the real control - note the account
+owner's Repositories chip currently reads `0`, so the dialog may be unreachable
+until the account owns or imports a repository.
+
+Bucket (d) - **3 ids, user-page assertions / product behaviour**:
+`test_search_filter.py::TestUserPageTabs::test_repositories_tab_lists_repositories`
+(`The user page's Repositories tab listed no repository` - account owns 0),
+`test_user_profile.py::TestUserProfile::test_public_workspaces_tab_clickable`
+(waits for `#tabpanel-0` *visibility* while the Public tab legitimately holds 0
+workspaces), and `test_user_profile.py::TestUserProfile::test_edit_profile`
+(`Saved profile picture URL should persist after saving` -> `assert '' == ...`,
+i.e. the app does not persist the field). Next: agree the intended assertion
+for an empty Public/Repositories tab, and confirm the profile-picture
+persistence against the app before touching the test.
+
+Bucket (e) - **12 ids, repository listing/detail and negative paths**:
+`test_repositories.py::TestRepositories::test_repository_detail_loads`,
+`::test_add_repository`, `::test_grid_list_toggle`, `::test_file_tree_browsing`,
+`::test_create_workspace_from_repository`,
+`::test_create_workspace_without_file_selection`, plus
+`test_negative_paths.py::TestRepositoryUrlValidation::test_add_repository_with_malformed_url_shows_error`,
+`TestWorkspaceNameValidation::test_create_workspace_with_empty_name_shows_error`
+(`Unable to locate element: #workspaceName`),
+`TestWorkspaceNameValidation::test_create_workspace_with_duplicate_name_shows_error`,
+`TestDialogCancel::test_add_repository_dialog_cancel_adds_no_repository`,
+`TestDialogCancel::test_delete_workspace_dialog_escape_keeps_workspace`,
+`TestDialogCancel::test_edit_workspace_dialog_escape_keeps_workspace`.
+Next: probe the repository listing/detail DOM (`repository_page.py:49`, `:288`,
+`:305` are the failing frames) from an account that owns a repository, and probe
+the create-workspace dialog for the `#workspaceName` field the empty-name case
+never finds; several of these also need the quota cleared or a card to exist.
+
+Bucket (h) - **1 id**: `test_workspaces.py::TestWorkspaces::test_view_workspace_detail`
+(`RuntimeError: No workspace cards found at ...` with selector
+`#workspaces-list div.workspace-card .workspace-page-link`). Next: probe which
+tab this id inspects - the Public tab is legitimately empty - and either target
+the `My workspaces` tab or wait for its cards, which the quota blocker also
+gates.
+
+Accounting: 9 + 1 + 1 + 3 + 12 + 1 = 27, matching the 27 `FAILED` lines in the
+final run.
+
 ## Status
 
 | Item | State | Commit | Note |
