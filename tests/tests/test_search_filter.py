@@ -391,53 +391,9 @@ def _delete_workspace(driver, base_url: str, name: str) -> None:
     logger.info("Workspace '%s' deleted during cleanup.", name)
 
 
-def _authenticate(driver, base_url: str) -> None:
-    """
-    Log in through the suite's own auth helpers.
-
-    ``helpers.auth`` owns the login logic (form login or ``kc-access`` cookie
-    injection).  Its exact parameter names differ between helpers, so the call
-    is adapted to whichever of ``driver`` / ``base_url`` the chosen helper
-    accepts.
-
-    Parameters
-    ----------
-    driver : selenium.webdriver.remote.webdriver.WebDriver
-        The browser session to authenticate.
-    base_url : str
-        The portal base URL, forwarded when the helper accepts it.
-    """
-    from helpers import auth as auth_helpers
-
-    helper = getattr(auth_helpers, "login", None) or getattr(
-        auth_helpers, "ensure_logged_in", None
-    )
-    if helper is None:
-        raise AssertionError(
-            "helpers.auth provides neither login() nor ensure_logged_in(), so the "
-            "logged-in tab tests cannot run."
-        )
-
-    accepted = inspect.signature(helper).parameters
-    arguments = {
-        name: value
-        for name, value in (("driver", driver), ("base_url", base_url))
-        if name in accepted
-    }
-    helper(**arguments)
-
-
 # =============================================================================
 # Fixtures
 # =============================================================================
-
-
-@pytest.fixture
-def logged_in(driver, base_url):
-    """Authenticate the browser session and clear its cookies in teardown."""
-    _authenticate(driver, base_url)
-    yield driver
-    driver.delete_all_cookies()
 
 
 # =============================================================================
@@ -740,7 +696,7 @@ class TestUserPageTabs:
     """The user page Private and Repositories tabs list real entries."""
 
     def test_private_tab_lists_the_users_workspace(
-        self, driver, base_url, logged_in, workspace_factory
+        self, driver, base_url, authenticated_user, workspace_factory
     ):
         """
         The ``Private`` tab lists the workspace created by the test.
@@ -770,7 +726,7 @@ class TestUserPageTabs:
         finally:
             _delete_workspace(driver, base_url, name)
 
-    def test_repositories_tab_lists_repositories(self, driver, base_url, logged_in):
+    def test_repositories_tab_lists_repositories(self, driver, base_url, authenticated_user):
         """
         The ``Repositories`` tab lists repository entries.
 
@@ -803,7 +759,7 @@ class TestUserPageTabs:
 class TestMyRepositoriesAndAddToWorkspace:
     """``My repositories`` narrows the listing and the add dialog cancels."""
 
-    def test_my_repositories_tab_narrows_the_listing(self, driver, base_url, logged_in):
+    def test_my_repositories_tab_narrows_the_listing(self, driver, base_url, authenticated_user):
         """
         ``My repositories`` never shows more entries than the full listing.
 
@@ -839,7 +795,7 @@ class TestMyRepositoriesAndAddToWorkspace:
         ), "'My repositories' rendered non-repository links."
 
     def test_add_to_existing_workspace_dialog_opens_and_cancels(
-        self, driver, base_url, logged_in
+        self, driver, base_url, authenticated_user
     ):
         """
         The add-to-existing-workspace dialog opens, cancels and changes nothing.

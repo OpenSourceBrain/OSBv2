@@ -30,7 +30,6 @@ Tests
   edit-profile dialog leaves the profile unchanged.
 """
 
-import inspect
 import logging
 
 import pytest
@@ -41,53 +40,6 @@ from pages.home_page import HomePage
 from pages.repository_page import RepositoriesPage
 
 logger = logging.getLogger(__name__)
-
-
-def _authenticate(driver, base_url):
-    """
-    Log in through the suite's own auth helpers.
-
-    ``helpers.auth`` owns the login logic (form login or ``kc-access``
-    cookie injection).  Its exact parameter names differ between helpers, so
-    the call is adapted to whichever of ``driver`` / ``base_url`` the chosen
-    helper accepts.  When the suite exposes no auth helper at all the test is
-    skipped rather than silently running unauthenticated.
-
-    Parameters
-    ----------
-    driver : selenium.webdriver.remote.webdriver.WebDriver
-        The browser session to authenticate.
-    base_url : str
-        The portal base URL, forwarded when the helper accepts it.
-    """
-    from helpers import auth as auth_helpers
-
-    helper = getattr(auth_helpers, "login", None) or getattr(
-        auth_helpers, "ensure_logged_in", None
-    )
-    if helper is None:
-        pytest.skip("helpers.auth provides neither login() nor ensure_logged_in()")
-
-    accepted = inspect.signature(helper).parameters
-    arguments = {
-        name: value
-        for name, value in (("driver", driver), ("base_url", base_url))
-        if name in accepted
-    }
-    helper(**arguments)
-
-
-@pytest.fixture
-def logged_in(driver, base_url):
-    """
-    Authenticate the browser session for tests that need a real account.
-
-    The cookies are cleared again in teardown so the session does not leak
-    into the unauthenticated tests that run afterwards.
-    """
-    _authenticate(driver, base_url)
-    yield driver
-    driver.delete_all_cookies()
 
 
 class TestInvalidCredentials:
@@ -157,7 +109,7 @@ class TestInvalidCredentials:
 class TestWorkspaceNameValidation:
     """Backlog 1.2 — empty and duplicate workspace names are rejected."""
 
-    def test_create_workspace_with_empty_name_shows_error(self, driver, base_url, logged_in):
+    def test_create_workspace_with_empty_name_shows_error(self, driver, base_url, authenticated_user):
         """
         Submitting the create-workspace form with a blank name is rejected.
 
@@ -199,7 +151,7 @@ class TestWorkspaceNameValidation:
             "A workspace card was added although the name was blank."
         )
 
-    def test_create_workspace_with_duplicate_name_shows_error(self, driver, base_url, logged_in):
+    def test_create_workspace_with_duplicate_name_shows_error(self, driver, base_url, authenticated_user):
         """
         Re-using an existing workspace name is rejected.
 
@@ -255,7 +207,7 @@ class TestWorkspaceNameValidation:
 class TestRepositoryUrlValidation:
     """Backlog 1.3 — a malformed repository URL is rejected."""
 
-    def test_add_repository_with_malformed_url_shows_error(self, driver, base_url, logged_in):
+    def test_add_repository_with_malformed_url_shows_error(self, driver, base_url, authenticated_user):
         """
         The add-repository dialog rejects a malformed URL.
 
@@ -298,7 +250,7 @@ class TestRepositoryUrlValidation:
 class TestDialogCancel:
     """Backlog 1.4 — cancelling a dialog leaves the data unchanged."""
 
-    def test_add_repository_dialog_cancel_adds_no_repository(self, driver, base_url, logged_in):
+    def test_add_repository_dialog_cancel_adds_no_repository(self, driver, base_url, authenticated_user):
         """
         Cancelling the add-repository dialog adds nothing.
 
@@ -327,7 +279,7 @@ class TestDialogCancel:
             "Cancelling the add-repository dialog still added an entry."
         )
 
-    def test_delete_workspace_dialog_escape_keeps_workspace(self, driver, base_url, logged_in):
+    def test_delete_workspace_dialog_escape_keeps_workspace(self, driver, base_url, authenticated_user):
         """
         Pressing Escape in the delete dialog deletes nothing.
 
@@ -364,7 +316,7 @@ class TestDialogCancel:
             f"Workspace '{name}' disappeared after pressing Escape in the delete dialog."
         )
 
-    def test_edit_workspace_dialog_cancel_keeps_workspace(self, driver, base_url, logged_in):
+    def test_edit_workspace_dialog_cancel_keeps_workspace(self, driver, base_url, authenticated_user):
         """
         Cancelling the edit-workspace dialog changes nothing.
 
@@ -401,7 +353,7 @@ class TestDialogCancel:
             f"Workspace '{name}' changed after cancelling the edit dialog."
         )
 
-    def test_edit_profile_dialog_cancel_keeps_profile(self, driver, base_url, logged_in):
+    def test_edit_profile_dialog_cancel_keeps_profile(self, driver, base_url, authenticated_user):
         """
         Cancelling the edit-profile dialog changes nothing.
 
