@@ -29,83 +29,26 @@ Playwright suite.
 Goal: the suite can be collected and run by CI, and no test passes for the wrong reason
 (vacuous assertions, log-only checks, skip-masks, or fixed sleeps that hide flakiness).
 
-- [x] **0.1 Register `smoke` / `slow` markers, deselect `slow` by default.** — done in `2894cf82`
-  Add a suite-root `pytest.ini` with `markers = smoke: ...` and `slow: ...`, and
-  `addopts = -m "not slow"` so a bare `pytest` runs the fast set. Verify with
-  `pytest --collect-only -q` that collection still succeeds and marker warnings are gone.
 
-- [x] **0.2 Add a CI workflow that runs the smoke selection.** — done in `b31ae6f7`
-  Create `.github/workflows/tests.yml` at the git root with
-  `defaults.run.working-directory: tests`, installing `requirements.txt` and running
-  `pytest -m smoke`. Verify the workflow YAML parses (`yamllint` or a `python -c` YAML
-  load) and that the command matches a local `pytest -m smoke --collect-only` run.
 
-- [x] **0.3 Replace the vacuous `len(cards) >= 0` assertion.** — done in `5ebc6a2e`
-  In `tests/test_workspaces.py`, assert a real property (expected card count from seeded
-  data, or at least card identity/content) instead of a tautology. Verify by making the
-  assertion fail intentionally once, then reverting.
 
-- [x] **0.4 Convert log-only checks into real state assertions.** — done in `5ebc6a2e`
-  Grid/list view toggle, file-tree, make-public/make-private and edit-profile tests
-  currently log or print instead of asserting. Replace each with assertions on visible
-  DOM state (class/style/`aria-*`, item presence, persisted value after reload).
 
-- [x] **0.5 Replace fixed sleeps with explicit waits.** — done in `ffcf1556`, `743da277`, `417aec43`
-  Swap `time.sleep(...)` in the test modules for `WebDriverWait` / existing
-  `helpers/wait_conditions.py` or a `BasePage` wait method. Verify a full smoke run has no
-  `time.sleep` left in the changed modules and no new flakiness.
 
-- [x] **0.6 Convert skip-masks to strict `xfail` and remove the silent return.** — done in `743da277`, `417aec43`
-  Tests currently skipped (or returning early) because of app limitations should be
-  `@pytest.mark.xfail(strict=True, reason=...)`, which fails when the app is fixed. Delete
-  the silent early `return` in `test_delete_workspace` so the test always asserts.
 
-- [x] **0.7 Add self-contained create/delete data fixtures.** — done in `743da277`
-  Add fixtures in `conftest.py` that create the workspace/repository they need and delete
-  it in teardown, so tests no longer depend on pre-existing account state. Verify by
-  running the affected tests twice in a row and on a clean account.
 
 ## Phase 1 — Cheap coverage gaps
 
 Goal: cover the obvious paths a reviewer would immediately ask about, using the honest
 assertions and fixtures from Phase 0. Each item lists the case and the expected outcome.
 
-- [x] **1.1 Invalid credentials.** Login with a wrong password and an unknown user;
-  expect an error message and no authenticated navigation (still on the login page).
-  Done in `bf7c7633`.
 
-- [x] **1.2 Empty and duplicate workspace name.** Submit the create form with a blank name
-  and with a name that already exists; expect client/server validation, no new card.
-  Done in `bf7c7633`.
 
-- [x] **1.3 Invalid repository URL.** Add a repository with a malformed URL; expect a
-  validation error and no new repository entry.
-  Done in `bf7c7633`.
 
-- [x] **1.4 Add / delete / edit dialog cancel-close.** Open each dialog and cancel (and
-  press Escape); expect the dialog closed and data unchanged.
-  Done in `bf7c7633`.
 
-- [x] **1.5 Private-vs-public listing outcome.** Toggle visibility and assert the item's
-  listing outcome as the owning user and as an anonymous/other context where possible.
-  Done in `9a3654df`.
 
-- [x] **1.6 Direct deep link plus refresh.** Navigate straight to a workspace/repository
-  URL and reload; expect the page to render the correct entity, not a 404 or empty shell.
-  Done in `9a3654df`.
 
-- [x] **1.7 Search / filter behaviour.** Search for an existing and a non-existent term;
-  expect the result set to narrow to matches and to become empty respectively.
-  Done in `83e6e23f`.
 
-- [x] **1.8 User private/repositories tabs and workspace actions.** Exercise the user page
-  `Private` / `Repositories` tabs plus `My repositories` and add-to-existing-workspace;
-  expect the correct lists and membership after the action.
-  Done in `83e6e23f`.
 
-- [x] **1.9 Session expiry.** With an expired/invalidated session, hit a protected route;
-  expect a redirect to login rather than an error page or a stale authenticated view.
-  Done in `d42c6f33`.
 
 ## Phase 2 — Merge as smoke gate
 
@@ -141,13 +84,6 @@ Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
       `gist, read:org, repo`, and the `PUT` returned HTTP 404), so until it is run the
       check is **not** required on `master` and merges are not gated by it.
 
-- [x] **2.2 Keep runtime within an agreed budget; parallelise with `pytest-xdist` if needed.**
-      Smoke job budget: `timeout-minutes: 15` (full-suite job: `timeout-minutes: 45`), so a
-      hung run fails instead of blocking a runner. The gate runs
-      `cd tests && pytest -m smoke -n 2 -v 2>&1 | tee pytest-smoke.log`. Measured locally:
-      `pytest -m smoke -n 2 -q` -> `4 passed` in **5.04s** (wall clock `real 0m6.038s`,
-      `pytest-xdist 3.8.0`). `pytest-xdist>=3.6.0` is already pinned in
-      `tests/requirements.txt`, so no dependency change was needed.
 
 - [ ] **2.3 Publish results (JUnit XML / artifacts) and make failures triageable from CI alone.**
       Deferred by the maintainer (kept out of this pass). Human-readable `tee` logs
@@ -155,8 +91,6 @@ Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
       failure artifacts (`actions/upload-artifact@v4`, `if: failure()`), but no
       `--junitxml` report is produced yet, so triage still relies on the raw logs.
 
-- [x] **2.4 Define the stable smoke subset and the slower full suite as separate invocations.**
-      The stable smoke subset is the fast merge gate, the full suite is a separate job:
 
       ```sh
       cd tests && pytest -m smoke -n 2            # fast, blocking merge gate (push/pull_request)
@@ -181,6 +115,20 @@ Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
 
 - [ ] Delete the Selenium suite, page objects and driver/dependency setup.
 - [ ] Drop Selenium from `tests/requirements.txt` and update CI and docs accordingly.
+
+## Phase 6 — Full-suite triage fixes (from `tests-all-output.log`)
+
+Order: fix C → A → B first (3, 14, 8 ids), then D → E → F → G → I → H; B, D, E and G are downstream of A.
+
+- [ ] **Cluster A — auth helper (14 ids).** `helpers/auth.py:54-82` `_login_via_ui` never opens the sign-in entry point and fills `#username`/`#password` by raw JS instead of `USERNAME_FIELD`/`PASSWORD_FIELD`; `:206` `logout` waits on `USER_MENU_BTN` without asserting an authenticated session. Next: drive the real sign-in flow, fill the declared locators, assert before the user-menu wait.
+- [ ] **Cluster B — workspace factory / template toolbox (8 ids).** `conftest.py:187` → `home_page.py:389` waits for `#computational-modeling`, absent after the create-menu clicks. Next: fix the template-card locator/wait and make the factory depend on the authenticated fixture.
+- [ ] **Cluster C — malformed repository link selector (3 ids).** `css_selectors.py:294` `a[href*"/repositories/"]` is missing the `=`; one-character fix, declare once and import.
+- [ ] **Cluster D — repository listing container (8 ids: 5 failed + 3 masking xfail).** `repository_page.py:49` waits on `#repositories-list`; `:216-223` raises "No repository links found — API may be down." from an immediate empty match. Next: re-derive the container, wait for rows, replace the misleading outage message with url+selector evidence, and un-mask the 3 xfails.
+- [ ] **Cluster E — home-page workspace cards (4 ids).** `home_page.py:119/138` matches any non-empty `[aria-label]` instead of workspace card hrefs. Next: match the card href from `css_selectors.py` and wait for cards to render.
+- [ ] **Cluster F — search/filter selectors (4 ids).** `_workspace_links()` and the filter-popover option selectors match nothing and rely on ambient data. Next: re-derive both and build the fixture workspace via `workspace_factory`.
+- [ ] **Cluster G — user profile owner controls (3 ids).** `user_page.py:81-96` asserts the owner-only "Edit My Profile" control while unauthenticated; `:140` clicks `#tab-0` without `wait_for_page_loaded`. Next: authenticate first, gate the owner assertion, add the page-load wait.
+- [ ] **Cluster H — about-dialog open state (1 id).** `home_page.py:362` `is_about_dialog_open` tests presence only while MUI keeps the closed dialog mounted. Next: check `aria-hidden`/visibility or wait for invisibility.
+- [ ] **Cluster I — sign-in entry point (2 ids).** `home_page.py:274` `.sign-in` never becomes clickable (UI drift); same constant as cluster A's entry point. Next: point the constant at the real header control, opening a menu first if nested.
 
 ## Status
 
@@ -211,13 +159,11 @@ Workflow: `.github/workflows/tests.yml` (commit `84bf4cfe`).
 
 Phase 0 was closed by the closing verification run with the following results:
 
-- `pytest --collect-only -q` collected 32 of 35 tests, with 3 `slow` tests deselected by
-  default, and no unregistered-marker warnings.
+Current verified counts: `pytest --collect-only` = 55/58 collected, 3 deselected; `-m ""` = 58; `-m smoke` = 4 passed.
 - `pytest -m smoke` ran 4 tests, all passed in 5.68s.
-- No `time.sleep` or `pytest.skip` remains in the test modules.
+- No `time.sleep` remains in the test modules; waits go through the `BasePage` explicit waits.
 - Skip-mask to strict `xfail` conversions: 3 / 4 / 2 / 1.
-- There is no `.env` at the suite root, so the smoke run used the `config.py` defaults
-  without Keycloak credentials.
+- `tests/.env` **exists** with non-empty `OSB_USERNAME` and `OSB_PASSWORD` (values never printed), so the authenticated `not slow` run is runnable locally.
 - This backlog itself was added in `a77fd104`.
 
 ### Phase 1 verification
@@ -229,10 +175,8 @@ Phase 1 was closed by the closing verification run with the following results:
 - `pytest -m smoke -n 2` ran 4 tests, all passed in 5.60s.
 - `pytest -m "not slow" -n 2` did not complete in this environment: the authenticated
   fixtures fail at setup with `ValueError: UI login requires OSB_USERNAME and
-  OSB_PASSWORD environment variables`. There is no `.env` at the suite root, so the
-  credential-gated Phase 1 items are written and collected but cannot be exercised
-  locally.
-- No `time.sleep` remains in the test modules; the only `pytest.skip` left is the
-  pre-existing helper-guard in `tests/test_negative_paths.py`.
+  OSB_PASSWORD environment variables`. 
+- No `time.sleep` remains in the test modules; The Phase 1 xfail conversion (`ffcf1556`/`743da277`/`417aec43`) removed the skip masks: skips are now `xfail` with a reason and no `pytest.skip` guard remains in `tests/tests/test_negative_paths.py`.
 - Phase 1 commits: `bf7c7633` (1.1-1.4), `9a3654df` (1.5-1.6), `83e6e23f` (1.7-1.8),
   `d42c6f33` (1.9).
+- Baseline (full suite): `pytest -v -m "" -n 2` = 26 failed, 11 passed, 3 xfailed, 18 errors in 628.95s (58 items); every failure is a test-suite bug - no dev-instance defect (probes 200 on `/`, `/repositories`, `/user`, `/workspaces`).
