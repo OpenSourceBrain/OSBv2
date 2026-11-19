@@ -292,14 +292,29 @@ REPOSITORY_URL_FIELD = "#repositoryURL, #repositoryUrl"
 DIALOG_SUBMIT_BTN = '//div[@role="dialog"]//button[@type="submit"]'
 
 # Buttons that open the dialogs exercised by the negative-path tests.
+# EDIT_PROFILE_BTN is deliberately not redefined here: the generic
+#
+#   EDIT_PROFILE_BTN = '//button[contains(., "Edit")]'
+#
+# used to shadow the specific value declared above it, so the profile flow
+# resolved a generic "Edit" button instead of the "Edit My Profile" one.
 ADD_REPOSITORY_BTN = '//button[contains(., "Add repository")]'
 EDIT_WORKSPACE_BTN = '//button[contains(., "Edit")]'
 DELETE_WORKSPACE_BTN = '//button[contains(., "Delete")]'
-EDIT_PROFILE_BTN = '//button[contains(., "Edit")]'
 
-# Header user menu and its "Profile" entry.
+# Header user menu and its account entry.  Clicking the header control opens
+# a ``ul.MuiList-root.user-menu`` whose entries are "My account", "Account
+# help" and "Logout"; no entry contains the word "Profile", so the old value
+# below never resolved.
+#
+# Old value (WRONG - matched 0 nodes):
+#   USER_PROFILE_MENU_ITEM = '//li[contains(., "Profile")]'
 USER_MENU_BTN = ".user-menu-btn"
-USER_PROFILE_MENU_ITEM = '//li[contains(., "Profile")]'
+USER_MENU_LIST = "ul.user-menu"
+USER_PROFILE_MENU_ITEM = '//ul[contains(@class, "user-menu")]//li[contains(., "My account")]'
+
+# Profile-page readiness marker (sidebar rendered on ``/user/<name>``).
+PROFILE_INFO = "#profile-info"
 
 # A repository entry row in the repositories listing table.  The rendered
 # title anchors carry no ``href`` attribute (client-side routing), so the row

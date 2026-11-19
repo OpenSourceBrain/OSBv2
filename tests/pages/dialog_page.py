@@ -31,9 +31,11 @@ from css_selectors import (
     EDIT_PROFILE_BTN,
     EDIT_WORKSPACE_BTN,
     FORM_ERROR,
+    PROFILE_INFO,
     REPOSITORY_LINK,
     REPOSITORY_URL_FIELD,
     USER_MENU_BTN,
+    USER_MENU_LIST,
     USER_PROFILE_MENU_ITEM,
 )
 from pages.base_page import BasePage
@@ -164,13 +166,34 @@ class DialogPage(BasePage):
         """
         Open the profile page of the logged-in user from the header menu.
 
+        The header menu mounts asynchronously, so the menu list is awaited
+        before its entry is clicked; the profile page is then awaited before
+        the owner-only control is checked.
+
         Selectors: :data:`css_selectors.USER_MENU_BTN`,
-        :data:`css_selectors.USER_PROFILE_MENU_ITEM`
+        :data:`css_selectors.USER_MENU_LIST`,
+        :data:`css_selectors.USER_PROFILE_MENU_ITEM`,
+        :data:`css_selectors.PROFILE_INFO`,
+        :data:`css_selectors.EDIT_PROFILE_BTN`
         """
         logger.info("Opening the user profile page from the header menu.")
         self.click("css selector", USER_MENU_BTN)
+        try:
+            self.wait_for_visible("css selector", USER_MENU_LIST, timeout=timeout)
+        except Exception as exc:
+            raise RuntimeError(
+                "The header user menu did not open at "
+                f"{self.driver.current_url} (selector: '{USER_MENU_LIST}')."
+            ) from exc
         self.click("xpath", USER_PROFILE_MENU_ITEM)
-        self.wait_for_visible("css selector", EDIT_PROFILE_BTN, timeout=timeout)
+        try:
+            self.wait_for_visible("css selector", PROFILE_INFO, timeout=timeout)
+        except Exception as exc:
+            raise RuntimeError(
+                "The user profile page did not render at "
+                f"{self.driver.current_url} (selector: '{PROFILE_INFO}')."
+            ) from exc
+        self.wait_for_visible("xpath", EDIT_PROFILE_BTN, timeout=timeout)
 
     # ==========================================================================
     # Dialog shortcuts
