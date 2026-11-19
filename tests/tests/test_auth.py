@@ -151,9 +151,22 @@ class TestAuth:
         logout(driver)
 
         # Wait for the portal to settle back on the signed-out page.
-        WebDriverWait(driver, 30).until(
-            EC.url_contains(base_url.rstrip("/"))
-        )
+        def _same_portal_host(driver):
+            """True once the browser is back on the portal host.
+
+            Tolerates the ``v2dev`` -> ``www.v2dev`` canonicalisation so the
+            wait does not hang when the hostname gains a ``www.`` prefix.
+            """
+            from urllib.parse import urlparse
+
+            def _strip_www(host):
+                return host[4:] if host.startswith("www.") else host
+
+            current_host = urlparse(driver.current_url).hostname or ""
+            target_host = urlparse(base_url).hostname or ""
+            return _strip_www(current_host) == _strip_www(target_host)
+
+        WebDriverWait(driver, 30).until(_same_portal_host)
 
         # Navigate fresh to start the re-login flow.
         driver.get(base_url.rstrip("/") + "/login")
