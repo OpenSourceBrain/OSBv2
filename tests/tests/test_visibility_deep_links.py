@@ -30,7 +30,7 @@ from css_selectors import DELETE_CONFIRM_BTN, REPOSITORY_LINK
 from pages.dialog_page import DialogPage
 from pages.home_page import HomePage
 from pages.repository_page import RepositoryPage, RepositoriesPage
-from pages.workspace_page import WorkspacePage
+from pages.workspace_page import WorkspacePage, delete_workspace_by_name
 
 logger = logging.getLogger(__name__)
 
@@ -312,22 +312,7 @@ def _delete_workspace(driver, base_url: str, name: str) -> None:
     name : str
         The workspace to delete.
     """
-    home = HomePage(driver)
-    home.navigate(base_url)
-    home.wait_for_workspaces_list()
-
-    if not home.is_workspace_listed(name):
-        logger.info("Workspace '%s' is already gone; nothing to clean up.", name)
-        return
-
-    home.click_workspace_by_name(name)
-
-    dialog = DialogPage(driver)
-    dialog.wait_for_workspace_page()
-    dialog.open_delete_workspace_dialog()
-    dialog.click("xpath", DELETE_CONFIRM_BTN)
-    dialog.wait_for_dialog_closed()
-    logger.info("Workspace '%s' deleted during cleanup.", name)
+    delete_workspace_by_name(driver, base_url, name)
 
 
 # =============================================================================

@@ -89,7 +89,9 @@ class TestWorkspaces:
 
         logger.info("Public workspaces tab loaded with %d cards.", len(cards))
 
-    def test_create_workspace(self, driver, base_url, authenticated_user):
+    def test_create_workspace(
+        self, driver, base_url, authenticated_user, workspace_cleanup
+    ):
         """
         Create a new workspace using the "Data analysis" template.
 
@@ -117,6 +119,9 @@ class TestWorkspaces:
         # Step 3: Fill the workspace editor form.
         home.wait_for_create_workspace_form()
         workspace_name = f"selenium-test-data-analysis-{_WORKSPACE_SUFFIX}"
+        # Register for teardown before submitting, so the workspace is removed
+        # even when a later assertion fails.
+        workspace_cleanup(workspace_name)
         home.fill_workspace_name(workspace_name)
         home.fill_workspace_description("Created by automated Selenium tests.")
 
@@ -215,7 +220,12 @@ class TestWorkspaces:
         logger.info("Workspace '%s' deleted successfully.", workspace_name)
 
     def test_clone_workspace(
-        self, driver, base_url, authenticated_user, workspace_factory
+        self,
+        driver,
+        base_url,
+        authenticated_user,
+        workspace_factory,
+        workspace_cleanup,
     ):
         """
         Clone an existing workspace and verify the clone succeeds.
@@ -261,6 +271,9 @@ class TestWorkspaces:
         assert "/workspaces/" in driver.current_url, (
             f"Expected to be on workspace detail, got {driver.current_url}"
         )
+        # The clone is titled "Clone of <source workspace>"; register that
+        # deterministic name so the function-scoped cleanup deletes it too.
+        workspace_cleanup(f"Clone of {workspace_factory}")
         logger.info("Cloned workspace loaded successfully.")
 
     def test_edit_workspace(

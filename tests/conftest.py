@@ -62,7 +62,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import APP_URL, PAGE_LOAD_TIMEOUT, WORKSPACE_LOAD_TIMEOUT
 from pages.home_page import HomePage
-from pages.workspace_page import WorkspacePage
+from pages.workspace_page import WorkspacePage, delete_workspace_by_name
 
 logging.basicConfig(
     level=logging.INFO,
@@ -160,6 +160,40 @@ def authenticated_user(driver, base_url):
 
 
 @pytest.fixture(scope="function")
+def workspace_cleanup(driver, base_url):
+    """
+    Register workspaces for deletion at the end of the test.
+
+    Use it instead of leaving a created workspace behind::
+
+        def test_x(driver, base_url, authenticated_user, workspace_cleanup):
+            name = f"selenium-test-{uuid.uuid4().hex[:8]}"
+            ...
+            workspace_cleanup(name)
+
+    Every registered name goes through
+    :func:`pages.workspace_page.delete_workspace_by_name`, which refuses
+    anything outside the ``selenium-test-`` prefix, so cleanup can never
+    touch user-created data.  Function-scoped on purpose: a session-wide
+    sweep could delete a workspace another ``-n 2`` worker still uses.
+    """
+    names = []
+
+    def register(name: str) -> None:
+        names.append(name)
+
+    yield register
+
+    for name in names:
+        try:
+            delete_workspace_by_name(driver, base_url, name)
+        except Exception as exc:
+            logger.warning(
+                "Could not delete workspace '%s' (left behind): %s", name, exc
+            )
+
+
+@pytest.fixture(scope="function")
 def home_page(driver) -> HomePage:
     """
     Return a :class:`HomePage` instance sharing the session driver.
@@ -198,23 +232,18 @@ def workspace_factory(driver, base_url, authenticated_user):
 
     yield name
 
-    # Teardown: delete the workspace, tolerating one that is already gone.
+    # Teardown: delete exactly the workspace this fixture created.  The
+    # shared helper refuses any name outside the ``selenium-test-`` prefix,
+    # so a mistake here cannot delete user-created data.
     try:
-        driver.get(base_url)
-        home.wait_for_workspaces_list()
-        home.click_all_your_workspaces_tab()
-
-        if not home.is_workspace_listed(name):
-            return
-        home.click_workspace_by_name(name)
-
-        workspace_page = WorkspacePage(driver)
-        workspace_page.wait_for_page_loaded()
-        workspace_page.open_actions_menu()
-        workspace_page.click_delete_workspace()
-        workspace_page.confirm_delete()
+        delete_workspace_by_name(driver, base_url, name)
     except Exception as exc:
-        logger.info("Workspace '%s' already deleted or not deletable: %s", name, exc)
+        # A workspace that is already gone needs no signal; anything else
+        # (e.g. a failed actions-menu click) is a real leak and must be
+        # visible in the log instead of being swallowed.
+        logger.warning(
+            "Could not delete workspace '%s' (left behind): %s", name, exc
+        )
 
 
 # ==========================================================================

@@ -313,3 +313,71 @@ class WorkspacePage(BasePage):
         """
         logger.info("Clicking 'All workspaces' back button.")
         self.click("xpath", '//button[contains(., "All workspaces")]')
+
+
+# ==========================================================================
+# Workspace cleanup helper
+# ==========================================================================
+
+DELETABLE_WORKSPACE_PREFIXES = ("selenium-test-", "Clone of selenium-test-")
+
+
+def is_deletable_workspace_name(name: str) -> bool:
+    """
+    Return ``True`` only for workspaces this suite created.
+
+    Cleanup must never touch user-created data, so deletion is limited to
+    the generated names: ``selenium-test-<uuid>`` and the clone form
+    ``Clone of selenium-test-<uuid>`` produced by ``test_clone_workspace``.
+    """
+    return bool(name) and name.strip().startswith(DELETABLE_WORKSPACE_PREFIXES)
+
+
+def delete_workspace_by_name(driver, base_url: str, name: str) -> bool:
+    """
+    Delete the workspace called ``name`` through the UI.
+
+    Returns
+    -------
+    bool
+        ``True`` when the workspace was found and deleted, ``False`` when
+        it was already gone.
+
+    Raises
+    ------
+    ValueError
+        If ``name`` is not one of the suite's generated workspace names.
+        This guard is what keeps cleanup from ever deleting user data.
+    """
+    from pages.home_page import HomePage
+
+    if not is_deletable_workspace_name(name):
+        raise ValueError(
+            f"Refusing to delete workspace {name!r}: only names starting with "
+            f"{DELETABLE_WORKSPACE_PREFIXES!r} may be cleaned up."
+        )
+
+    logger.info("Cleaning up workspace %r.", name)
+    driver.get(base_url)
+    home = HomePage(driver)
+    home.wait_for_workspaces_list()
+
+    # The listing must be on "All your workspaces" before the card lookup.
+    try:
+        home.click_all_your_workspaces_tab()
+    except Exception as exc:  # tab may already be selected / absent
+        logger.info("Could not switch to 'All your workspaces' tab: %s", exc)
+
+    if not home.is_workspace_listed(name):
+        logger.info("Workspace %r is already gone.", name)
+        return False
+
+    home.click_workspace_by_name(name)
+
+    page = WorkspacePage(driver)
+    page.wait_for_page_loaded()
+    page.open_actions_menu()
+    page.click_delete_workspace()
+    page.confirm_delete()
+    logger.info("Workspace %r deleted.", name)
+    return True

@@ -515,7 +515,13 @@ class HomePage(BasePage):
             ``#computational-modeling``, or ``#workspace-from-repository``.
         """
         logger.info("Clicking template: %s", template_id)
-        self.click("css selector", template_id)
+        # ``#<template-id>`` is a non-interactive MUI grid wrapper; the real
+        # click target is the <button> it contains.  Scope the lookup to the
+        # open dialog so the identical card rendered on the page behind the
+        # modal cannot intercept the click.
+        card_button = 'div[role="dialog"] %s button' % template_id
+        self.wait_for_clickable("css selector", card_button)
+        self.click("css selector", card_button)
 
     # ==========================================================================
     # Workspace creation form (WorkspaceEditor)
@@ -525,9 +531,12 @@ class HomePage(BasePage):
         """
         Wait for the workspace editor dialog to open.
 
-        Selector: ``.MuiDialogContent-root`` (the form body).
+        Selector: ``#workspaceName`` (the "Workspace name" field of the
+        WorkspaceEditor).  ``.MuiDialogContent-root`` is deliberately *not*
+        used: that generic MUI class is already present on the template
+        picker dialog, so waiting on it returned before the editor existed.
         """
-        self.wait_for_visible("css selector", ".MuiDialogContent-root")
+        self.wait_for_visible("css selector", "#workspaceName")
 
     def fill_workspace_name(self, name: str) -> None:
         """
