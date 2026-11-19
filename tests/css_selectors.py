@@ -162,7 +162,7 @@ CREATE_NEW_WORKSPACE_BTN = "#create-new-workspace-button"
 # ============================================================================
 
 # Sign-in button (visible when logged out).
-SIGN_IN = ".sign-in"
+SIGN_IN = "button.sign-in"
 
 # User menu button (visible when logged in – shows username).
 USER_MENU_BTN = ".user-menu-btn"
