@@ -491,3 +491,49 @@ detail-page readiness / `github.com/neuroml/klea` assertion at `tests/tests/test
 (body captured nav-only at `/repositories/3109`), not a form rejection.
 
 **Commit.** `2bd5e8400f5c6169fdf6547cd8cff823a1d6c68e` -- "test(repositories): add github repository create-list coverage".
+
+---
+
+## Resolved: repository create/delete, URL exposure and create-dialog behaviour (`test_github_repository_create_list_and_delete`)
+
+**Test id.** `tests/tests/test_repositories.py::TestRepositories::test_github_repository_create_list_and_delete`
+
+**Date.** 2026-11-23
+
+**Correction: URL exposure.** The repository detail page renders **no plain repository URL** in its
+visible text. The portal's own `View on GitHub` anchor carries `href="#"`; its destination is built
+in `openRepoUrl()` (`RepositoryPage.tsx:242-272`). The URL reaches the DOM only as `href`
+attributes of markdown-derived anchors. Probe on a freshly created klea repository: **18**
+occurrences of `github.com/neuroml/klea`, **69** anchors, **17** klea hrefs, with
+`get_github_link_hrefs()` returning exactly those 17 and `[]` when nothing matches. The test
+therefore waits for the detail `h1` and asserts a non-empty href list whose entries are checked
+against the repository URL.
+
+**Correction: delete capability.** This supersedes the earlier "Delete path. The UI exposes **no
+repository delete control**" note above (lines 481-483) and the "the create form renders **no branch
+input**" claim (lines 472-473). The creator-only options menu beside `New workspace from selection`
+exposes **Edit** and **Delete**; the trigger is an icon-only button carrying class `btn-actions`
+with an `svg[data-testid='MoreVertIcon']`, and Delete opens a `Delete Repository "<name>"`
+confirmation with `CANCEL`/`DELETE`. The test now exercises the deletion instead of asserting its
+absence.
+
+**Create-dialog facts.** `#repo-branch` is a MUI single select over the real branch list and
+`#repo-type` a MUI multiple select whose popup is a body-level `ul[role='listbox']` with
+`li[role='option'][data-value]` (`modeling` / `experimental`). A real pointer click is required --
+a JS click leaves `aria-expanded=false`. Manual validation rejects an incomplete submit with
+`URL must be set`, `Name must be set` and `Please select at least one value`. The listing
+re-renders while polled, so row text reads must tolerate `StaleElementReferenceException`.
+
+**Cleanup change.** Added a prefix-guarded `repository_cleanup` fixture plus delete-by-name in
+`tests/pages/repository_page.py`, wired as per-test finalizers because the suite runs with `-n 2`.
+`test_github_repository_create_list_and_delete` creates, lists, asserts and deletes its own
+`selenium-test-repo-*` repository, and `test_add_repository` now goes through the page-object flow
+and is removed in teardown.
+
+**Verification.**
+
+- `BROWSER=firefox pytest`: **2 passed**.
+- Listing probe after the run: **24** repositories, **0** `selenium-test-repo-*` leftovers,
+  `Klea test` still present and **0** workspaces.
+
+**Commit.** `98cca1d32e0ee4d32f96353a8789847556625f1d` -- "test(repositories): create, assert and delete a github repository".
