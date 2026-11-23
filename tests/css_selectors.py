@@ -381,3 +381,48 @@ REPOSITORY_EDIT_BTN = '//button[normalize-space(.)="Edit"]'
 #   REPOSITORY_DIALOG        -> DIALOG ('div[role="dialog"]')
 #   REPOSITORY_DIALOG_CANCEL -> CANCEL_BTN
 #   REPOSITORY_LINK          -> '#repositories-list tbody tr'
+
+
+# ============================================================================
+# Repository detail page: readiness, GitHub link, options menu and delete
+# ============================================================================
+
+# Readiness marker for the repository detail page.  The name heading only
+# paints once the async metadata / README fetch has landed, so waiting for
+# ``#create-new-workspace-button`` alone leaves the body navigation-only.
+REPOSITORY_DETAIL_HEADING = "h1"
+
+# Anchors whose ``href`` points into the klea GitHub repository.  The URL does
+# not appear in the page's visible text (the source shows only a "GitHub" chip
+# and a "View on GitHub" link whose ``href`` is ``#``); it survives only inside
+# the markdown-derived anchor ``href`` attributes, so match the attribute with a
+# lower-cased comparison instead of reading element text.
+REPOSITORY_GITHUB_LINK_XPATH = (
+    '//a[contains(translate(@href, '
+    '"ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), '
+    '"github.com/neuroml/klea")]'
+)
+
+# Options-menu trigger on the repository detail page: an icon-only ``MoreVert``
+# button.  It carries no id and no aria-label, so it is matched through the
+# ``MoreVertIcon`` svg it renders; the previous anchor to
+# ``#create-new-workspace-button``'s ``MuiStack-root`` matched nothing on the
+# rendered detail page.
+REPOSITORY_OPTIONS_BTN_XPATH = (
+    "//button[.//*[@data-testid='MoreVertIcon']]"
+)
+
+# "Delete" entry inside the opened options menu.
+REPOSITORY_DELETE_MENU_ITEM_XPATH = (
+    '//li[@role="menuitem"][normalize-space(.)="Delete"]'
+)
+
+# "DELETE" confirmation button of the delete-repository dialog, reached through
+# the already-declared generic DELETE_CONFIRM_BTN (same button, same text).
+REPOSITORY_DELETE_CONFIRM_BTN = DELETE_CONFIRM_BTN
+
+# MUI selects (the branch input #repo-branch and the type select #repo-type) must
+# be driven by clicking the option element: probe evidence showed send_keys+ENTER
+# selects nothing and leaves the menu open, intercepting later clicks.
+REPOSITORY_BRANCH_INPUT = "#repo-branch"
+REPOSITORY_SELECT_OPTION = 'li[role="option"]'

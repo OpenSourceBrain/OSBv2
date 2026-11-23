@@ -1,4 +1,5 @@
 # coding: utf-8
+from selenium.common.exceptions import StaleElementReferenceException
 """
 Page objects for the OSBv2 repository listing and detail pages.
 
@@ -29,10 +30,14 @@ from css_selectors import (
     CREATE_NEW_BTN,
     CREATE_NEW_REPOSITORY_MENU_ITEM,
     DIALOG,
+    REPOSITORY_DELETE_CONFIRM_BTN,
+    REPOSITORY_DELETE_MENU_ITEM_XPATH,
     REPOSITORY_EDIT_BTN,
     REPOSITORY_DETAIL_LINK_XPATH,
+    REPOSITORY_GITHUB_LINK_XPATH,
     REPOSITORY_LINK,
     REPOSITORY_NAME_INPUT,
+    REPOSITORY_OPTIONS_BTN_XPATH,
     REPOSITORY_TAGS_INPUT,
     REPOSITORY_TYPE_INPUT,
     REPOSITORY_URL_INPUT,
@@ -40,6 +45,29 @@ from css_selectors import (
 from pages.base_page import BasePage
 
 logger = logging.getLogger(__name__)
+
+# Repository names created by the Selenium probes; only repositories carrying
+# one of these prefixes may be deleted automatically, so a real user
+# repository is never destroyed by a test run.
+DELETABLE_REPOSITORY_PREFIXES = ("selenium-test-repo-",)
+
+
+def is_deletable_repository_name(name: str) -> bool:
+    """
+    Return whether ``name`` belongs to a throwaway test repository.
+
+    Parameters
+    ----------
+    name : str
+        Repository name taken from the listing or the detail page.
+
+    Returns
+    -------
+    bool
+        ``True`` only when the name starts with one of
+        :data:`DELETABLE_REPOSITORY_PREFIXES`.
+    """
+    return bool(name) and name.strip().startswith(DELETABLE_REPOSITORY_PREFIXES)
 
 
 class RepositoriesPage(BasePage):
@@ -361,7 +389,7 @@ class RepositoriesPage(BasePage):
             One stripped text per displayed row.
         """
         return [
-            (row.text or "").strip()
+            (self._row_text_safe(row) or "").strip()
             for row in self.find_all("css selector", REPOSITORY_LINK)
             if row.is_displayed()
         ]
@@ -423,6 +451,295 @@ class RepositoriesPage(BasePage):
             f"Repository row for {fragment!r} has no title anchor — "
             f"row count: {len(rows)}, URL: {self.driver.current_url}"
         )
+
+    # ==========================================================================
+    # Create, lookup and delete-by-name helpers
+    # ==========================================================================
+
+    def _select_repository_option(
+        self, select_selector: str, option_text: str
+    ) -> None:
+        """
+        Open an MUI select and click the option whose text equals ``option_text``.
+
+        Probe evidence: ``send_keys`` followed by ``ENTER`` selects nothing and
+        leaves the menu open, which then intercepts later clicks, so the option
+        element itself is clicked instead.  Clicking the combobox through
+        ``execute_script`` also leaves ``aria-expanded=false`` and never opens
+        the popup, so a real pointer click on the combobox is used and the
+        body-level listbox is awaited explicitly.
+
+        Parameters
+        ----------
+        select_selector : str
+            CSS selector of the select control (``#repo-branch`` /
+            ``#repo-type``).
+        option_text : str
+            Exact visible text of the option to choose.
+        """
+        logger.info('Selecting option "%s" for %s.', option_text, select_selector)
+        wanted_value = {
+            "experimental data": "experimental",
+            "modeling": "modeling",
+        }.get(option_text.strip().lower())
+
+        combobox = WebDriverWait(self.driver, 10).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, select_selector))
+        )
+        combobox.click()
+
+        try:
+            listbox = WebDriverWait(self.driver, 10).until(
+                lambda d: next(
+                    (
+                        element
+                        for element in d.find_elements(
+                            By.CSS_SELECTOR, 'ul[role="listbox"]'
+                        )
+                        if element.is_displayed()
+                    ),
+                    None,
+                )
+            )
+        except Exception as exc:
+            raise RuntimeError(
+                f"Clicking {select_selector} did not open a listbox: "
+                f"aria-expanded={combobox.get_attribute('aria-expanded')!r}, "
+                f"URL: {self.driver.current_url}"
+            ) from exc
+
+        options = [
+            element
+            for element in listbox.find_elements(By.CSS_SELECTOR, 'li[role="option"]')
+            if element.is_displayed()
+        ]
+        if wanted_value:
+            matching = [
+                element
+                for element in options
+                if element.get_attribute("data-value") == wanted_value
+            ]
+        else:
+            matching = []
+        if not matching:
+            matching = [
+                element
+                for element in options
+                if (element.text or "").strip() == option_text.strip()
+            ]
+        if not matching:
+            raise RuntimeError(
+                f'No option "{option_text}" in the {select_selector} listbox: '
+                f"{[element.get_attribute('data-value') for element in options]}, "
+                f"URL: {self.driver.current_url}"
+            )
+        matching[0].click()
+
+        # The MUI popup may stay mounted after selection and would then
+        # intercept later clicks, so dismiss it with Escape when still shown.
+        try:
+            WebDriverWait(self.driver, 5).until(
+                lambda d: not any(
+                    element.is_displayed()
+                    for element in d.find_elements(
+                        By.CSS_SELECTOR, 'ul[role="listbox"]'
+                    )
+                )
+            )
+        except Exception:
+            self.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
+            WebDriverWait(self.driver, 5).until(
+                lambda d: not any(
+                    element.is_displayed()
+                    for element in d.find_elements(
+                        By.CSS_SELECTOR, 'ul[role="listbox"]'
+                    )
+                )
+            )
+
+        try:
+            WebDriverWait(self.driver, 10).until(
+                lambda d: option_text.strip().lower()
+                in (
+                    d.find_element(By.CSS_SELECTOR, select_selector).text or ""
+                ).strip().lower()
+            )
+        except Exception as exc:
+            raise RuntimeError(
+                f'{select_selector} does not report "{option_text}" after '
+                f"selection: "
+                f"{self.driver.find_element(By.CSS_SELECTOR, select_selector).text!r}"
+            ) from exc
+
+    def create_repository(
+        self,
+        url: str,
+        name: str,
+        branch: str = "development",
+        type_option: str = "Modeling",
+        tags: Optional[list[str]] = None,
+    ) -> None:
+        """
+        Fill the create-repository dialog and submit it.
+
+        The URL is typed into ``input[placeholder="Repository URL"]`` and the
+        name into ``#repo-name``.  The MUI selects ``#repo-branch`` and
+        ``#repo-type`` are driven by clicking their option element (``branch`` /
+        ``type_option``).  Each tag is typed into
+        ``#repository-tags-input-element`` and committed with ``ENTER`` (probe:
+        no tag option list appears, the text commits).  The form is submitted
+        with ``.repository-add-button``.
+
+        Parameters
+        ----------
+        url : str
+            Repository URL typed into the URL input.
+        name : str
+            Repository name typed into ``#repo-name``.
+        branch : str, optional
+            Branch option chosen in ``#repo-branch`` (default ``development``).
+        type_option : str, optional
+            Type option chosen in ``#repo-type`` (default ``Modeling``).
+        tags : list[str], optional
+            Tags, each typed and committed with ``ENTER``.
+        """
+        logger.info('Creating repository: url="%s", name="%s".', url, name)
+
+        url_input = self.wait_for_visible(
+            "css selector", 'input[placeholder="Repository URL"]'
+        )
+        url_input.clear()
+        url_input.send_keys(url)
+
+        name_input = self.wait_for_visible("css selector", REPOSITORY_NAME_INPUT)
+        name_input.clear()
+        name_input.send_keys(name)
+
+        self._select_repository_option("#repo-branch", branch)
+        self._select_repository_option("#repo-type", type_option)
+
+        for tag in tags or []:
+            tag_input = self.wait_for_visible(
+                "css selector", "#repository-tags-input-element"
+            )
+            tag_input.click()
+            tag_input.send_keys(tag)
+            tag_input.send_keys(Keys.ENTER)
+
+        self.click("css selector", ".repository-add-button")
+
+    def _row_text_safe(self, row):
+        """Return a row's stripped text, or "" when it went stale.
+    
+        The listing re-renders while it is polled, so a row cached
+        by one query can detach from the DOM before its text is
+        read; an empty string lets the caller re-query.
+        """
+        try:
+            return (row.text or "").strip()
+        except StaleElementReferenceException:
+            return ""
+    
+    def is_repository_listed(self, name: str) -> bool:
+        """
+        Return whether a repository with ``name`` is present in the listing.
+
+        Re-reads the ``#repositories-list tbody tr`` rows and compares their
+        text, so a stale answer is never cached.  Lookup problems yield ``False``
+        instead of raising.
+
+        Parameters
+        ----------
+        name : str
+            Repository name (case-insensitive, matched as a substring).
+
+        Returns
+        -------
+        bool
+            ``True`` when a matching row is rendered.
+        """
+        needle = (name or "").strip().lower()
+        if not needle:
+            return False
+        try:
+            rows = self.find_all("css selector", "#repositories-list tbody tr")
+        except Exception:
+            return False
+        for row in rows:
+            if needle in (self._row_text_safe(row) or "").strip().lower():
+                return True
+        return False
+
+    def wait_for_repository_removed(
+        self, name: str, timeout: Optional[int] = None
+    ) -> bool:
+        """
+        Wait until the repository disappears from the listing.
+
+        Parameters
+        ----------
+        name : str
+            Repository name that must vanish.
+        timeout : int, optional
+            Explicit wait in seconds; a 20 second default is used when omitted.
+
+        Returns
+        -------
+        bool
+            ``True`` when the row is gone, ``False`` when the wait expired.
+        """
+        try:
+            WebDriverWait(self.driver, timeout or 20).until(
+                lambda _: not self.is_repository_listed(name)
+            )
+        except Exception:
+            logger.info("Repository %r is still listed after waiting.", name)
+            return False
+        return True
+
+    def delete_repository_by_name(
+        self, name: str, timeout: Optional[int] = None
+    ) -> bool:
+        """
+        Delete a throwaway test repository by name.
+
+        Refuses any name that is not a recognised test repository (prefix guard
+        in :func:`is_deletable_repository_name`), then opens the repository via
+        :meth:`open_repository_by_title`, runs the detail-page delete flow, and
+        waits until the row is gone.
+
+        Parameters
+        ----------
+        name : str
+            Repository name to remove.
+        timeout : int, optional
+            Explicit wait in seconds handed to the delete flow.
+
+        Returns
+        -------
+        bool
+            ``True`` when the repository is gone; an already-absent repository
+            also counts as success.
+
+        Raises
+        ------
+        ValueError
+            When ``name`` does not carry a deletable test prefix.
+        """
+        if not is_deletable_repository_name(name):
+            raise ValueError(
+                f"Refusing to delete repository {name!r}: only names starting "
+                f"with one of {DELETABLE_REPOSITORY_PREFIXES} may be deleted "
+                "automatically."
+            )
+
+        if not self.is_repository_listed(name):
+            logger.info("Repository %r is already absent; nothing to delete.", name)
+            return True
+
+        self.open_repository_by_title(name)
+        RepositoryPage(self.driver).delete_repository(name=name, timeout=timeout)
+        return self.wait_for_repository_removed(name, timeout=timeout)
 
 
 class RepositoryPage(BasePage):
@@ -711,3 +1028,114 @@ class RepositoryPage(BasePage):
         """
         logger.info("Clicking 'All repositories' back button.")
         self.click("xpath", '//button[contains(., "All repositories")]')
+
+    # ==========================================================================
+    # Detail content, options menu and deletion
+    # ==========================================================================
+
+    def wait_for_detail_content(self, timeout: Optional[int] = None) -> None:
+        """
+        Wait until the repository detail body renders, not just the shell.
+
+        Waiting only for ``#create-new-workspace-button`` can return while the
+        document is still navigation-only (probe: ~30427 chars / 5 anchors);
+        the populated page carries the repository ``<h1>`` heading (probe:
+        ~103654 chars / 69 anchors).  This waits for a displayed, non-empty
+        ``h1`` before returning.
+
+        Parameters
+        ----------
+        timeout : int, optional
+            Explicit wait in seconds; a 20 second default is used when omitted.
+        """
+        logger.info("Waiting for repository detail content.")
+        WebDriverWait(self.driver, timeout or 20).until(
+            lambda driver: any(
+                (heading.text or "").strip()
+                for heading in driver.find_elements(By.CSS_SELECTOR, "h1")
+                if heading.is_displayed()
+            )
+        )
+
+    def get_github_link_hrefs(self) -> list[str]:
+        """
+        Return the ``href`` of every rendered GitHub link.
+
+        Selector: :data:`css_selectors.REPOSITORY_GITHUB_LINK_XPATH`.
+
+        Returns
+        -------
+        list[str]
+            Absolute GitHub URLs in DOM order; empty when no link renders.
+        """
+        hrefs = []
+        for link in self.find_all("xpath", REPOSITORY_GITHUB_LINK_XPATH):
+            href = (link.get_attribute("href") or "").strip()
+            if href:
+                hrefs.append(href)
+        return hrefs
+
+    def open_options_menu(self, timeout: Optional[int] = None) -> None:
+        """
+        Open the repository options ("...") menu and wait for its items.
+
+        Selector: :data:`css_selectors.REPOSITORY_OPTIONS_BTN_XPATH`.
+
+        Note: ``ESCAPE`` does not close this menu in Firefox; dismiss it with
+        a click on ``div.MuiBackdrop-root`` instead.
+
+        Parameters
+        ----------
+        timeout : int, optional
+            Explicit wait in seconds; a 10 second default is used when
+            omitted.
+        """
+        logger.info("Opening the repository options menu.")
+        self.click("xpath", REPOSITORY_OPTIONS_BTN_XPATH)
+        WebDriverWait(self.driver, timeout or 10).until(
+            lambda driver: any(
+                item.is_displayed()
+                for item in driver.find_elements(
+                    By.XPATH, '//li[@role="menuitem"]'
+                )
+            )
+        )
+
+    def delete_repository(
+        self, name: Optional[str] = None, timeout: Optional[int] = None
+    ) -> None:
+        """
+        Delete the repository through its options menu.
+
+        Opens the options menu, clicks the ``DELETE`` menu item, waits for the
+        ``Delete Repository "<name>"`` dialog (body text: "You are about to
+        delete Repository \"...\". This action cannot be undone. Are you
+        sure?", buttons ``CANCEL`` / ``DELETE``), then clicks the confirmation
+        button and waits until the dialog is gone.
+
+        Selectors: :data:`css_selectors.REPOSITORY_OPTIONS_BTN_XPATH`,
+        :data:`css_selectors.REPOSITORY_DELETE_MENU_ITEM_XPATH`,
+        :data:`css_selectors.REPOSITORY_DELETE_CONFIRM_BTN`.
+
+        Parameters
+        ----------
+        name : str, optional
+            Repository name quoted in the confirmation dialog title.
+        timeout : int, optional
+            Explicit wait in seconds; a 20 second default is used when
+            omitted.
+        """
+        logger.info("Deleting repository %r.", name)
+        self.open_options_menu(timeout=timeout)
+        self.click("xpath", REPOSITORY_DELETE_MENU_ITEM_XPATH)
+
+        expected_title = (
+            f'Delete Repository "{name}"' if name else "Delete Repository"
+        )
+        title_xpath = "//*[contains(., '%s')]" % expected_title
+        self.wait_for_visible("xpath", title_xpath, timeout=timeout)
+
+        self.click("xpath", REPOSITORY_DELETE_CONFIRM_BTN)
+        WebDriverWait(self.driver, timeout or 20).until(
+            EC.invisibility_of_element_located((By.XPATH, title_xpath))
+        )

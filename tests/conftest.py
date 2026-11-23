@@ -62,6 +62,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import APP_URL, PAGE_LOAD_TIMEOUT, WORKSPACE_LOAD_TIMEOUT
 from pages.home_page import HomePage
+from pages.repository_page import RepositoriesPage
 from pages.workspace_page import WorkspacePage, delete_workspace_by_name
 
 logging.basicConfig(
@@ -190,6 +191,52 @@ def workspace_cleanup(driver, base_url):
         except Exception as exc:
             logger.warning(
                 "Could not delete workspace '%s' (left behind): %s", name, exc
+            )
+
+
+@pytest.fixture(scope="function")
+def repository_cleanup(driver, base_url):
+    """
+    Delete every repository a test created, even when the test failed.
+
+    Yields a ``register`` callable; each name registered through it is
+    deleted on teardown.  An already-absent repository counts as success,
+    and any other deletion failure is reported with ``logger.warning``
+    (the repository is left behind) instead of raising from teardown, so
+    the original test outcome is not masked.
+
+    The suite runs with ``-n 2``, so cleanup is done per test through this
+    finalizer rather than by a session-wide sweep.
+
+    Parameters
+    ----------
+    driver : selenium.webdriver.Firefox
+        The WebDriver session.
+    base_url : str
+        Portal root URL.
+
+    Yields
+    ------
+    callable
+        ``register(name)`` accepting a repository name to delete later.
+    """
+    created = []
+
+    def register(name):
+        """Register a repository name for deletion on teardown."""
+        created.append(name)
+
+    yield register
+
+    for name in created:
+        try:
+            driver.get(f"{base_url.rstrip('/')}/repositories")
+            repositories = RepositoriesPage(driver)
+            repositories.wait_for_repositories_list()
+            repositories.delete_repository_by_name(name)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "Could not delete repository '%s' (left behind): %s", name, exc
             )
 
 

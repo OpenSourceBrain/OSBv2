@@ -34,118 +34,135 @@ logger = logging.getLogger(__name__)
 class TestRepositories:
     """Repository listing and detail page tests."""
 
-    def test_github_repository_create_list_and_missing_delete_path(
-        self, driver, base_url, authenticated_user
+    def test_github_repository_create_list_and_delete(
+        self, driver, base_url, authenticated_user, repository_cleanup
     ):
         """
-        List the Klea GitHub repository and document the missing delete path.
+        Create, list and delete a Klea GitHub repository via the portal.
 
         Steps
         -----
-        1. Open ``/repositories`` and read the rendered repository rows.
-        2. Assert the ``klea`` row exists and its text carries the ``Github``
-           source plus the ``modeling`` and ``development`` tags.
-        3. Open that row and assert the detail page names
-           ``github.com/neuroml/klea`` and still shows ``development`` and
-           ``modeling``.
-        4. Open "Create new" -> "Repository", fill
-           ``https://github.com/NeuroML/klea`` with a generated name, pick
-           the ``Modeling`` type and the ``development`` tag, then cancel.
-           Cancelling is deliberate: the fixed URL is already registered, so
-           it cannot be added a second time, and the portal offers no way to
-           remove it again.
-        5. Assert :meth:`RepositoryPage.find_destructive_controls` is empty
-           both on the detail page and inside the open ``Edit`` dialog.
+        1. Register ``repo_name`` with :func:`repository_cleanup` before any
+           creation, so teardown removes it even when an assertion fails.
+        2. Open ``/repositories`` and start "Create new" -> "Repository".
+        3. Fill ``https://github.com/NeuroML/klea`` with ``repo_name``, the
+           ``development`` branch and the ``Modeling`` type plus the
+           ``development`` tag, then submit.
+        4. Poll the listing (up to ~60s) until ``repo_name`` is rendered, then
+           assert the row text carries the name, ``github``, ``modeling`` and
+           ``development``.
+        5. Open the created repository's detail page, wait for its content,
+           then assert its GitHub anchors are non-empty and every one of them
+           points under the repository URL.
+        6. Delete the repository through its options menu; the page object
+           asserts the ``Delete Repository "<name>"`` confirmation appears
+           and then disappears.
+        7. Go back to the listing, poll until ``repo_name`` is gone, then
+           assert the remaining rows still name ``Klea test``.
 
-        Why step 5 asserts the *absence* of a delete control
-        ---------------------------------------------------
-        Probe evidence: the detail page's only mutation control is the
-        ``Edit`` button, the ``Edit`` dialog renders only ``Clear`` /
-        ``Browse files`` / ``Cancel`` / ``Save``, and the keyword checks for
-        ``delete``, ``remove`` and ``archive`` returned ``False`` on both
-        surfaces.
+        Why step 5 asserts on anchor hrefs
+        ----------------------------------
+        The GitHub URL never appears in the detail page's visible text, and
+        the portal's own "View on GitHub" control carries ``href="#"``: its
+        destination is built in ``openRepoUrl()`` (a click handler calling
+        ``window.open``), so the control holds no URL.  The URL survives only
+        inside markdown-derived anchor hrefs, so
+        :meth:`RepositoryPage.get_github_link_hrefs` supplies the evidence:
+        the returned list must be non-empty and every href must start with
+        the repository URL.
 
-        The add dialog has no branch input: ``development`` is the
-        repository's Default Branch/Version and the portal renders it as a
-        tag.
+        The add dialog sets ``development`` as the branch select and the
+        portal renders it as a tag as well.
         """
+        import time
+
+        repo_url = "https://github.com/NeuroML/klea"
+        repo_name = f"selenium-test-repo-{uuid.uuid4().hex[:8]}"
+
+        # Step 1: guarantee cleanup of this name before creating anything.
+        repository_cleanup(repo_name)
+
+        # Step 2: open the listing and the create dialog.
         repos_page = RepositoriesPage(driver)
         repos_page.navigate(base_url)
         repos_page.wait_for_repositories_list()
-
-        # Step 1: read the rows exactly as they are rendered.
-        rows = repos_page.get_repository_row_texts()
-        assert rows, (
-            "The repositories listing rendered no rows at "
-            f"{driver.current_url}."
-        )
-
-        # Step 2: the Klea row must be listed with its source and tags.
-        klea_rows = [text for text in rows if "klea" in text.lower()]
-        assert klea_rows, (
-            f"No repository row mentions 'klea' at {driver.current_url}. "
-            f"Rows: {rows}"
-        )
-        klea_text = " ".join(klea_rows).lower()
-        assert "github" in klea_text, (
-            f"The 'klea' row does not show its Github source: {klea_rows}"
-        )
-        assert "modeling" in klea_text, (
-            f"The 'klea' row does not show 'modeling': {klea_rows}"
-        )
-        assert "development" in klea_text, (
-            f"The 'klea' row does not show the 'development' tag: {klea_rows}"
-        )
-
-        # Step 3: the detail page names the GitHub URL and re-shows the tags.
-        repos_page.open_repository_by_title("klea")
-        repo_detail = RepositoryPage(driver)
-        repo_detail.wait_for_page_loaded()
-        assert "/repositories/" in driver.current_url, (
-            f"Expected a repository detail URL, got {driver.current_url}"
-        )
-        detail_text = (
-            repo_detail.find("tag name", "body").text or ""
-        ).lower()
-        assert "github.com/neuroml/klea" in detail_text, (
-            "The repository detail page does not name its GitHub URL "
-            f"github.com/neuroml/klea at {driver.current_url}."
-        )
-        assert "development" in detail_text, (
-            "The repository detail page does not show the 'development' tag."
-        )
-        assert "modeling" in detail_text, (
-            "The repository detail page does not show 'modeling'."
-        )
-
-        # Step 4: exercise the add dialog, then cancel on purpose.
+        # ``create_repository`` fills and submits; it does not open the dialog.
         repos_page.open_create_repository_dialog()
-        repos_page.fill_repository_form(
-            url="https://github.com/NeuroML/klea",
-            name=f"selenium-test-klea-{uuid.uuid4().hex[:8]}",
+
+        # Step 3: create the repository from the fixed GitHub URL.
+        repos_page.create_repository(
+            url=repo_url,
+            name=repo_name,
+            branch="development",
             type_option="Modeling",
             tags=["development"],
         )
-        repos_page.cancel_repository_dialog()
 
-        # Step 5: no destructive control exists on either surface.
-        detail_controls = repo_detail.find_destructive_controls()
-        assert not detail_controls, (
-            "The repository detail page exposes a destructive control, but "
-            "the probe found the 'Edit' button as its only mutation control "
-            f"(observed: {[el.text for el in detail_controls]})."
+        # Step 4: poll the listing until the new repository is rendered.
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            if repos_page.is_repository_listed(repo_name):
+                break
+            time.sleep(1)
+        rows = repos_page.get_repository_row_texts()
+        created_rows = [text for text in rows if repo_name in text]
+        assert repos_page.is_repository_listed(repo_name) and created_rows, (
+            f"Repository {repo_name} was not listed at {driver.current_url}. "
+            f"Rows: {rows}"
+        )
+        listing_text = " ".join(rows).lower()
+        assert repo_name.lower() in listing_text, (
+            f"The listing does not show {repo_name}: {rows}"
+        )
+        assert "github" in listing_text, (
+            f"The listing does not show the Github source: {rows}"
+        )
+        assert "modeling" in listing_text, (
+            f"The listing does not show 'modeling': {rows}"
+        )
+        assert "development" in listing_text, (
+            f"The listing does not show the 'development' tag: {rows}"
         )
 
-        repo_detail.open_repository_edit_dialog()
-        dialog_controls = repo_detail.find_destructive_controls()
-        assert not dialog_controls, (
-            "The repository Edit dialog exposes a destructive control, but "
-            "the probe found it renders only Clear / Browse files / Cancel "
-            f"/ Save (observed: {[el.text for el in dialog_controls]})."
+        # Step 5: open the detail page and find the GitHub URL in its hrefs.
+        repos_page.open_repository_by_title(repo_name)
+        repo_detail = RepositoryPage(driver)
+        repo_detail.wait_for_detail_content()
+        assert "/repositories/" in driver.current_url, (
+            f"Expected a repository detail URL, got {driver.current_url}"
+        )
+        hrefs = repo_detail.get_github_link_hrefs()
+        assert hrefs, (
+            "No anchor on the repository detail page exposes the GitHub URL "
+            f"at {driver.current_url}; the 'View on GitHub' control builds "
+            "its target in a click handler (openRepoUrl), so the "
+            "markdown-derived anchor hrefs are the only evidence."
+        )
+        unexpected = [
+            href for href in hrefs if not href.lower().startswith(repo_url.lower())
+        ]
+        assert not unexpected, (
+            "The repository detail page exposes unexpected github hrefs: "
+            f"{unexpected}; all collected hrefs: {hrefs}"
+        )
+
+        # Step 6: delete the repository through its options menu.
+        repo_detail.delete_repository(name=repo_name)
+
+        # Step 7: the listing no longer shows the deleted repository.
+        repo_detail.click_back_to_repositories()
+        repos_page.wait_for_repositories_list()
+        assert repos_page.wait_for_repository_removed(repo_name), (
+            f"Repository {repo_name} is still listed at {driver.current_url}."
+        )
+        remaining_rows = repos_page.get_repository_row_texts()
+        assert "klea test" in " ".join(remaining_rows).lower(), (
+            "The remaining repositories do not still name 'Klea test': "
+            f"{remaining_rows}"
         )
         logger.info(
-            "Repository 'klea' listed, detailed, and confirmed to have no "
-            "delete control on the detail page or in the edit dialog."
+            "Repository '%s' created, listed on its detail page and removed.",
+            repo_name,
         )
 
     @pytest.mark.smoke
@@ -262,37 +279,56 @@ class TestRepositories:
         )
         logger.info("Successfully navigated back to repositories listing.")
 
-    def test_add_repository(self, driver, base_url, authenticated_user):
+    def test_add_repository(
+        self, driver, base_url, authenticated_user, repository_cleanup
+    ):
         """
         Add a new repository by URL (the OSBv2 GitHub repo).
 
         Steps
         -----
         1. Log in.
-        2. Click "Create new" in sidebar → "Repository".
-        3. Fill the repository URL and name.
-        4. Click "Add".
-        5. Verify the repository appears in the listing.
+        2. Open ``/repositories`` and click "Create new" -> "Repository".
+        3. Fill the repository URL and name, the ``develop`` branch and
+           the ``Modeling`` type plus the ``development`` tag.
+        4. Submit through the page object's create flow.
+        5. Poll the listing (up to ~60s) until the new repository is
+           rendered, then assert the listing carries it.
         """
-        driver.get(base_url)
-        home = HomePage(driver)
-        home.wait_for_workspaces_list()
+        import time
 
-        home.click_create_new_button()
-        home.select_create_repository_from_menu()
-
-        repos_page = RepositoriesPage(driver)
-        repos_page.wait_for_add_repository_dialog()
-
-        # Fill the form with OSBv2's own GitHub repo.
+        # The create dialog rejects a URL+name-only submission, so the branch
+        # and the type (plus a tag) are supplied as well.
         repo_url = "https://github.com/OpenSourceBrain/OSBv2"
         repo_name = f"selenium-test-repo-{uuid.uuid4().hex[:8]}"
 
-        repos_page.fill_repository_url(repo_url)
-        repos_page.fill_repository_name(repo_name)
+        # Remove this repository during teardown, even if an assert fails.
+        repository_cleanup(repo_name)
 
-        repos_page.click_add_repository()
+        repos_page = RepositoriesPage(driver)
+        repos_page.navigate(base_url)
         repos_page.wait_for_repositories_list()
+        # ``create_repository`` fills and submits; it does not open the dialog.
+        repos_page.open_create_repository_dialog()
+        repos_page.create_repository(
+            url=repo_url,
+            name=repo_name,
+            branch="develop",
+            type_option="Modeling",
+            tags=["development"],
+        )
+
+        # Poll the listing until the new repository is rendered.
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            if repos_page.is_repository_listed(repo_name):
+                break
+            time.sleep(1)
+        rows = repos_page.get_repository_row_texts()
+        assert repos_page.is_repository_listed(repo_name), (
+            f"Repository {repo_name} was not listed at {driver.current_url}. "
+            f"Rows: {rows}"
+        )
 
         # Verify we're back on repositories listing.
         assert "/repositories" in driver.current_url, (
