@@ -10,7 +10,7 @@ import { retrieveAllTags } from "./store/actions/tags";
 
 import { CONFIGURATION } from "./config";
 import { initErrorHandler } from "./service/ErrorHandleService";
-import { initUser } from "./service/UserService";
+import { initUser, refreshExpiredSession } from "./service/UserService";
 
 import { UserInfo } from "./types/user";
 import { init } from "@sentry/react/types/sdk";
@@ -33,18 +33,21 @@ console.log(root, App);
 // Set the APP_DOMAIN in the window object for backwards compatibility
 (window as any).APP_DOMAIN = import.meta.env.VITE_APP_DOMAIN;
 
-const user = initUser();
-if(user) {
-  store.dispatch(userLogin(user));
+// Nothing to render while an expired session is being renewed through /login
+if (!refreshExpiredSession()) {
+  const user = initUser();
+  if(user) {
+    store.dispatch(userLogin(user));
+  }
+
+
+  root.render(
+    <Provider store={store}>
+      <App />
+    </Provider>
+  );
+
+  initErrorHandler(appName);
+
+  store.dispatch(retrieveAllTags);
 }
-
-
-root.render(
-  <Provider store={store}>
-    <App />
-  </Provider>
-);
-
-initErrorHandler(appName);
-
-store.dispatch(retrieveAllTags);

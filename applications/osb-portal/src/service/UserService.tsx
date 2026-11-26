@@ -20,6 +20,13 @@ const TOKEN_EXPIRY_LEEWAY_SECONDS = 30;
 // Where to send the user back after an auth round-trip.
 const LOGIN_REDIRECT_KEY = "osb-login-redirect";
 
+// Keycloak's default SSO Session Idle: how long after the access token was issued
+// the gatekeeper's refresh token (the opaque kc-state cookie) can still renew it.
+const SESSION_IDLE_SECONDS = 30 * 60;
+
+// The expired token a silent session refresh was last tried for, so a failed one can't loop.
+const SESSION_REFRESH_KEY = "osb-session-refresh";
+
 
 let usersApi: accountsApi.UsersApi = new accountsApi.UsersApi(
   new Configuration({ basePath: accountsApiUri })
@@ -195,6 +202,45 @@ export function popLoginRedirect(): string {
     // ignore
   }
   return "/";
+}
+
+// The portal pages are white-listed in the gatekeeper, so nothing renews kc-access while
+// browsing them: once it expires (5 min) the user would look logged out. While the refresh
+// token is still likely valid, go through the protected /login instead: the gatekeeper
+// renews the token silently and LoginRedirect brings the user back. True when redirecting.
+// Relies on nginx.conf's no-cache for .html: a cached /login would never reach the gatekeeper.
+export function refreshExpiredSession(): boolean {
+  if (isLocalhost() || window.location.pathname === "/login" || !getCookie("kc-state")) {
+    return false;
+  }
+  let decoded: any = null;
+  try {
+    decoded = parseJwt(getCookie("kc-access"));
+  } catch {
+    return false;
+  }
+  const currentTime = Math.floor(Date.now() / 1000);
+  // Raw expiry, no leeway: the APIs reject the token as soon as it expires
+  if (
+    !decoded?.exp ||
+    !decoded?.iat ||
+    decoded.exp > currentTime ||
+    currentTime > decoded.iat + SESSION_IDLE_SECONDS
+  ) {
+    return false;
+  }
+  try {
+    const attempt = String(decoded.jti ?? decoded.iat);
+    if (sessionStorage.getItem(SESSION_REFRESH_KEY) === attempt) {
+      return false;
+    }
+    sessionStorage.setItem(SESSION_REFRESH_KEY, attempt);
+  } catch {
+    // Without sessionStorage a failed refresh could loop: don't try.
+    return false;
+  }
+  login();
+  return true;
 }
 
 // Keycloak end-session URL built from the portal's /keycloak.json; null if unavailable.
