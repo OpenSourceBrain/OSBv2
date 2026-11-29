@@ -1,0 +1,98 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Nightly run of the slower full suite ("not slow" selection).
+    - cron: '0 3 * * *'
+
+defaults:
+  run:
+    working-directory: tests
+    # pipefail is required: without it the `| tee` pipelines below would return
+    # tee's status and a failing pytest run would still exit 0 (so it could not
+    # block a merge).
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+env:
+  OSB_USERNAME: ${{ secrets.OSB_USERNAME }}
+  OSB_PASSWORD: ${{ secrets.OSB_PASSWORD }}
+  # Defaults keep the gate runnable when the repository variables are unset;
+  # an empty APP_URL/BROWSER would make smoke fail for the wrong reason.
+  APP_URL: ${{ vars.APP_URL || 'https://v2dev.opensourcebrain.org/' }}
+  BROWSER: ${{ vars.BROWSER || 'chrome' }}
+
+jobs:
+  smoke:
+    # This literal name is the required status-check context for branch
+    # protection on master; renaming it invalidates the protection config.
+    name: Smoke (pytest -m smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Collect tests
+        run: pytest --collect-only -q 2>&1 | tee pytest-collect.log
+
+      - name: Smoke tests
+        run: pytest -m smoke -n 2 -v 2>&1 | tee pytest-smoke.log
+
+      - name: Upload failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-smoke-log
+          path: |
+            tests/pytest-collect.log
+            tests/pytest-smoke.log
+          if-no-files-found: ignore
+
+  full:
+    name: Full suite (pytest -m "not slow")
+    # Only on demand or nightly: the full suite is slower and not a merge gate.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Collect tests
+        run: pytest --collect-only -q 2>&1 | tee pytest-collect.log
+
+      - name: Full suite (not slow)
+        run: pytest -m "not slow" -n 2 -v 2>&1 | tee pytest-full.log
+
+      - name: Upload failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-full-log
+          path: |
+            tests/pytest-collect.log
+            tests/pytest-full.log
+          if-no-files-found: ignore
