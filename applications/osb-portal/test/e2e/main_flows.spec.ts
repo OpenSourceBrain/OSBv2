@@ -183,6 +183,8 @@ describe("OSB v2 Smoke Tests", () => {
         "--ignore-certificate-errors"
       ],
       headless: !process.env.PUPPETEER_DISPLAY,
+      // A waitForSelector is one CDP call: the default 180s would cut the app load wait short
+      protocolTimeout: WORKSPACE_LOAD_TIMEOUT + ONE_MINUTE,
       defaultViewport: {
         width: 1300,
         height: 768,

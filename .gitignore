@@ -7,6 +7,7 @@ skaffold.yaml
 /deployment.yaml
 .pytest_cache
 /.overrides
+/deployment/.overrides
 .hypothesis
 /libraries/client/__pycache__
 /libraries/client/github.auth
