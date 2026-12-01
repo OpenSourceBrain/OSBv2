@@ -7,6 +7,7 @@ skaffold.yaml
 /deployment.yaml
 .pytest_cache
 /.overrides
+/deployment/.overrides
 .hypothesis
 /libraries/client/__pycache__
 /libraries/client/github.auth
@@ -15,3 +16,6 @@ skaffold-overrides.yaml
 /.venv
 /libraries/client/*.pyc
 /applications/netpyne/shared
+/.DS_Store
+*.pyc
+Tiltfile

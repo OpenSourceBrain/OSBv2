@@ -11,6 +11,22 @@ import { getBaseDomain } from "@/utils";
 
 const accountsApiUri = "/proxy/accounts-api/api";
 
+// Tolerance (in seconds) applied to the token expiry check to absorb clock
+// skew between the browser and the auth server. Without it a freshly issued
+// token can be judged "expired" the instant it is minted, so a re-login
+// silently fails to take. 30s matches the usual JWT clock-tolerance default.
+const TOKEN_EXPIRY_LEEWAY_SECONDS = 30;
+
+// Where to send the user back after an auth round-trip.
+const LOGIN_REDIRECT_KEY = "osb-login-redirect";
+
+// Keycloak's default SSO Session Idle: how long after the access token was issued
+// the gatekeeper's refresh token (the opaque kc-state cookie) can still renew it.
+const SESSION_IDLE_SECONDS = 30 * 60;
+
+// The expired token a silent session refresh was last tried for, so a failed one can't loop.
+const SESSION_REFRESH_KEY = "osb-session-refresh";
+
 
 let usersApi: accountsApi.UsersApi = new accountsApi.UsersApi(
   new Configuration({ basePath: accountsApiUri })
@@ -22,8 +38,14 @@ declare const window: any;
 
 export const initApis = () => {
   const token = getToken();
-  // Set token used by jupyterhub cloudharness authenticator
-  document.cookie = `accessToken=${token};path=/;domain=${getBaseDomain()}`;
+  // Set (or clear) the token used by the jupyterhub cloudharness authenticator.
+  // Never write the literal string "null": that leaks a bogus token to the
+  // authenticator and looks like a logged-in-but-broken session.
+  if (token) {
+    document.cookie = `accessToken=${token};path=/;domain=${getBaseDomain()}`;
+  } else {
+    clearAuthCookies();
+  }
   repositoryService.initApis(token);
   workspaceService.initApis(token);
   groupsService.initApis(token);
@@ -68,6 +90,31 @@ function deleteCookie(name: string) {
   document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${getBaseDomain()}`;
 }
 
+function isLocalhost(): boolean {
+  return window.location.hostname.includes("localhost");
+}
+
+// Clears the auth cookies so the gatekeeper starts a clean OAuth flow. Skipped
+// on localhost where auth is proxied and cookies are managed externally.
+function clearAuthCookies() {
+  if (isLocalhost()) {
+    return;
+  }
+  deleteCookie("kc-access");
+  deleteCookie("accessToken");
+}
+
+// True when the decoded token is missing, has no expiry, or expired more than
+// the leeway ago. The leeway keeps a just-issued token valid despite clock skew.
+function isTokenExpired(decoded: any): boolean {
+  if (!decoded || !decoded.exp) {
+    return true;
+  }
+  // exp is in seconds, Date.now() is in milliseconds.
+  const currentTime = Math.floor(Date.now() / 1000);
+  return decoded.exp + TOKEN_EXPIRY_LEEWAY_SECONDS < currentTime;
+}
+
 function parseJwt(token: string) {
   if (!token) {
     return null;
@@ -89,44 +136,25 @@ function parseJwt(token: string) {
 
 export function getToken(): string {
   const token = getCookie("kc-access");
-  
+
   if (!token) {
     return null;
   }
 
+  let decoded: any = null;
   try {
-    // Use the existing parseJwt function to decode the token
-    const decoded = parseJwt(token);
-    
-    if (!decoded || !decoded.exp) {
-      // If token doesn't have expiration field, delete cookies (only if not localhost)
-      if (!window.location.hostname.includes('localhost')) {
-        deleteCookie("kc-access");
-        deleteCookie("accessToken");
-      }
-      return null;
-    }
-
-    // Check if token is expired (exp is in seconds, Date.now() is in milliseconds)
-    const currentTime = Math.floor(Date.now() / 1000);
-    if (decoded.exp < currentTime) {
-      // Token is expired, delete cookies (only if not localhost)
-      if (!window.location.hostname.includes('localhost')) {
-        deleteCookie("kc-access");
-        deleteCookie("accessToken");
-      }
-      return null;
-    }
-
-    return token;
+    decoded = parseJwt(token);
   } catch {
-    // If decoding fails, delete the cookies (only if not localhost)
-    if (!window.location.hostname.includes('localhost')) {
-      deleteCookie("kc-access");
-      deleteCookie("accessToken");
-    }
+    // Malformed token: treat as expired so the stale cookie gets cleared below.
+    decoded = null;
+  }
+
+  if (isTokenExpired(decoded)) {
+    clearAuthCookies();
     return null;
   }
+
+  return token;
 }
 
 export function initUser(): UserInfo {
@@ -136,11 +164,117 @@ export function initUser(): UserInfo {
 }
 
 export async function login() {
+  // Drop any stale/expired auth cookies first so the gatekeeper always begins
+  // a fresh OAuth flow instead of trying to reuse an expired token — reusing a
+  // stale token is what makes re-login after expiry unreliable.
+  clearAuthCookies();
+
+  // Remember where the user was so we can return them there after auth instead
+  // of always dropping them on the home page.
+  try {
+    const returnTo = window.location.pathname + window.location.search;
+    // Only same-origin absolute paths; guard against protocol-relative ("//")
+    // to avoid an open-redirect, and don't loop back to /login.
+    if (
+      returnTo.startsWith("/") &&
+      !returnTo.startsWith("//") &&
+      returnTo !== "/login"
+    ) {
+      sessionStorage.setItem(LOGIN_REDIRECT_KEY, returnTo);
+    }
+  } catch {
+    // sessionStorage may be unavailable (e.g. private mode); ignore.
+  }
+
   window.location.href = "/login";
 }
 
+// Consumes the path stored before an auth redirect, defaulting to home. Safe to
+// call once from the /login route to send the user back where they started.
+export function popLoginRedirect(): string {
+  try {
+    const target = sessionStorage.getItem(LOGIN_REDIRECT_KEY);
+    sessionStorage.removeItem(LOGIN_REDIRECT_KEY);
+    if (target && target.startsWith("/") && !target.startsWith("//")) {
+      return target;
+    }
+  } catch {
+    // ignore
+  }
+  return "/";
+}
+
+// The portal pages are white-listed in the gatekeeper, so nothing renews kc-access while
+// browsing them: once it expires (5 min) the user would look logged out. While the refresh
+// token is still likely valid, go through the protected /login instead: the gatekeeper
+// renews the token silently and LoginRedirect brings the user back. True when redirecting.
+// Relies on nginx.conf's no-cache for .html: a cached /login would never reach the gatekeeper.
+export function refreshExpiredSession(): boolean {
+  if (isLocalhost() || window.location.pathname === "/login" || !getCookie("kc-state")) {
+    return false;
+  }
+  let decoded: any = null;
+  try {
+    decoded = parseJwt(getCookie("kc-access"));
+  } catch {
+    return false;
+  }
+  const currentTime = Math.floor(Date.now() / 1000);
+  // Raw expiry, no leeway: the APIs reject the token as soon as it expires
+  if (
+    !decoded?.exp ||
+    !decoded?.iat ||
+    decoded.exp > currentTime ||
+    currentTime > decoded.iat + SESSION_IDLE_SECONDS
+  ) {
+    return false;
+  }
+  try {
+    const attempt = String(decoded.jti ?? decoded.iat);
+    if (sessionStorage.getItem(SESSION_REFRESH_KEY) === attempt) {
+      return false;
+    }
+    sessionStorage.setItem(SESSION_REFRESH_KEY, attempt);
+  } catch {
+    // Without sessionStorage a failed refresh could loop: don't try.
+    return false;
+  }
+  login();
+  return true;
+}
+
+// Keycloak end-session URL built from the portal's /keycloak.json; null if unavailable.
+async function getKeycloakLogoutUrl(): Promise<string | null> {
+  try {
+    const response = await fetch("/keycloak.json");
+    const config = await response.json();
+    const base = `${config["auth-server-url"]}/realms/${config.realm}`;
+    const params = new URLSearchParams({
+      client_id: config.resource,
+      post_logout_redirect_uri: `${window.location.origin}/`,
+    });
+    return `${base}/protocol/openid-connect/logout?${params}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function logout() {
-  return fetch("/oauth/logout").then(() => window.location.href = "/");
+  // Call the gatekeeper before clearing cookies: it needs them to revoke the session.
+  try {
+    await fetch("/oauth/logout", {
+      credentials: "same-origin",
+      redirect: "manual",
+    });
+  } catch {
+    // ignore network errors and carry on logging out
+  }
+  clearAuthCookies();
+
+  // The gatekeeper doesn't end the Keycloak SSO session, so the next sign-in
+  // would skip the login form. Only a top-level navigation sends Keycloak its cookie.
+  const keycloakLogoutUrl = await getKeycloakLogoutUrl();
+  window.location.href = keycloakLogoutUrl || "/";
 }
 
 export function canEditWorkspace(user: UserInfo, workspace: Workspace) {

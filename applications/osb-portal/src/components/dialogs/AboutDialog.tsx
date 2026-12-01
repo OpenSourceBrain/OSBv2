@@ -68,12 +68,12 @@ export const AboutContent = (props: any) => {
           </Link>{" "}
            at {" "}
           <Link href="http://ucl.ac.uk/" target="_blank" underline="hover">
-            University College London
+            UCL
           </Link>, in collaboration with{" "}
           <Link href="https://metacell.us" target="_blank" underline="hover">
             MetaCell
           </Link>
-          , and is funded by{" "}
+          , and has been funded by{" "}
           <Link href="https://wellcome.org/" target="_blank" underline="hover">
             Wellcome
           </Link>
