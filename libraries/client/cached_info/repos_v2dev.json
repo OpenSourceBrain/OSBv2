@@ -3,16 +3,17 @@
         "content_types": {
             "experimental": 1,
             "experimental,modeling": 0,
-            "modeling": 3102,
+            "modeling": 3103,
             "modeling,experimental": 0
         },
         "repository_type": {
             "biomodels": 1094,
             "dandi": 1,
             "figshare": 0,
-            "github": 2008
+            "github": 2009
         },
         "user_repos": {
+            "ankursinha": 1,
             "gopal@metacell.us": 1,
             "osbadmin": 3102
         }
@@ -168381,6 +168382,30 @@
                 "username": "osbadmin"
             },
             "user_id": "2016813d-f58e-49c2-9714-dd8193803b41"
+        },
+        "3117": {
+            "auto_sync": true,
+            "content_types": "modeling",
+            "content_types_list": [
+                "modeling"
+            ],
+            "default_context": "main",
+            "id": 3117,
+            "name": "NeuroML-Documentation",
+            "repository_type": "github",
+            "summary": "",
+            "tags": [],
+            "timestamp_created": "2026-11-24 20:19:55.497285+00:00",
+            "timestamp_updated": "---",
+            "uri": "https://github.com/NeuroML/Documentation",
+            "user": {
+                "email": "ankur.sinha@ucl.ac.uk",
+                "first_name": "Ankur",
+                "id": "701bbab7-c81a-46e7-85a0-a4b3a6c85646",
+                "last_name": "Sinha",
+                "username": "ankursinha"
+            },
+            "user_id": "701bbab7-c81a-46e7-85a0-a4b3a6c85646"
         }
     }
 }
