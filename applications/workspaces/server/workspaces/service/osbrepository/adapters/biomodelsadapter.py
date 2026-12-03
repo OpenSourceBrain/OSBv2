@@ -25,15 +25,29 @@ class BiomodelsAdapter:
     def __init__(self, osbrepository, uri=None):
         self.osbrepository = osbrepository
         self.uri = uri if uri else osbrepository.uri
-        self.api_url = "https://www.biomodels.org"
+        self.api_url = "https://www.ebi.ac.uk/biomodels/"
+        self.legacy_api_url = "https://www.ebi.ac.uk/biomodels/"
 
-        try:
-            self.model_id = re.search(
-                f"{self.api_url}/(\\w+)",
-                self.uri.strip("/")).group(1)
+        # repositories already added may still use the older URL, so we must
+        # support it to exctract the modelid from. However, once the modelid
+        # has been extracted, we can just use the new api
+        if "ebi.ac.uk" in self.uri:
+            logger.debug(f"Legacy biomodels URL detected")
+            try:
+                self.model_id = re.search(
+                    f"{self.legacy_api_url}/(\\w+)",
+                    self.uri.strip("/")).group(1)
 
-        except AttributeError:
-            raise BiomodelsException(f"{uri} is not a valid Biomodels URL")
+            except AttributeError:
+                raise BiomodelsException(f"{uri} is not a valid Biomodels URL")
+        else:
+            try:
+                self.model_id = re.search(
+                    f"{self.api_url}/(\\w+)",
+                    self.uri.strip("/")).group(1)
+
+            except AttributeError:
+                raise BiomodelsException(f"{uri} is not a valid Biomodels URL")
 
     def get_json(self, uri):
         logger.debug(f"Getting: {uri}")
