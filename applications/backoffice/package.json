@@ -48,8 +48,8 @@
     "react-dropzone": "^11.0.1",
     "react-infinite-scroll-component": "^6.1.0",
     "react-redux": "^8.0.5",
-    "react-router": "^6.0.0",
-    "react-router-dom": "^6.0.0",
+    "react-router": "^8.5.3",
+    "react-router-dom": "^7.18.7",
 
     "js-cookie": "^3.0.1"
   },
