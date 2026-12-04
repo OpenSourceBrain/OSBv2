@@ -20,6 +20,13 @@ const TOKEN_EXPIRY_LEEWAY_SECONDS = 30;
 // Where to send the user back after an auth round-trip.
 const LOGIN_REDIRECT_KEY = "osb-login-redirect";
 
+// Keycloak's default SSO Session Idle: how long after the access token was issued
+// the gatekeeper's refresh token (the opaque kc-state cookie) can still renew it.
+const SESSION_IDLE_SECONDS = 30 * 60;
+
+// The expired token a silent session refresh was last tried for, so a failed one can't loop.
+const SESSION_REFRESH_KEY = "osb-session-refresh";
+
 
 let usersApi: accountsApi.UsersApi = new accountsApi.UsersApi(
   new Configuration({ basePath: accountsApiUri })
@@ -197,17 +204,77 @@ export function popLoginRedirect(): string {
   return "/";
 }
 
-export async function logout() {
-  // Drop the local auth cookies before hitting the gatekeeper so a stale
-  // kc-access can't silently re-authenticate the previous user on the next
-  // visit — this is what made re-login after a user switch unreliable.
-  clearAuthCookies();
-  try {
-    await fetch("/oauth/logout");
-  } catch {
-    // ignore network errors and redirect anyway
+// The portal pages are white-listed in the gatekeeper, so nothing renews kc-access while
+// browsing them: once it expires (5 min) the user would look logged out. While the refresh
+// token is still likely valid, go through the protected /login instead: the gatekeeper
+// renews the token silently and LoginRedirect brings the user back. True when redirecting.
+// Relies on nginx.conf's no-cache for .html: a cached /login would never reach the gatekeeper.
+export function refreshExpiredSession(): boolean {
+  if (isLocalhost() || window.location.pathname === "/login" || !getCookie("kc-state")) {
+    return false;
   }
-  window.location.href = "/";
+  let decoded: any = null;
+  try {
+    decoded = parseJwt(getCookie("kc-access"));
+  } catch {
+    return false;
+  }
+  const currentTime = Math.floor(Date.now() / 1000);
+  // Raw expiry, no leeway: the APIs reject the token as soon as it expires
+  if (
+    !decoded?.exp ||
+    !decoded?.iat ||
+    decoded.exp > currentTime ||
+    currentTime > decoded.iat + SESSION_IDLE_SECONDS
+  ) {
+    return false;
+  }
+  try {
+    const attempt = String(decoded.jti ?? decoded.iat);
+    if (sessionStorage.getItem(SESSION_REFRESH_KEY) === attempt) {
+      return false;
+    }
+    sessionStorage.setItem(SESSION_REFRESH_KEY, attempt);
+  } catch {
+    // Without sessionStorage a failed refresh could loop: don't try.
+    return false;
+  }
+  login();
+  return true;
+}
+
+// Keycloak end-session URL built from the portal's /keycloak.json; null if unavailable.
+async function getKeycloakLogoutUrl(): Promise<string | null> {
+  try {
+    const response = await fetch("/keycloak.json");
+    const config = await response.json();
+    const base = `${config["auth-server-url"]}/realms/${config.realm}`;
+    const params = new URLSearchParams({
+      client_id: config.resource,
+      post_logout_redirect_uri: `${window.location.origin}/`,
+    });
+    return `${base}/protocol/openid-connect/logout?${params}`;
+  } catch {
+    return null;
+  }
+}
+
+export async function logout() {
+  // Call the gatekeeper before clearing cookies: it needs them to revoke the session.
+  try {
+    await fetch("/oauth/logout", {
+      credentials: "same-origin",
+      redirect: "manual",
+    });
+  } catch {
+    // ignore network errors and carry on logging out
+  }
+  clearAuthCookies();
+
+  // The gatekeeper doesn't end the Keycloak SSO session, so the next sign-in
+  // would skip the login form. Only a top-level navigation sends Keycloak its cookie.
+  const keycloakLogoutUrl = await getKeycloakLogoutUrl();
+  window.location.href = keycloakLogoutUrl || "/";
 }
 
 export function canEditWorkspace(user: UserInfo, workspace: Workspace) {

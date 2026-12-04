@@ -172,7 +172,7 @@ harness:
         - python /usr/src/app/manage.py test workspaces
 
 workspace_size: 2Gi
-
-sentry:
-  dsn: https://fc2326dc50e34ac2b7188130e173f002@o4506739169951744.ingest.us.sentry.io/4506758817382400
-  sample_rate: 1.0
+# Registries whose images a notebook run (POST /workspace/{id}/run) may use, besides OSB's workspace
+# applications. The run executes the notebooks' code in that image.
+notebook_run_image_registries:
+  - gcr.io/metacellllc/

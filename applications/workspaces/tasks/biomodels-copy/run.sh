@@ -16,10 +16,12 @@ cd "${download_path}"
 # fly and can make us wait for an unspecified amount of time, which tools can't
 # work with
 # -> left here for completeness
+#
+# Note: may not be supported now after biomodels.org migration
 if [ -z "$paths" ]; then
     echo Biomodels downloading archive of "${url}" to "${download_path}"
     # use ..="true" and ..="false" here, otherwise aria2c gets confused
-    aria2c --retry-wait=2 --max-tries=5 --timeout=300 --max-concurrent-downloads=5 --max-connection-per-server=5 --allow-overwrite="true" --auto-file-renaming="false" --out="$timestamp.omex" "https://www.ebi.ac.uk/biomodels/model/download/${url}"
+    aria2c --retry-wait=2 --max-tries=5 --timeout=300 --max-concurrent-downloads=5 --max-connection-per-server=5 --allow-overwrite="true" --auto-file-renaming="false" --out="$timestamp.omex" "https://biomodels.org/model/download/${url}"
     unzip -o "$timestamp.omex" && rm -vf "$timestamp.omex"
 else
     # Move to temporary directory to rename only the downloaded files.
