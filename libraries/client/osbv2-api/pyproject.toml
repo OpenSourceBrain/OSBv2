@@ -25,6 +25,12 @@ dependencies = [
   "python-dateutil>=2.5.3",
 ]
 
+[project.urls]
+homepage = "https://opensourcebrain.org"
+documentation = "https://docs.opensourcebrain.org"
+source = "https://github.com/OpenSourceBrain/OSBv2"
+issues = "https://github.com/OpenSourceBrain/OSBv2/issues"
+
 [project.optional-dependencies]
 dev = [
   "pytest>=7.0",
