@@ -11,7 +11,7 @@ charset-normalizer==3.4.0
 click==8.1.7
 clickclick==20.10.2
 connexion==2.14.2
-cryptography==43.0.3
+cryptography==50.0.0
 debugpy==1.8.9
 deprecation==2.1.0
 durationpy==0.9
