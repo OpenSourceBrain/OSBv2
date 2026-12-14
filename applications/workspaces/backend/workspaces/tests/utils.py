@@ -64,6 +64,10 @@ class ApiTestCase(TestCase):
     #: maximum number of workspaces a user may own
     max_workspaces = 5
 
+    #: stub the workflow service; off, the real workflows are built and only
+    #: their submission to Argo has to be intercepted (see ``tests.workflows``)
+    stub_workflows = True
+
     def setUp(self):
         super().setUp()
         self.client_api = TestClient(api)
@@ -72,7 +76,7 @@ class ApiTestCase(TestCase):
         workspace_service._ensured_volumes.clear()
 
         # Keycloak: role checks and user lookups.
-        auth_client = mock.MagicMock()
+        auth_client = self.auth_client = mock.MagicMock()
         auth_client.user_has_realm_role.side_effect = (
             lambda user_id=None, role=None: user_id in self.administrators
         )
@@ -100,6 +104,14 @@ class ApiTestCase(TestCase):
             "workspaces.services.workspace_service.get_pvc_size",
             return_value="1Gi",
         )
+        # Per-user quota overrides live in Keycloak: tests get the deployment's
+        # defaults, as a user without overrides would (notebook runs read them).
+        self._patch(
+            "workspaces.services.quota_service.get_user_quotas",
+            side_effect=lambda application_config=None, user_id=None: dict(
+                application_config.get("harness", {}).get("quotas", {})
+            ),
+        )
 
         # Kubernetes volumes.
         self.create_volume = self._patch(
@@ -122,6 +134,13 @@ class ApiTestCase(TestCase):
         )
 
         # Argo workflows.
+        if self.stub_workflows:
+            self._stub_workflows()
+
+        # Kafka CDC events.
+        self._patch("cloudharness.events.client.EventClient.send_event")
+
+    def _stub_workflows(self):
         self._patch(
             "workspaces.services.workflow_service.get_workspace_workflows",
             return_value=[],
@@ -136,9 +155,6 @@ class ApiTestCase(TestCase):
         self.clone_content = self._patch(
             "workspaces.services.workflow_service.clone_workspaces_content"
         )
-
-        # Kafka CDC events.
-        self._patch("cloudharness.events.client.EventClient.send_event")
 
     def _patch(self, target, **kwargs):
         patcher = mock.patch(target, **kwargs)

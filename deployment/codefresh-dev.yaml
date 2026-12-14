@@ -331,6 +331,35 @@ steps:
     type: parallel
     stage: build
     steps:
+      cloudharness-django:
+        title: Building cloudharness-django
+        type: build
+        stage: build
+        registry: ${{CODEFRESH_REGISTRY}}
+        buildkit: true
+        image_name: osb/cloudharness-django
+        working_directory: 
+          cloud-harness/infrastructure/common-images/cloudharness-django
+        dockerfile: Dockerfile
+        tags:
+        - ${{CLOUDHARNESS_DJANGO_TAG}}
+        - ${{DEPLOYMENT_PUBLISH_TAG}}-dev
+        - ${{CF_BRANCH_TAG_NORMALIZED_LOWER_CASE}}
+        build_arguments:
+        - NOCACHE=${{CF_BUILD_ID}}
+        - CLOUDHARNESS_BASE=${{REGISTRY}}/osb/cloudharness-base:${{CLOUDHARNESS_BASE_TAG}}
+        - GOLANG=golang:1.26
+        - ROCKYLINUX=rockylinux/rockylinux:10.1-minimal
+        - PYTHON=python:3.12-slim-trixie
+        - NODE=node:22-alpine
+        - GATEKEEPER=quay.io/gogatekeeper/gatekeeper:4.6.0
+        when:
+          condition:
+            any:
+              buildDoesNotExist: includes('${{CLOUDHARNESS_DJANGO_TAG_EXISTS}}',
+                '{{CLOUDHARNESS_DJANGO_TAG_EXISTS}}') == true
+              forceNoCache: includes('${{CLOUDHARNESS_DJANGO_TAG_FORCE_BUILD}}',
+                '{{CLOUDHARNESS_DJANGO_TAG_FORCE_BUILD}}') == false
       cloudharness-flask:
         title: Building cloudharness-flask
         type: build
@@ -749,6 +778,34 @@ steps:
                 '{{ACCOUNTS_API_TAG_EXISTS}}') == true
               forceNoCache: includes('${{ACCOUNTS_API_TAG_FORCE_BUILD}}', 
                 '{{ACCOUNTS_API_TAG_FORCE_BUILD}}') == false
+      common:
+        title: Building common
+        type: build
+        stage: build
+        registry: ${{CODEFRESH_REGISTRY}}
+        buildkit: true
+        image_name: osb/common
+        working_directory: cloud-harness/applications/common/server
+        dockerfile: Dockerfile
+        tags:
+        - ${{COMMON_TAG}}
+        - ${{DEPLOYMENT_PUBLISH_TAG}}-dev
+        - ${{CF_BRANCH_TAG_NORMALIZED_LOWER_CASE}}
+        build_arguments:
+        - NOCACHE=${{CF_BUILD_ID}}
+        - CLOUDHARNESS_FLASK=${{REGISTRY}}/osb/cloudharness-flask:${{CLOUDHARNESS_FLASK_TAG}}
+        - GOLANG=golang:1.26
+        - ROCKYLINUX=rockylinux/rockylinux:10.1-minimal
+        - PYTHON=python:3.12-slim-trixie
+        - NODE=node:22-alpine
+        - GATEKEEPER=quay.io/gogatekeeper/gatekeeper:4.6.0
+        when:
+          condition:
+            any:
+              buildDoesNotExist: includes('${{COMMON_TAG_EXISTS}}', 
+                '{{COMMON_TAG_EXISTS}}') == true
+              forceNoCache: includes('${{COMMON_TAG_FORCE_BUILD}}', 
+                '{{COMMON_TAG_FORCE_BUILD}}') == false
       workflows:
         title: Building workflows
         type: build
@@ -784,7 +841,7 @@ steps:
         registry: ${{CODEFRESH_REGISTRY}}
         buildkit: true
         image_name: osb/workspaces
-        working_directory: applications/workspaces/server
+        working_directory: applications/workspaces
         dockerfile: Dockerfile
         tags:
         - ${{WORKSPACES_TAG}}
@@ -793,7 +850,7 @@ steps:
         build_arguments:
         - NOCACHE=${{CF_BUILD_ID}}
         - CLOUDHARNESS_BASE=${{REGISTRY}}/osb/cloudharness-base:${{CLOUDHARNESS_BASE_TAG}}
-        - CLOUDHARNESS_FLASK=${{REGISTRY}}/osb/cloudharness-flask:${{CLOUDHARNESS_FLASK_TAG}}
+        - CLOUDHARNESS_DJANGO=${{REGISTRY}}/osb/cloudharness-django:${{CLOUDHARNESS_DJANGO_TAG}}
         - GOLANG=golang:1.26
         - ROCKYLINUX=rockylinux/rockylinux:10.1-minimal
         - PYTHON=python:3.12-slim-trixie
@@ -815,7 +872,7 @@ steps:
         title: Unit tests for workspaces
         commands:
         - pip install -r /usr/src/app/test-requirements.txt
-        - pytest /usr/src/app/
+        - python /usr/src/app/manage.py test workspaces
         image: ${{REGISTRY}}/osb/workspaces:${{WORKSPACES_TAG}}
   deployment:
     stage: deploy
@@ -861,12 +918,14 @@ steps:
     - kubectl rollout status deployment/argo-gk
     - kubectl rollout status deployment/backoffice
     - kubectl rollout status deployment/admin-gk
+    - kubectl rollout status deployment/common
     - kubectl rollout status deployment/events-gk
     - kubectl rollout status deployment/notifications
     - kubectl rollout status deployment/osb-portal
     - kubectl rollout status deployment/www-gk
     - kubectl rollout status deployment/workflows
     - kubectl rollout status deployment/workspaces
+    - kubectl rollout status deployment/workspaces-gk
     - sleep 60
     when:
       condition:
@@ -891,6 +950,19 @@ steps:
         commands:
         - st --pre-run cloudharness_test.apitest_init run api/openapi.yaml 
           --base-url https://workflows.${{DOMAIN}}/api -c all
+      workspaces_api_test:
+        title: workspaces api test
+        volumes:
+        - ${{CF_REPO_NAME}}/applications/workspaces:/home/test
+        - ${{CF_REPO_NAME}}/deployment/helm/values.yaml:/opt/cloudharness/resources/allvalues.yaml
+        environment:
+        - APP_URL=https://workspaces.${{DOMAIN}}/api
+        commands:
+        - st --pre-run cloudharness_test.apitest_init run api/openapi.yaml 
+          --base-url https://workspaces.${{DOMAIN}}/api -c all 
+          --hypothesis-max-examples=5 
+          --hypothesis-suppress-health-check=filter_too_much
+        - pytest -v test/api
     when:
       condition:
         all:
@@ -992,6 +1064,21 @@ steps:
             all:
               skipPublish: includes('${{CLOUDHARNESS_BASE_PUBLISH_SKIP}}', 
                 '{{CLOUDHARNESS_BASE_PUBLISH_SKIP}}') == true
+      publish_cloudharness-django:
+        title: Cloudharness django
+        type: push
+        stage: publish
+        candidate: 
+          ${{REGISTRY}}/osb/cloudharness-django:${{CLOUDHARNESS_DJANGO_TAG}}
+        tags:
+        - ${{DEPLOYMENT_PUBLISH_TAG}}
+        - latest
+        registry: ${{REGISTRY_PUBLISH_URL}}
+        when:
+          condition:
+            all:
+              skipPublish: includes('${{CLOUDHARNESS_DJANGO_PUBLISH_SKIP}}', 
+                '{{CLOUDHARNESS_DJANGO_PUBLISH_SKIP}}') == true
       publish_cloudharness-flask:
         title: Cloudharness flask
         type: push
@@ -1023,6 +1110,20 @@ steps:
               skipPublish: 
                 includes('${{CLOUDHARNESS_FRONTEND_BUILD_PUBLISH_SKIP}}', 
                 '{{CLOUDHARNESS_FRONTEND_BUILD_PUBLISH_SKIP}}') == true
+      publish_common:
+        title: Common
+        type: push
+        stage: publish
+        candidate: ${{REGISTRY}}/osb/common:${{COMMON_TAG}}
+        tags:
+        - ${{DEPLOYMENT_PUBLISH_TAG}}
+        - latest
+        registry: ${{REGISTRY_PUBLISH_URL}}
+        when:
+          condition:
+            all:
+              skipPublish: includes('${{COMMON_PUBLISH_SKIP}}', 
+                '{{COMMON_PUBLISH_SKIP}}') == true
       publish_jupyterhub:
         title: Jupyterhub
         type: push

@@ -58,6 +58,41 @@
         ]
       }
     },
+    "/api/user-resource-counts": {
+      "get": {
+        "operationId": "workspaces_api_user_resource_counts",
+        "summary": "Per-user workspace and repository counts (admin only).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/UserResourceCount"
+                  },
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not authorized."
+          }
+        },
+        "description": "Per-user workspace and repository counts.",
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/workspace": {
       "get": {
         "operationId": "workspaces_api_workspace_get",
@@ -271,16 +306,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response",
-                  "type": "string"
-                }
-              }
-            }
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "The workspace was not found."
@@ -568,16 +595,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response",
-                  "type": "string"
-                }
-              }
-            }
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "The workspace was not found."
@@ -586,6 +605,69 @@
         "tags": [
           "rest"
         ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}/run": {
+      "post": {
+        "operationId": "workspaces_api_run_notebooks",
+        "summary": "Run notebooks of a repository on the workspace's volume (papermill in an Argo task), in the order given, after setting up what the request names (requirements, PYTHONPATH, installs). Returns at once.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A path is not inside the workspace, or the request is incomplete."
+          },
+          "401": {
+            "description": "Missing or invalid token."
+          },
+          "403": {
+            "description": "Only the workspace's owner may run in it."
+          },
+          "404": {
+            "description": "The workspace was not found."
+          },
+          "409": {
+            "description": "A run is already in progress in this workspace, or its owner has as many runs in progress as their quota allows (quota-ws-open)."
+          }
+        },
+        "description": "Run submitted. While it runs, GET /workspace/{id} lists the \"Refreshing resources\" placeholder, as for an import.",
+        "tags": [
+          "run"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "security": [
           {
             "BearerAuth": []
@@ -735,16 +817,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response",
-                  "type": "string"
-                }
-              }
-            }
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "The WorkspaceResource was not found."
@@ -1201,16 +1275,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response",
-                  "type": "string"
-                }
-              }
-            }
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "The OSBRepository was not found."
@@ -1484,16 +1550,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response",
-                  "type": "string"
-                }
-              }
-            }
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "The volumestorage was not found."
@@ -1703,16 +1761,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response",
-                  "type": "string"
-                }
-              }
-            }
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "The tag was not found."
@@ -1727,10 +1777,143 @@
           }
         ]
       }
+    },
+    "/api/dandi/get_upload_urls": {
+      "post": {
+        "operationId": "workspaces_api_get_upload_urls",
+        "summary": "Reserve an upload into a dandiset and return presigned part URLs. OSB builds the asset path from the caller's id.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DandiUploadUrlsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A missing or invalid field, or an unknown instance."
+          },
+          "401": {
+            "description": "Missing or invalid OSB token."
+          },
+          "403": {
+            "description": "The path does not belong to the caller."
+          },
+          "502": {
+            "description": "The DANDI deployment refused or failed the call."
+          },
+          "503": {
+            "description": "Uploads are not available (no key for that user, or Keycloak unreachable)."
+          }
+        },
+        "description": "Upload reserved: presigned S3 part URLs the client PUTs to directly, or, when the deployment already holds this content, no parts and the existing blob_id.",
+        "tags": [
+          "dandi"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DandiUploadUrlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/dandi/validate_upload": {
+      "post": {
+        "operationId": "workspaces_api_validate_upload",
+        "summary": "Complete the multipart upload, validate the blob and register the asset in the dandiset's draft.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DandiValidateUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A missing or invalid field, or an unknown instance."
+          },
+          "401": {
+            "description": "Missing or invalid OSB token."
+          },
+          "403": {
+            "description": "The path does not belong to the caller."
+          },
+          "502": {
+            "description": "The DANDI deployment refused or failed the call."
+          },
+          "503": {
+            "description": "Uploads are not available (no key for that user, or Keycloak unreachable)."
+          }
+        },
+        "tags": [
+          "dandi"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DandiValidateUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "UserResourceCount": {
+        "properties": {
+          "workspaces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspaces"
+          },
+          "repositories": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repositories"
+          }
+        },
+        "title": "UserResourceCount",
+        "type": "object"
+      },
       "InlineResponse200": {
         "properties": {
           "pagination": {
@@ -2377,6 +2560,172 @@
         "title": "InlineObject",
         "type": "object"
       },
+      "WorkspaceRunResponse": {
+        "properties": {
+          "workflow": {
+            "description": "The run's Argo workflow name.",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow"
+        ],
+        "title": "WorkspaceRunResponse",
+        "type": "object"
+      },
+      "WorkspaceRunRepo": {
+        "description": "The repository the notebooks are in.",
+        "properties": {
+          "dir": {
+            "description": "The repository on the volume, as imported, inside the run's folder (e.g. the zip's <repo>-<ref>/). That folder is the notebooks' project: the run copies the repository's files there, except names it already has (e.g. the input and output folders), and runs the notebooks from there as they would from the repository, so their executed copies can be run again in JupyterLab. The repository is left as it is.",
+            "title": "Dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dir"
+        ],
+        "title": "WorkspaceRunRepo",
+        "type": "object"
+      },
+      "WorkspaceRunRequest": {
+        "description": "What to run, how to set it up, and where its files go. All paths are relative.",
+        "properties": {
+          "repo": {
+            "$ref": "#/components/schemas/WorkspaceRunRepo"
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceRunSetup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notebooks": {
+            "description": "The notebooks to run, relative to repo.dir, in this order. Each runs in its own folder in the project (see repo.dir); the run stops at the first that fails.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Notebooks",
+            "type": "array"
+          },
+          "input_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The run's input on the volume, passed to the notebooks as their INPUT_DIR parameter, relative to the notebook's folder. Without it they use their own default (e.g. example data).",
+            "title": "Input Dir"
+          },
+          "output_dir": {
+            "description": "Where the notebooks write their results on the volume, passed to them as their OUTPUT_DIR parameter, relative to the notebook's folder.",
+            "title": "Output Dir",
+            "type": "string"
+          },
+          "results": {
+            "$ref": "#/components/schemas/WorkspaceRunResults"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The image to run the notebooks in: an OSB workspace application (e.g. netpyne) or an image from a trusted registry. Defaults to OSB's JupyterLab.",
+            "title": "Image"
+          }
+        },
+        "required": [
+          "repo",
+          "notebooks",
+          "output_dir",
+          "results"
+        ],
+        "title": "WorkspaceRunRequest",
+        "type": "object"
+      },
+      "WorkspaceRunResults": {
+        "description": "Where the run task's own products go on the volume.",
+        "properties": {
+          "notebooks": {
+            "description": "Folder for the executed notebooks, created only if every notebook passes; if one fails, they are in <folder>.failed instead. To run them again in JupyterLab, it is their own folder in the project (e.g. <run folder>/notebooks): they replace the originals there.",
+            "title": "Notebooks",
+            "type": "string"
+          },
+          "log": {
+            "description": "The run's log file. The run is refused if it already exists.",
+            "title": "Log",
+            "type": "string"
+          }
+        },
+        "required": [
+          "notebooks",
+          "log"
+        ],
+        "title": "WorkspaceRunResults",
+        "type": "object"
+      },
+      "WorkspaceRunSetup": {
+        "description": "How to set up the repository before the notebooks run; paths it doesn't have are skipped.",
+        "properties": {
+          "requirements": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A requirements file in the repository, installed with pip first.",
+            "title": "Requirements"
+          },
+          "python_path": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Folders in the repository to put on PYTHONPATH.",
+            "title": "Python Path"
+          },
+          "install": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Candidates for installing the repository's own code; the first it has is used. A setup.py or pyproject.toml has its folder pip-installed; any other .py is run. A failure is logged and the run goes on.",
+            "title": "Install"
+          }
+        },
+        "title": "WorkspaceRunSetup",
+        "type": "object"
+      },
       "InlineResponse2001": {
         "properties": {
           "pagination": {
@@ -2765,6 +3114,292 @@
           }
         },
         "title": "InlineResponse2003",
+        "type": "object"
+      },
+      "DandiUploadPart": {
+        "properties": {
+          "part_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Number"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Presigned S3 URL the client PUTs this part's bytes to directly.",
+            "title": "Url"
+          }
+        },
+        "title": "DandiUploadPart",
+        "type": "object"
+      },
+      "DandiUploadUrlsResponse": {
+        "properties": {
+          "dandiset_id": {
+            "title": "Dandiset Id",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent when the deployment already held this content.",
+            "title": "Upload Id"
+          },
+          "path": {
+            "description": "Asset path, built by OSB from the caller's id.",
+            "title": "Path",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/DandiUploadPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "blob_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only when the deployment already held this content (parts is then empty).",
+            "title": "Blob Id"
+          }
+        },
+        "required": [
+          "dandiset_id",
+          "path",
+          "parts"
+        ],
+        "title": "DandiUploadUrlsResponse",
+        "type": "object"
+      },
+      "DandiInstance": {
+        "description": "The DANDI deployment, by its dandi-cli name.",
+        "enum": [
+          "dandi",
+          "dandi-sandbox",
+          "ember-dandi",
+          "ember-dandi-sandbox"
+        ],
+        "title": "DandiInstance",
+        "type": "string"
+      },
+      "DandiUploadUrlsRequest": {
+        "properties": {
+          "instance": {
+            "$ref": "#/components/schemas/DandiInstance"
+          },
+          "username": {
+            "description": "Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.",
+            "minLength": 1,
+            "title": "Username",
+            "type": "string"
+          },
+          "dandiset_id": {
+            "description": "The dandiset to upload into, chosen by the client.",
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "title": "Dandiset Id",
+            "type": "string"
+          },
+          "filename": {
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "dandi_etag": {
+            "description": "S3-multipart digest in DANDI's format (32 hex chars, a dash, the part count), computed by the client since the bytes never reach this server.",
+            "title": "Dandi Etag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance",
+          "username",
+          "dandiset_id",
+          "filename",
+          "size",
+          "dandi_etag"
+        ],
+        "title": "DandiUploadUrlsRequest",
+        "type": "object"
+      },
+      "DandiValidateUploadResponse": {
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "asset_path": {
+            "title": "Asset Path",
+            "type": "string"
+          },
+          "dandiset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dandiset Id"
+          },
+          "download_url": {
+            "description": "Where the asset's bytes can be fetched from, e.g. by OSB's workspace import.",
+            "title": "Download Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "asset_path",
+          "download_url"
+        ],
+        "title": "DandiValidateUploadResponse",
+        "type": "object"
+      },
+      "DandiUploadedPart": {
+        "properties": {
+          "part_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Number"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ETag S3 returned for this part's PUT.",
+            "title": "Etag"
+          }
+        },
+        "title": "DandiUploadedPart",
+        "type": "object"
+      },
+      "DandiValidateUploadRequest": {
+        "properties": {
+          "instance": {
+            "$ref": "#/components/schemas/DandiInstance"
+          },
+          "username": {
+            "description": "Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.",
+            "minLength": 1,
+            "title": "Username",
+            "type": "string"
+          },
+          "dandiset_id": {
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "title": "Dandiset Id",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omitted when get_upload_urls returned a blob_id (nothing was uploaded).",
+            "title": "Upload Id"
+          },
+          "path": {
+            "description": "The path get_upload_urls returned.",
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DandiUploadedPart"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omitted when get_upload_urls returned a blob_id.",
+            "title": "Parts"
+          },
+          "blob_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Echoed from get_upload_urls; when present, complete/validate are skipped.",
+            "title": "Blob Id"
+          }
+        },
+        "required": [
+          "instance",
+          "username",
+          "dandiset_id",
+          "path"
+        ],
+        "title": "DandiValidateUploadRequest",
         "type": "object"
       }
     },

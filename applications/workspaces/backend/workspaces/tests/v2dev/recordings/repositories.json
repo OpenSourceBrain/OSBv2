@@ -1,0 +1,317 @@
+{
+ "source": "www.v2dev.opensourcebrain.org",
+ "recorded_at": "2026-12-04T17:10:31.628395+00:00",
+ "exchanges": [
+  {
+   "name": "list dandi",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository",
+    "query": "page=1&per_page=1&q=repository_type%3Ddandi",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "pagination": {
+      "current_page": 1,
+      "number_of_pages": 1,
+      "total": 1
+     },
+     "osbrepositories": [
+      {
+       "id": 1,
+       "name": "EMBER-DANDI arc-idp-test",
+       "repository_type": "dandi",
+       "content_types": "experimental",
+       "auto_sync": false,
+       "uri": "https://dandi.emberarchive.org/dandiset/000533/draft",
+       "user_id": "ef8e6d9e-97ee-534b-9e86-c2bfe242a2c5",
+       "timestamp_created": "2026-09-11T15:01:09.622589Z",
+       "timestamp_updated": "2026-09-11T15:01:09.622589Z",
+       "tags": [],
+       "user": {
+        "id": "ef8e6d9e-97ee-534b-9e86-c2bfe242a2c5",
+        "first_name": "User1",
+        "last_name": "Recorded",
+        "username": "user1",
+        "email": "user1@example.org"
+       },
+       "content_types_list": [
+        "experimental"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "repository dandi",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/1",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "('Unexpected error:', <class 'workspaces.service.osbrepository.adapters.dandiadapter.DandiException'>)",
+     "type": "DandiException",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/dandiadapter.py\", line 56, in get_json\n    raise DandiException(\nworkspaces.service.osbrepository.adapters.dandiadapter.DandiException: Unexpected requests status code: 404\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/crud/crud_controllers.py\", line 74, in get\n    osbrepository_ext.context_resources = repository_service.get_resources(\n                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/__init__.py\", line 38, in get_resources\n    return repository_service.get_resources(context)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/dandiadapter.py\", line 144, in get_resources\n    futures = self.__retrieve_files(tree, context)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/dandiadapter.py\", line 67, in __retrieve_files\n    contents = self.__retrieve_folder_contents(context, path_prefix)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/dandiadapter.py\", line 63, in __retrieve_folder_contents\n    return self.get_json(uri)[\"results\"]\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/dandiadapter.py\", line 59, in get_json\n    raise DandiException(\"Unexpected error:\", sys.exc_info()[0])\nworkspaces.service.osbrepository.adapters.dandiadapter.DandiException: ('Unexpected error:', <class 'workspaces.service.osbrepository.adapters.dandiadapter.DandiException'>)\n"
+    }
+   }
+  },
+  {
+   "name": "info dandi",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/info",
+    "query": "uri=https%3A%2F%2Fdandi.emberarchive.org%2Fdandiset%2F000533%2Fdraft&repository_type=dandi",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": "('Unexpected error:', <class 'workspaces.service.osbrepository.adapters.dandiadapter.DandiException'>)"
+   }
+  },
+  {
+   "name": "description dandi",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/description",
+    "query": "uri=https%3A%2F%2Fdandi.emberarchive.org%2Fdandiset%2F000533%2Fdraft&repository_type=dandi&context=",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": "('Unexpected error:', <class 'workspaces.service.osbrepository.adapters.dandiadapter.DandiException'>)"
+   }
+  },
+  {
+   "name": "list figshare",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository",
+    "query": "page=1&per_page=1&q=repository_type%3Dfigshare",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "pagination": {
+      "current_page": 1,
+      "number_of_pages": 0,
+      "total": 0
+     },
+     "osbrepositories": []
+    }
+   }
+  },
+  {
+   "name": "list biomodels",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository",
+    "query": "page=1&per_page=1&q=repository_type%3Dbiomodels",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "pagination": {
+      "current_page": 1,
+      "number_of_pages": 1094,
+      "total": 1094
+     },
+     "osbrepositories": [
+      {
+       "id": 3108,
+       "name": "Palaniappan2021 - Cell free modelling of second generation Toehold switches",
+       "summary": "<notes xmlns=\"http://www.sbml.org/sbml/level2/version4\">       <body xmlns=\"http://www.w3.org/1999/xhtml\">         <pre>Cervical cancer is a global public health subject as it affects women in the reproductive ages, and accounts for the second largest burden among cancer patients worldwide with an unforgiving 50% mortality rate. Poor awareness and access to effective diagnosis have led to this enormous disease burden, calling for point-of-care, minimally invasive diagnosis methods. Here, an end-to-end quantitative approach for a new kind of diagnosis has been developed, comprising identification of optimal biomarkers, design of the sensor, and simulation of the diagnostic circuit. Using miRNA expression data in the public domain, we identified circulating miRNA biomarkers specific to cervical cancer using multi-tier screening. Synthetic riboregulators called toehold switches specific for the biomarker panel were then designed. To predict the dynamic range of toehold switches for use in genetic circuits as biosensors, we developed a generic grammar of these switches, and built a multivariate linear regression model using thermodynamic features derived from RNA secondary structure and interaction. The model yielded predictions of toehold efficacy with an adjusted R2 = 0.59. Reaction kinetics modelling was performed to predict the sensitivity of the second-generation toehold switches to the miRNA biomarkers. Simulations showed a linear response between 10nM and 100nM before saturation. Our study demonstrates an end-to-end workflow for the efficient design of genetic circuits geared towards the effective detection of unique genomic signatures that would be increasingly important in today\u2019s world. The approach has the potential to direct experimental efforts and minimise costs. All resources are provided open-source (https://github.com/igem2019) under GNU GPLv3 licence.</pre>       </body>     </notes>",
+       "repository_type": "biomodels",
+       "content_types": "modeling",
+       "auto_sync": true,
+       "uri": "https://www.ebi.ac.uk/biomodels/BIOMD0000001103",
+       "default_context": "4",
+       "user_id": "0b46415a-5ee1-524e-8409-afd35d04dce5",
+       "timestamp_created": "2026-11-17T17:26:32.266760Z",
+       "timestamp_updated": "2026-11-17T17:26:32.266760Z",
+       "tags": [
+        {
+         "id": 2449,
+         "tag": "BioModels"
+        },
+        {
+         "id": 4174,
+         "tag": "BioModels:BIOMD0000001103"
+        },
+        {
+         "id": 115,
+         "tag": "SBML"
+        }
+       ],
+       "user": {
+        "id": "0b46415a-5ee1-524e-8409-afd35d04dce5",
+        "first_name": "User2",
+        "last_name": "Recorded",
+        "username": "user2",
+        "email": "user2@example.org"
+       },
+       "content_types_list": [
+        "modeling"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "repository biomodels",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/3108",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "https://www.ebi.ac.uk/biomodels/BIOMD0000001103 is not a valid Biomodels URL",
+     "type": "BiomodelsException",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/biomodelsadapter.py\", line 39, in __init__\n    self.uri.strip(\"/\")).group(1)\n                         ^^^^^\nAttributeError: 'NoneType' object has no attribute 'group'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/crud/crud_controllers.py\", line 66, in get\n    osbrepository_ext = self.service.get(id_)\n                        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 140, in get\n    res = self.repository.get(id_)\n          ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/persistence/crud_persistence.py\", line 134, in get\n    adapter = repository_service.get_repository_adapter(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/__init__.py\", line 24, in get_repository_adapter\n    return BiomodelsAdapter(*args, osbrepository=osbrepository, uri=uri, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/biomodelsadapter.py\", line 42, in __init__\n    raise BiomodelsException(f\"{uri} is not a valid Biomodels URL\")\nworkspaces.service.osbrepository.adapters.biomodelsadapter.BiomodelsException: https://www.ebi.ac.uk/biomodels/BIOMD0000001103 is not a valid Biomodels URL\n"
+    }
+   }
+  },
+  {
+   "name": "repository biomodels context",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/3108",
+    "query": "context=4",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "https://www.ebi.ac.uk/biomodels/BIOMD0000001103 is not a valid Biomodels URL",
+     "type": "BiomodelsException",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/biomodelsadapter.py\", line 39, in __init__\n    self.uri.strip(\"/\")).group(1)\n                         ^^^^^\nAttributeError: 'NoneType' object has no attribute 'group'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/crud/crud_controllers.py\", line 66, in get\n    osbrepository_ext = self.service.get(id_)\n                        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 140, in get\n    res = self.repository.get(id_)\n          ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/persistence/crud_persistence.py\", line 134, in get\n    adapter = repository_service.get_repository_adapter(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/__init__.py\", line 24, in get_repository_adapter\n    return BiomodelsAdapter(*args, osbrepository=osbrepository, uri=uri, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/osbrepository/adapters/biomodelsadapter.py\", line 42, in __init__\n    raise BiomodelsException(f\"{uri} is not a valid Biomodels URL\")\nworkspaces.service.osbrepository.adapters.biomodelsadapter.BiomodelsException: https://www.ebi.ac.uk/biomodels/BIOMD0000001103 is not a valid Biomodels URL\n"
+    }
+   }
+  },
+  {
+   "name": "info biomodels",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/info",
+    "query": "uri=https%3A%2F%2Fwww.ebi.ac.uk%2Fbiomodels%2FBIOMD0000001103&repository_type=biomodels",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": "https://www.ebi.ac.uk/biomodels/BIOMD0000001103 is not a valid Biomodels URL"
+   }
+  },
+  {
+   "name": "description biomodels",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/description",
+    "query": "uri=https%3A%2F%2Fwww.ebi.ac.uk%2Fbiomodels%2FBIOMD0000001103&repository_type=biomodels&context=4",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": "https://www.ebi.ac.uk/biomodels/BIOMD0000001103 is not a valid Biomodels URL"
+   }
+  },
+  {
+   "name": "info without uri",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/info",
+    "query": "repository_type=github",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "body": {
+     "type": "about:blank",
+     "title": "Bad Request",
+     "detail": "Missing query parameter 'uri'",
+     "status": 400
+    }
+   }
+  },
+  {
+   "name": "info unknown type",
+   "user": null,
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/info",
+    "query": "uri=https%3A%2F%2Fgithub.com%2FOpenSourceBrain%2FBindsNETShowcase&repository_type=svn",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "body": {
+     "type": "about:blank",
+     "title": "Bad Request",
+     "detail": "'svn' is not one of ['dandi', 'figshare', 'github', 'biomodels']\n\nFailed validating 'enum' in schema:\n    {'description': 'Repository type:\\n'\n                    '  * dandi - DANDI repository\\n'\n                    '  * figshare - FigShare repository\\n'\n                    '  * github - Github repository\\n',\n     'enum': ['dandi', 'figshare', 'github', 'biomodels'],\n     'type': 'string'}\n\nOn instance:\n    'svn'",
+     "status": 400
+    }
+   }
+  }
+ ],
+ "users": {
+  "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f": {
+   "alias": "me",
+   "administrator": true
+  },
+  "ef8e6d9e-97ee-534b-9e86-c2bfe242a2c5": {
+   "alias": "user1",
+   "administrator": false
+  },
+  "0b46415a-5ee1-524e-8409-afd35d04dce5": {
+   "alias": "user2",
+   "administrator": false
+  }
+ },
+ "me": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f"
+}

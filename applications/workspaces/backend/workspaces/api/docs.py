@@ -10,3 +10,14 @@ def doc_responses(mapping) -> dict:
     return {
         "responses": {str(code): {"description": text} for code, text in mapping.items()}
     }
+
+
+def no_content():
+    """The answer to a DELETE.
+
+    The Flask handlers returned None, which connexion sent as ``204 No Content``
+    (the contract documented 200); the clients only check for success.
+    """
+    from django.http import HttpResponse
+
+    return HttpResponse(status=204)

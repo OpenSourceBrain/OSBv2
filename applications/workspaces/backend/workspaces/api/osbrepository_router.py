@@ -2,7 +2,7 @@ from typing import Optional
 
 from ninja import File, Router, UploadedFile
 
-from workspaces.api.docs import doc_responses
+from workspaces.api.docs import doc_responses, no_content
 from workspaces.api.security import bearer_auth
 from workspaces.exceptions import NotAuthorized, NotFoundError
 from workspaces.schema import (
@@ -119,14 +119,14 @@ def osbrepository_id_put(
 
 @router.delete(
     "/{id}",
-    response=str,
+    response={204: None},
     auth=bearer_auth,
     openapi_extra=doc_responses({404: "The OSBRepository was not found."}),
     summary="Delete a OSBRepository.",
 )
 def osbrepository_id_delete(request, id: int, context: Optional[str] = None):
     osbrepository_service.delete(request, id)
-    return "Deleted"
+    return no_content()
 
 
 @router.post(

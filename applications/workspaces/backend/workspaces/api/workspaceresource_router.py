@@ -1,6 +1,6 @@
 from ninja import Router
 
-from workspaces.api.docs import doc_responses
+from workspaces.api.docs import doc_responses, no_content
 from workspaces.api.security import bearer_auth
 from workspaces.exceptions import NotAuthorized
 from workspaces.schema import WorkspaceResource
@@ -75,7 +75,7 @@ def workspaceresource_id_put(request, id: int, payload: WorkspaceResource):
 
 @router.delete(
     "/{id}",
-    response=str,
+    response={204: None},
     auth=bearer_auth,
     openapi_extra=doc_responses(NOT_FOUND),
     summary="Delete a WorkspaceResource.",
@@ -84,7 +84,7 @@ def workspaceresource_id_delete(request, id: int):
     resource = workspace_resource_service.get(id)
     _authorize_write(request, resource)
     workspace_resource_service.delete(id)
-    return "Deleted"
+    return no_content()
 
 
 @router.get(
@@ -99,5 +99,8 @@ def workspaceresource_id_delete(request, id: int):
     ),
 )
 def workspaceresource_open(request, id: int):
+    # Opening records the workspace's last opened resource; the Flask app let
+    # anyone do so on any workspace, private ones included.
+    _authorize_read(request, workspace_resource_service.get(id))
     workspace_resource_service.open_resource(id)
     return "Saved"

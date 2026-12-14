@@ -1,5 +1,186 @@
 components:
   schemas:
+    DandiInstance:
+      description: The DANDI deployment, by its dandi-cli name.
+      enum:
+      - dandi
+      - dandi-sandbox
+      - ember-dandi
+      - ember-dandi-sandbox
+      title: DandiInstance
+      type: string
+    DandiUploadPart:
+      properties:
+        part_number:
+          nullable: true
+          title: Part Number
+          type: integer
+        url:
+          description: Presigned S3 URL the client PUTs this part's bytes to directly.
+          nullable: true
+          title: Url
+          type: string
+      title: DandiUploadPart
+      type: object
+    DandiUploadUrlsRequest:
+      properties:
+        dandi_etag:
+          description: S3-multipart digest in DANDI's format (32 hex chars, a dash,
+            the part count), computed by the client since the bytes never reach this
+            server.
+          title: Dandi Etag
+          type: string
+        dandiset_id:
+          description: The dandiset to upload into, chosen by the client.
+          maxLength: 6
+          pattern: ^[0-9]{6}$
+          title: Dandiset Id
+          type: string
+        filename:
+          minLength: 1
+          title: Filename
+          type: string
+        instance:
+          $ref: '#/components/schemas/DandiInstance'
+        size:
+          title: Size
+          type: integer
+        username:
+          description: Keycloak user whose DANDI_API_KEY attribute signs the upload;
+            the key must belong to that deployment.
+          minLength: 1
+          title: Username
+          type: string
+      required:
+      - instance
+      - username
+      - dandiset_id
+      - filename
+      - size
+      - dandi_etag
+      title: DandiUploadUrlsRequest
+      type: object
+    DandiUploadUrlsResponse:
+      properties:
+        blob_id:
+          description: Set only when the deployment already held this content (parts
+            is then empty).
+          nullable: true
+          title: Blob Id
+          type: string
+        dandiset_id:
+          title: Dandiset Id
+          type: string
+        parts:
+          items:
+            $ref: '#/components/schemas/DandiUploadPart'
+          title: Parts
+          type: array
+        path:
+          description: Asset path, built by OSB from the caller's id.
+          title: Path
+          type: string
+        upload_id:
+          description: Absent when the deployment already held this content.
+          nullable: true
+          title: Upload Id
+          type: string
+      required:
+      - dandiset_id
+      - path
+      - parts
+      title: DandiUploadUrlsResponse
+      type: object
+    DandiUploadedPart:
+      properties:
+        etag:
+          description: The ETag S3 returned for this part's PUT.
+          nullable: true
+          title: Etag
+          type: string
+        part_number:
+          nullable: true
+          title: Part Number
+          type: integer
+        size:
+          nullable: true
+          title: Size
+          type: integer
+      title: DandiUploadedPart
+      type: object
+    DandiValidateUploadRequest:
+      properties:
+        blob_id:
+          description: Echoed from get_upload_urls; when present, complete/validate
+            are skipped.
+          maxLength: 36
+          nullable: true
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+          title: Blob Id
+          type: string
+        dandiset_id:
+          maxLength: 6
+          pattern: ^[0-9]{6}$
+          title: Dandiset Id
+          type: string
+        instance:
+          $ref: '#/components/schemas/DandiInstance'
+        parts:
+          description: Omitted when get_upload_urls returned a blob_id.
+          items:
+            $ref: '#/components/schemas/DandiUploadedPart'
+          nullable: true
+          title: Parts
+          type: array
+        path:
+          description: The path get_upload_urls returned.
+          minLength: 1
+          title: Path
+          type: string
+        upload_id:
+          description: Omitted when get_upload_urls returned a blob_id (nothing was
+            uploaded).
+          maxLength: 36
+          nullable: true
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+          title: Upload Id
+          type: string
+        username:
+          description: Keycloak user whose DANDI_API_KEY attribute signs the upload;
+            the key must belong to that deployment.
+          minLength: 1
+          title: Username
+          type: string
+      required:
+      - instance
+      - username
+      - dandiset_id
+      - path
+      title: DandiValidateUploadRequest
+      type: object
+    DandiValidateUploadResponse:
+      properties:
+        asset_id:
+          title: Asset Id
+          type: string
+        asset_path:
+          title: Asset Path
+          type: string
+        dandiset_id:
+          nullable: true
+          title: Dandiset Id
+          type: string
+        download_url:
+          description: Where the asset's bytes can be fetched from, e.g. by OSB's
+            workspace import.
+          title: Download Url
+          type: string
+      required:
+      - asset_id
+      - asset_path
+      - download_url
+      title: DandiValidateUploadResponse
+      type: object
     InlineObject:
       description: Body of ``POST /workspace/{id}/import``.
       properties:
@@ -305,6 +486,18 @@ components:
           type: string
       title: User
       type: object
+    UserResourceCount:
+      properties:
+        repositories:
+          nullable: true
+          title: Repositories
+          type: integer
+        workspaces:
+          nullable: true
+          title: Workspaces
+          type: integer
+      title: UserResourceCount
+      type: object
     VolumeStorage:
       properties:
         id:
@@ -466,6 +659,123 @@ components:
       - resource_type
       title: WorkspaceResource
       type: object
+    WorkspaceRunRepo:
+      description: The repository the notebooks are in.
+      properties:
+        dir:
+          description: 'The repository on the volume, as imported, inside the run''s
+            folder (e.g. the zip''s <repo>-<ref>/). That folder is the notebooks''
+            project: the run copies the repository''s files there, except names it
+            already has (e.g. the input and output folders), and runs the notebooks
+            from there as they would from the repository, so their executed copies
+            can be run again in JupyterLab. The repository is left as it is.'
+          title: Dir
+          type: string
+      required:
+      - dir
+      title: WorkspaceRunRepo
+      type: object
+    WorkspaceRunRequest:
+      description: What to run, how to set it up, and where its files go. All paths
+        are relative.
+      properties:
+        image:
+          description: 'The image to run the notebooks in: an OSB workspace application
+            (e.g. netpyne) or an image from a trusted registry. Defaults to OSB''s
+            JupyterLab.'
+          nullable: true
+          title: Image
+          type: string
+        input_dir:
+          description: The run's input on the volume, passed to the notebooks as their
+            INPUT_DIR parameter, relative to the notebook's folder. Without it they
+            use their own default (e.g. example data).
+          nullable: true
+          title: Input Dir
+          type: string
+        notebooks:
+          description: The notebooks to run, relative to repo.dir, in this order.
+            Each runs in its own folder in the project (see repo.dir); the run stops
+            at the first that fails.
+          items:
+            type: string
+          minItems: 1
+          title: Notebooks
+          type: array
+        output_dir:
+          description: Where the notebooks write their results on the volume, passed
+            to them as their OUTPUT_DIR parameter, relative to the notebook's folder.
+          title: Output Dir
+          type: string
+        repo:
+          $ref: '#/components/schemas/WorkspaceRunRepo'
+        results:
+          $ref: '#/components/schemas/WorkspaceRunResults'
+        setup:
+          $ref: '#/components/schemas/WorkspaceRunSetup'
+      required:
+      - repo
+      - notebooks
+      - output_dir
+      - results
+      title: WorkspaceRunRequest
+      type: object
+    WorkspaceRunResponse:
+      properties:
+        workflow:
+          description: The run's Argo workflow name.
+          title: Workflow
+          type: string
+      required:
+      - workflow
+      title: WorkspaceRunResponse
+      type: object
+    WorkspaceRunResults:
+      description: Where the run task's own products go on the volume.
+      properties:
+        log:
+          description: The run's log file. The run is refused if it already exists.
+          title: Log
+          type: string
+        notebooks:
+          description: 'Folder for the executed notebooks, created only if every notebook
+            passes; if one fails, they are in <folder>.failed instead. To run them
+            again in JupyterLab, it is their own folder in the project (e.g. <run
+            folder>/notebooks): they replace the originals there.'
+          title: Notebooks
+          type: string
+      required:
+      - notebooks
+      - log
+      title: WorkspaceRunResults
+      type: object
+    WorkspaceRunSetup:
+      description: How to set up the repository before the notebooks run; paths it
+        doesn't have are skipped.
+      properties:
+        install:
+          description: Candidates for installing the repository's own code; the first
+            it has is used. A setup.py or pyproject.toml has its folder pip-installed;
+            any other .py is run. A failure is logged and the run goes on.
+          items:
+            type: string
+          nullable: true
+          title: Install
+          type: array
+        python_path:
+          description: Folders in the repository to put on PYTHONPATH.
+          items:
+            type: string
+          nullable: true
+          title: Python Path
+          type: array
+        requirements:
+          description: A requirements file in the repository, installed with pip first.
+          nullable: true
+          title: Requirements
+          type: string
+      title: WorkspaceRunSetup
+      type: object
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT
@@ -480,6 +790,77 @@ info:
   version: 0.2.0
 openapi: 3.0.3
 paths:
+  /dandi/get_upload_urls:
+    post:
+      description: 'Upload reserved: presigned S3 part URLs the client PUTs to directly,
+        or, when the deployment already holds this content, no parts and the existing
+        blob_id.'
+      operationId: get_upload_urls
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DandiUploadUrlsRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DandiUploadUrlsResponse'
+          description: OK
+        '400':
+          description: A missing or invalid field, or an unknown instance.
+        '401':
+          description: Missing or invalid OSB token.
+        '403':
+          description: The path does not belong to the caller.
+        '502':
+          description: The DANDI deployment refused or failed the call.
+        '503':
+          description: Uploads are not available (no key for that user, or Keycloak
+            unreachable).
+      security:
+      - bearerAuth: []
+      summary: Reserve an upload into a dandiset and return presigned part URLs. OSB
+        builds the asset path from the caller's id.
+      tags:
+      - dandi
+  /dandi/validate_upload:
+    post:
+      operationId: validate_upload
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DandiValidateUploadRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DandiValidateUploadResponse'
+          description: Created
+        '400':
+          description: A missing or invalid field, or an unknown instance.
+        '401':
+          description: Missing or invalid OSB token.
+        '403':
+          description: The path does not belong to the caller.
+        '502':
+          description: The DANDI deployment refused or failed the call.
+        '503':
+          description: Uploads are not available (no key for that user, or Keycloak
+            unreachable).
+      security:
+      - bearerAuth: []
+      summary: Complete the multipart upload, validate the blob and register the asset
+        in the dandiset's draft.
+      tags:
+      - dandi
   /live:
     get:
       operationId: live
@@ -668,13 +1049,8 @@ paths:
           title: Context
           type: string
       responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                title: Response
-                type: string
-          description: OK
+        '204':
+          description: No Content
         '404':
           description: The OSBRepository was not found.
       security:
@@ -870,13 +1246,8 @@ paths:
           title: Id
           type: integer
       responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                title: Response
-                type: string
-          description: OK
+        '204':
+          description: No Content
         '404':
           description: The tag was not found.
       security:
@@ -932,6 +1303,28 @@ paths:
       security:
       - bearerAuth: []
       summary: Update an tag in the repository.
+      tags:
+      - rest
+  /user-resource-counts:
+    get:
+      description: Per-user workspace and repository counts.
+      operationId: user_resource_counts
+      parameters: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  $ref: '#/components/schemas/UserResourceCount'
+                title: Response
+                type: object
+          description: OK
+        '401':
+          description: The user is not authorized.
+      security:
+      - bearerAuth: []
+      summary: Per-user workspace and repository counts (admin only).
       tags:
       - rest
   /volumestorage:
@@ -1006,13 +1399,8 @@ paths:
           title: Id
           type: integer
       responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                title: Response
-                type: string
-          description: OK
+        '204':
+          description: No Content
         '404':
           description: The volumestorage was not found.
       security:
@@ -1152,13 +1540,8 @@ paths:
           title: Id
           type: integer
       responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                title: Response
-                type: string
-          description: OK
+        '204':
+          description: No Content
         '404':
           description: The workspace was not found.
       security:
@@ -1297,13 +1680,8 @@ paths:
           title: Image Id
           type: integer
       responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                title: Response
-                type: string
-          description: OK
+        '204':
+          description: No Content
         '404':
           description: The workspace was not found.
       security:
@@ -1368,6 +1746,49 @@ paths:
         workspace.
       tags:
       - rest
+  /workspace/{id}/run:
+    post:
+      description: Run submitted. While it runs, GET /workspace/{id} lists the "Refreshing
+        resources" placeholder, as for an import.
+      operationId: run_notebooks
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          title: Id
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceRunRequest'
+        required: true
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceRunResponse'
+          description: Accepted
+        '400':
+          description: A path is not inside the workspace, or the request is incomplete.
+        '401':
+          description: Missing or invalid token.
+        '403':
+          description: Only the workspace's owner may run in it.
+        '404':
+          description: The workspace was not found.
+        '409':
+          description: A run is already in progress in this workspace, or its owner
+            has as many runs in progress as their quota allows (quota-ws-open).
+      security:
+      - bearerAuth: []
+      summary: Run notebooks of a repository on the workspace's volume (papermill
+        in an Argo task), in the order given, after setting up what the request names
+        (requirements, PYTHONPATH, installs). Returns at once.
+      tags:
+      - run
   /workspace/{id}/thumbnail:
     post:
       operationId: workspaces.controllers.workspace_controller.setthumbnail
@@ -1440,13 +1861,8 @@ paths:
           title: Id
           type: integer
       responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                title: Response
-                type: string
-          description: OK
+        '204':
+          description: No Content
         '404':
           description: The WorkspaceResource was not found.
       security:

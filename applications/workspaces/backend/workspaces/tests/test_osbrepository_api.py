@@ -115,6 +115,11 @@ class OSBRepositoryWriteTest(ApiTestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()["user_id"], OWNER)
 
+    def test_create_in_another_users_name_is_forbidden(self):
+        response = self.post("/osbrepository", json=self.payload(user_id=OTHER), user=self.owner)
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(models.OSBRepository.objects.filter(user_id=OTHER).exists())
+
     def test_content_types_list_is_folded_into_the_string_column(self):
         response = self.post(
             "/osbrepository",
@@ -145,5 +150,5 @@ class OSBRepositoryWriteTest(ApiTestCase):
         repository = make_repository(user_id=OWNER)
         path = f"/osbrepository/{repository.id}"
         self.assertEqual(self.delete(path, user=self.other).status_code, 401)
-        self.assertEqual(self.delete(path, user=self.owner).status_code, 200)
+        self.assertEqual(self.delete(path, user=self.owner).status_code, 204)
         self.assertFalse(models.OSBRepository.objects.exists())

@@ -6,14 +6,19 @@ from cloudharness.events.decorators import send_event
 from workspaces import models
 from workspaces.exceptions import BadRequest, NotAuthorized, NotFoundError
 from workspaces.helpers.filtering import osbrepository_search_qs, paginate_envelope
-from workspaces.schema import OSBRepository, Tag
+from workspaces.schema import OSBRepository
 from workspaces.services import osbrepository_adapters, user_service
-from workspaces.services.auth import is_administrator, keycloak_user_id
-from workspaces.services.tag_service import get_or_create_tags
+from workspaces.services.auth import is_administrator, keycloak_user_id, owner_for_create
+from workspaces.services.tag_service import (
+    get_or_create_tags,
+    ordered_tags,
+    set_tags,
+    tag_links_prefetch,
+)
 
 
 def _queryset():
-    return models.OSBRepository.objects.prefetch_related("tags")
+    return models.OSBRepository.objects.prefetch_related(tag_links_prefetch(models.OSBRepository))
 
 
 def to_dto(repository: models.OSBRepository) -> OSBRepository:
@@ -30,7 +35,7 @@ def to_dto(repository: models.OSBRepository) -> OSBRepository:
         user_id=repository.user_id,
         timestamp_created=repository.timestamp_created,
         timestamp_updated=repository.timestamp_updated,
-        tags=[Tag(id=tag.id, tag=tag.tag) for tag in repository.tags.all()],
+        tags=ordered_tags(repository),
         content_types_list=[
             t for t in (repository.content_types or "").split(",") if t
         ],
@@ -81,7 +86,7 @@ def search(request, page=1, per_page=20, q=None, tags=None, types=None, user_id=
     filters = parse_q(q, models.OSBRepository) if q else None
     qs = osbrepository_search_qs(
         models.OSBRepository, filters, tags=tags, types=types, user_id=user_id
-    ).prefetch_related("tags")
+    ).prefetch_related(tag_links_prefetch(models.OSBRepository))
     return paginate_envelope(qs, page, per_page, "osbrepositories", to_dto)
 
 
@@ -122,13 +127,13 @@ def create(request, payload: OSBRepository) -> OSBRepository:
     now = timezone.now()
     with transaction.atomic():
         repository = models.OSBRepository(
-            user_id=payload.user_id or keycloak_user_id(request),
+            user_id=owner_for_create(request, payload.user_id),
             timestamp_created=now,
             timestamp_updated=now,
         )
         _apply_scalars(repository, payload)
         repository.save()
-        repository.tags.set(get_or_create_tags(payload.tags))
+        set_tags(repository, get_or_create_tags(payload.tags))
 
     return to_dto(get_entity(repository.id))
 
@@ -148,7 +153,7 @@ def update(request, repository_id, payload: OSBRepository) -> OSBRepository:
         repository.timestamp_updated = timezone.now()
         repository.save()
         if payload.tags is not None:
-            repository.tags.set(get_or_create_tags(payload.tags))
+            set_tags(repository, get_or_create_tags(payload.tags))
 
     return to_dto(get_entity(repository_id))
 

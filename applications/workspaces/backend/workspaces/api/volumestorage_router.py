@@ -2,7 +2,7 @@ from typing import Optional
 
 from ninja import Router
 
-from workspaces.api.docs import doc_responses
+from workspaces.api.docs import doc_responses, no_content
 from workspaces.api.security import bearer_auth
 from workspaces.schema import InlineResponse2002, VolumeStorage
 from workspaces.services import volume_storage_service
@@ -61,11 +61,11 @@ def volumestorage_id_put(request, id: int, payload: VolumeStorage):
 
 @router.delete(
     "/{id}",
-    response=str,
+    response={204: None},
     auth=bearer_auth,
     openapi_extra=doc_responses(NOT_FOUND),
     summary="Delete an volumestorage from the repository.",
 )
 def volumestorage_id_delete(request, id: int):
     volume_storage_service.delete(request, id)
-    return "Deleted"
+    return no_content()

@@ -150,6 +150,12 @@ def main():
                 f"{where}: client method renamed {old_name!r} -> {new_name!r}"
             )
 
+        # openapi-generator puts each operation in the client class of its first
+        # tag (RestApi, DandiApi, RunApi...): another tag moves the method.
+        old_tags, new_tags = old_op.get("tags") or [], new_op.get("tags") or []
+        if old_tags[:1] != new_tags[:1]:
+            errors.append(f"{where}: client class changed, tags {old_tags} -> {new_tags}")
+
         old_params, new_params = parameter_set(old_op), parameter_set(new_op)
         if old_params != new_params:
             dropped = old_params - new_params

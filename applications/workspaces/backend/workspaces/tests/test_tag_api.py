@@ -37,7 +37,7 @@ class TagApiTest(ApiTestCase):
 
     def test_delete(self):
         tag = models.Tag.objects.first()
-        self.assertEqual(self.delete(f"/tag/{tag.id}", user=self.user).status_code, 200)
+        self.assertEqual(self.delete(f"/tag/{tag.id}", user=self.user).status_code, 204)
         self.assertFalse(models.Tag.objects.filter(id=tag.id).exists())
 
 

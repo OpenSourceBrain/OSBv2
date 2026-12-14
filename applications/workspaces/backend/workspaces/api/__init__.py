@@ -6,13 +6,20 @@ from ninja import NinjaAPI
 from ninja.operation import Operation
 
 from workspaces.api import (
+    dandi_router,
     osbrepository_router,
     tag_router,
     volumestorage_router,
     workspace_router,
     workspaceresource_router,
 )
+from workspaces.api.docs import doc_responses
+from workspaces.api.security import bearer_auth
+from workspaces.exceptions import NotAuthorized
 from workspaces.helpers.responses import add_exception_handlers
+from workspaces.schema import UserResourceCounts
+from workspaces.services import admin_service
+from workspaces.services.auth import is_administrator, keycloak_user_id
 
 
 class WorkspacesAPI(NinjaAPI):
@@ -66,8 +73,27 @@ def ready(request: HttpRequest):
     return "OK"
 
 
+@api.get(
+    "/user-resource-counts",
+    response={200: UserResourceCounts},
+    auth=bearer_auth,
+    tags=["rest"],
+    openapi_extra=doc_responses({401: "The user is not authorized."}),
+    summary="Per-user workspace and repository counts (admin only).",
+    description="Per-user workspace and repository counts.",
+)
+def user_resource_counts(request: HttpRequest):
+    user_id = keycloak_user_id(request)
+    # Counts include private resources: administrators only, refused with a 401
+    # as the Flask app did.
+    if not is_administrator(user_id):
+        raise NotAuthorized("User not authorized")
+    return admin_service.get_user_resource_counts()
+
+
 api.add_router("/workspace", workspace_router.router, tags=["rest"])
 api.add_router("/workspaceresource", workspaceresource_router.router, tags=["rest"])
 api.add_router("/osbrepository", osbrepository_router.router, tags=["rest"])
 api.add_router("/volumestorage", volumestorage_router.router, tags=["rest"])
 api.add_router("/tag", tag_router.router, tags=["rest"])
+api.add_router("/dandi", dandi_router.router)

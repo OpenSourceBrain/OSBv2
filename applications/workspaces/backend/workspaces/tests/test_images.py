@@ -82,7 +82,8 @@ class ImageApiTest(ApiTestCase):
         response = self.delete(
             f"/workspace/{self.workspace.id}/gallery/{image.id}", user=self.owner
         )
-        self.assertEqual(response.status_code, 200)
+        # Deletes answer 204, as connexion did for the Flask handlers.
+        self.assertEqual(response.status_code, 204)
         self.assertFalse(models.WorkspaceImage.objects.exists())
         self.assertFalse(os.path.exists(path))
 

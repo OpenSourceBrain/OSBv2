@@ -82,7 +82,58 @@ python manage.py test workspaces
 ```
 
 `test-requirements.txt` adds the packages a few tests need; without them those
-tests are skipped rather than failing.
+tests are skipped rather than failing. The suite runs on sqlite by default and
+passes on PostgreSQL as well (point `CH_VALUES_PATH` at an allvalues file whose
+`workspaces` database is a PostgreSQL one).
+
+#### Parity with the Flask application
+
+`backend/workspaces/tests/v2dev` holds traffic recorded from the Flask
+implementation deployed on v2dev, and replays it against this one:
+
+| Recording | What it holds | Replayed by |
+| --- | --- | --- |
+| `browse.json` | the portal's browsing calls (lists, searches, user page, a public workspace), anonymous and as an administrator, plus edge cases | `test_v2dev_browse.py` |
+| `lifecycle.json` | add a repository, create a workspace from it, import, add a resource by URL, open, delete, edit, thumbnail, clone, delete everything — with the Argo workflows each call submitted | `test_v2dev_lifecycle.py` |
+| `repositories.json` | repository pages and lookups of the other providers | `test_v2dev_repositories.py` |
+| `workflows.json` | a notebook run's workflow | `test_v2dev_notebook_run.py` |
+
+The requests are the ones the portal sends (scraped from its traffic), the
+database is seeded from the recorded answers, and the provider APIs (GitHub,
+BioModels, DANDI) answer from the `*.yaml` files next to the recordings. Argo is
+never called: the workflows the application builds are captured at submission
+and compared with the recorded ones (`tests/workflows.py`).
+
+Where the Django application answers differently on purpose, the replays say so
+and check the new behaviour. Those are fixes of things that were broken on v2dev:
+
+- anonymous `q=publicable=false` listed every private workspace;
+- editing a workspace dropped its resources, editing a repository (500) and a
+  resource (500) failed, adding a gallery image failed (500);
+- the portal's "refresh resources" (`POST /workspace/{id}/import` with no
+  origins) failed: Argo rejects the empty step group; it now submits the scan;
+- BioModels repositories failed (500) on both URL forms;
+- reading a missing resource or repository was a 500, now a 404; a missing tag
+  was a 200 `{}`, now a 404;
+- a clone lost its tags and pointed at a resource of the source workspace;
+- importing into a workspace is limited to who may edit it;
+- anyone could clone any workspace, private ones included (files and all):
+  cloning now requires read access to the source (401 otherwise);
+- anyone could register an "open" on a resource of any workspace: opening now
+  requires read access to the workspace;
+- a `user_id` in the body of `POST /workspace` and `POST /osbrepository` was
+  stored as the owner, so a user could create objects in someone else's name:
+  only an administrator may now (403 otherwise).
+
+To re-record (creates and deletes `osb-api-recording*` workspaces and a
+repository on the target, as a realm administrator), then refresh the provider
+answers the replays need:
+
+```bash
+cd backend
+OSB_USERNAME=... OSB_PASSWORD=... python -m workspaces.tests.v2dev.record
+OSB_RECORD_PROVIDERS=1 python manage.py test workspaces.tests.v2dev
+```
 
 ## Deployment
 

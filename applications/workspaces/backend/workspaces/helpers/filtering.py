@@ -7,10 +7,11 @@ Django ``union()``) plus ``distinct()``, which the UNION provided implicitly.
 
 from typing import List, Optional
 
-from django.core.paginator import EmptyPage, Paginator
+import math
+
 from django.db.models import Q
 
-from workspaces.exceptions import NotFoundError
+from workspaces.exceptions import PageNotFound
 from workspaces.utils.qparser import QFilter, like_to_regex
 
 
@@ -146,26 +147,31 @@ def generic_search_qs(model, filters: Optional[List[QFilter]]):
 def paginate_envelope(qs, page, per_page, plural_key, mapper):
     """Build the ``{pagination, <plural>}`` envelope the clients expect.
 
-    An out-of-range page raises ``NotFoundError`` (404), matching
-    flask-sqlalchemy's ``error_out=True``; the python client library pages until
-    the API errors, so this is load-bearing.
-    """
-    page = int(page or 1)
-    per_page = int(per_page or 20)
-    if page < 1 or per_page < 1:
-        raise NotFoundError("Page not found.")
+    Reproduces flask-sqlalchemy's ``paginate()`` (``error_out=True``), which the
+    clients were written against:
 
-    paginator = Paginator(qs, per_page)
-    try:
-        page_obj = paginator.page(page)
-    except EmptyPage:
-        raise NotFoundError("Page not found.")
+    - a page before the first, a negative page size or a page past the last one
+      is a 404 — the python client library pages until the API errors, so this
+      is load-bearing;
+    - an empty result is still a valid first page, with ``number_of_pages: 0``;
+    - a page size of 0 returns no items and ``number_of_pages: 0``.
+    """
+    page = 1 if page is None else int(page)
+    per_page = 20 if per_page is None else int(per_page)
+    if page < 1 or per_page < 0:
+        raise PageNotFound()
+
+    offset = (page - 1) * per_page
+    items = list(qs[offset : offset + per_page]) if per_page else []
+    if not items and page != 1:
+        raise PageNotFound()
+    total = qs.count()
 
     return {
         "pagination": {
             "current_page": page,
-            "number_of_pages": paginator.num_pages,
-            "total": paginator.count,
+            "number_of_pages": int(math.ceil(total / per_page)) if per_page else 0,
+            "total": total,
         },
-        plural_key: [mapper(obj) for obj in page_obj.object_list],
+        plural_key: [mapper(obj) for obj in items],
     }

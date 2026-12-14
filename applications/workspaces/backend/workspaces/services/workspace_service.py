@@ -18,7 +18,6 @@ from workspaces.helpers.filtering import paginate_envelope, workspace_search_qs
 from workspaces.schema import (
     ResourceStatus,
     ResourceType,
-    Tag,
     VolumeStorage,
     Workspace,
     WorkspaceCollaborator,
@@ -27,7 +26,7 @@ from workspaces.schema import (
 )
 from workspaces.services import user_service, workspace_resource_service
 from workspaces.services import workflow_service
-from workspaces.services.auth import is_administrator, keycloak_user_id
+from workspaces.services.auth import is_administrator, keycloak_user_id, owner_for_create
 from workspaces.services.kubernetes_service import (
     create_volume,
     delete_volume,
@@ -35,7 +34,12 @@ from workspaces.services.kubernetes_service import (
     wait_for_volume_ready,
 )
 from workspaces.services.quota_service import get_max_workspaces_for_user, get_pvc_size
-from workspaces.services.tag_service import get_or_create_tags
+from workspaces.services.tag_service import (
+    get_or_create_tags,
+    ordered_tags,
+    set_tags,
+    tag_links_prefetch,
+)
 from workspaces.utils import get_pvc_name
 from workspaces.utils.images import WORKSPACES_DIR, delete_folder
 
@@ -46,10 +50,14 @@ _ensured_volumes = set()
 _ensured_volumes_lock = threading.Lock()
 
 
-def _queryset():
-    return models.Workspace.objects.select_related("storage").prefetch_related(
-        "tags", "gallery", "collaborators", "resources"
+def _prefetch(qs):
+    return qs.select_related("storage").prefetch_related(
+        tag_links_prefetch(models.Workspace), "gallery", "collaborators", "resources"
     )
+
+
+def _queryset():
+    return _prefetch(models.Workspace.objects.all())
 
 
 def to_dto(workspace: models.Workspace) -> Workspace:
@@ -63,7 +71,7 @@ def to_dto(workspace: models.Workspace) -> Workspace:
         thumbnail=workspace.thumbnail,
         gallery=[
             WorkspaceImage(id=image.id, image=image.image)
-            for image in workspace.gallery.all()
+            for image in sorted(workspace.gallery.all(), key=lambda image: image.id)
         ],
         user_id=workspace.user_id,
         publicable=workspace.publicable,
@@ -71,14 +79,17 @@ def to_dto(workspace: models.Workspace) -> Workspace:
         license=workspace.license,
         collaborators=[
             WorkspaceCollaborator(id=c.id, user_id=c.user_id)
-            for c in workspace.collaborators.all()
+            for c in sorted(workspace.collaborators.all(), key=lambda c: c.id)
         ],
         storage=VolumeStorage(id=workspace.storage.id, name=workspace.storage.name)
         if workspace.storage
         else None,
-        tags=[Tag(id=tag.id, tag=tag.tag) for tag in workspace.tags.all()],
+        tags=ordered_tags(workspace),
+        # The Flask app listed resources in the table's physical order, which
+        # moves a row to the end whenever it is updated; id order is stable.
         resources=[
-            workspace_resource_service.to_dto(r) for r in workspace.resources.all()
+            workspace_resource_service.to_dto(r)
+            for r in sorted(workspace.resources.all(), key=lambda r: r.id)
         ],
         user=user_service.get_user_cached(workspace.user_id)
         if workspace.user_id
@@ -210,11 +221,15 @@ def get(request, workspace_id) -> Workspace:
 
     dto = to_dto(workspace)
 
+    # The placeholders carry no status, as in the Flask app: the portal keeps
+    # polling while a resource is pending, and only real resources should
+    # drive that.
     if any(r.status == ResourceStatus.p for r in dto.resources or []):
         dto.resources.append(
             WorkspaceResource(
                 id=-1,
                 name="Importing resources into workspace",
+                status=None,
                 origin={"path": "Importing resources"},
                 resource_type=ResourceType.u,
                 workspace_id=dto.id,
@@ -231,6 +246,7 @@ def get(request, workspace_id) -> Workspace:
                         WorkspaceResource(
                             id=-1,
                             name="Refreshing resources",
+                            status=None,
                             origin={"path": progress},
                             resource_type=ResourceType.u,
                             workspace_id=dto.id,
@@ -262,10 +278,7 @@ def search(request, page=1, per_page=20, q=None, tags=None):
     qs = workspace_search_qs(
         models.Workspace, filters, tags=tags, user_id=user_id, show_all=show_all
     )
-    qs = qs.select_related("storage").prefetch_related(
-        "tags", "gallery", "collaborators", "resources"
-    )
-    return paginate_envelope(qs, page, per_page, "workspaces", to_dto)
+    return paginate_envelope(_prefetch(qs), page, per_page, "workspaces", to_dto)
 
 
 # ---------------------------------------------------------------------------
@@ -334,7 +347,7 @@ def _sync_children(workspace: models.Workspace, payload: Workspace):
 
 @send_event(message_type="workspace", operation="create")
 def create(request, payload: Workspace) -> Workspace:
-    user_id = payload.user_id or keycloak_user_id(request)
+    user_id = owner_for_create(request, payload.user_id)
     check_max_num_workspaces_per_user(user_id)
 
     if payload.id is not None and models.Workspace.objects.filter(id=payload.id).exists():
@@ -348,7 +361,7 @@ def create(request, payload: Workspace) -> Workspace:
         _apply_scalars(workspace, payload)
         workspace.save()
 
-        workspace.tags.set(get_or_create_tags(payload.tags))
+        set_tags(workspace, get_or_create_tags(payload.tags))
         _sync_children(workspace, payload)
 
         created_resources = [
@@ -380,7 +393,7 @@ def update(request, workspace_id, payload: Workspace) -> Workspace:
         workspace.save()
 
         if payload.tags is not None:
-            workspace.tags.set(get_or_create_tags(payload.tags))
+            set_tags(workspace, get_or_create_tags(payload.tags))
         _sync_children(workspace, payload)
 
     # Resources are deliberately not touched here: they are managed through the
@@ -412,11 +425,16 @@ def delete(request, workspace_id):
 @send_event(message_type="workspace", operation="create")
 def clone(request, workspace_id) -> Workspace:
     user_id = keycloak_user_id(request)
-    check_max_num_workspaces_per_user(user_id)
 
     source = get_entity(workspace_id)
     if source is None:
         raise NotFoundError(f"Cannot clone workspace with id {workspace_id}: not found.")
+    # The Flask app cloned any workspace, private ones included: only a
+    # workspace the caller may read can be copied. Checked before the quota so
+    # the answer does not depend on how many workspaces the caller owns.
+    if not is_authorized(source, user_id):
+        raise NotAuthorized("Access to the requested resources not authorized")
+    check_max_num_workspaces_per_user(user_id)
 
     now = timezone.now()
     with transaction.atomic():
@@ -434,7 +452,7 @@ def clone(request, workspace_id) -> Workspace:
         )
         # Tags are shared with the source; gallery images and collaborators are
         # not copied — they belong to the original workspace.
-        clone_ws.tags.set(source.tags.all())
+        set_tags(clone_ws, [link.tag for link in sorted(source.workspacetag_set.all(), key=lambda link: link.id)])
 
     ensure_volume(request, clone_ws)
     workflow_service.clone_workspaces_content(workspace_id, clone_ws.id)

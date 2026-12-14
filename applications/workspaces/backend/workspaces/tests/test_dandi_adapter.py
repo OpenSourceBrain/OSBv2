@@ -18,7 +18,7 @@ except ImportError:  # the test dependencies are not installed in the app image
     responses = None
 
 HERE = os.path.dirname(os.path.realpath(__file__))
-RESPONSES_FILE = os.path.join(HERE, "resources", "dandi.toml")
+RESPONSES_FILE = os.path.join(HERE, "resources", "dandi.yaml")
 
 
 def repository():
@@ -56,7 +56,7 @@ class DandiAdapterTest(unittest.TestCase):
 
 
 def record_resources():
-    """Re-record `resources/dandi.toml` against the live DANDI API."""
+    """Re-record `resources/dandi.yaml` against the live DANDI API."""
 
     @_recorder.record(file_path=RESPONSES_FILE)
     def _record():

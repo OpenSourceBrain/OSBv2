@@ -9,6 +9,8 @@ from cloudharness import log
 from cloudharness.auth import AuthClient
 from cloudharness.middleware import get_authentication_token
 
+from workspaces.exceptions import Forbidden
+
 # Realm role granting administrative access. The Flask app inconsistently
 # checked "admin" for the quota bypass and "administrator" everywhere else;
 # "administrator" is the role that exists in the OSB realm.
@@ -46,6 +48,18 @@ def keycloak_user_id(request=None):
         if member is not None:
             return member.kc_id
     return None
+
+
+def owner_for_create(request, requested_owner=None):
+    """Owner of an object the caller creates.
+
+    The Flask app stored any ``user_id`` sent in the body, so a user could
+    create objects in someone else's name. Only an administrator may now.
+    """
+    caller = keycloak_user_id(request)
+    if requested_owner and requested_owner != caller and not is_administrator(caller):
+        raise Forbidden("Only an administrator may create objects owned by another user")
+    return requested_owner or caller
 
 
 def is_administrator(user_id) -> bool:

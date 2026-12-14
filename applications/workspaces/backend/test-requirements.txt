@@ -1,2 +1,3 @@
 # Only needed to run the test suite, not by the application itself.
-responses>=0.22.0
+# 0.23 reads and writes the recordings as YAML (resources/*.yaml).
+responses>=0.23.0

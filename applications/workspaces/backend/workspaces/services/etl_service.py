@@ -1,3 +1,4 @@
+import posixpath
 from typing import List
 
 from cloudharness import log as logger
@@ -8,8 +9,12 @@ from workspaces.services import workflow_service as workflow
 from workspaces.utils import get_pvc_name
 
 
-def copy_origins(workspace_id, origins: List[ResourceOrigin]):
-    """Schedule the import of the given origins into a workspace."""
+def copy_origins(workspace_id, origins: List[ResourceOrigin], folder: str = ""):
+    """Schedule the import of the given origins into a workspace.
+
+    Download origins go into ``folder`` (relative to the volume root; the volume
+    root when empty), where a zip is also unpacked.
+    """
     copy_tasks = []
 
     osbrepository_id = origins[0].osbrepository_id if origins else None
@@ -31,7 +36,7 @@ def copy_origins(workspace_id, origins: List[ResourceOrigin]):
             copy_tasks.append(
                 workflow.create_copy_task(
                     workspace_id=workspace_id,
-                    folder="",
+                    folder=folder,
                     path=origin.path,
                 )
             )
@@ -43,7 +48,19 @@ def copy_workspace_resource(workspace_resource: WorkspaceResource):
         workspace_resource.origin.name = (
             workspace_resource.origin.name or workspace_resource.name
         )
-        copy_origins(workspace_resource.workspace_id, (workspace_resource.origin,))
+        copy_origins(
+            workspace_resource.workspace_id,
+            (workspace_resource.origin,),
+            folder=resource_folder(workspace_resource.path),
+        )
+
+
+def resource_folder(path) -> str:
+    """The folder of the resource's ``path`` on the volume ("" for the root)."""
+    folder = posixpath.dirname(path or "")
+    if not folder or folder.startswith("/") or ".." in folder.split("/"):
+        return ""
+    return posixpath.normpath(folder)
 
 
 def delete_workspace_resource(workspace_resource: WorkspaceResource):

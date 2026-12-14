@@ -110,7 +110,7 @@ class Migration(migrations.Migration):
                     "storage",
                     models.ForeignKey(
                         blank=True,
-                        db_column="storage_id",
+                        db_column="volumestorage_id",
                         null=True,
                         on_delete=django.db.models.deletion.SET_NULL,
                         related_name="workspaces",

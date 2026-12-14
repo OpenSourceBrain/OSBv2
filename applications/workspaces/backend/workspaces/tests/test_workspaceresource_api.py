@@ -108,6 +108,16 @@ class WorkspaceResourceApiTest(ApiTestCase):
         self.assertIsNotNone(resource.timestamp_last_opened)
         self.assertEqual(self.workspace.last_opened_resource_id, resource.id)
 
+    def test_only_who_may_read_the_workspace_may_open_its_resources(self):
+        # The Flask app let anyone record an open on any workspace.
+        resource = self.make_resource(status="a")
+        response = self.get(f"/workspaceresource/{resource.id}/open", user=self.other)
+        self.assertEqual(response.status_code, 401)
+        resource.refresh_from_db()
+        self.workspace.refresh_from_db()
+        self.assertIsNone(resource.timestamp_last_opened)
+        self.assertIsNone(self.workspace.last_opened_resource_id)
+
     def test_opening_a_pending_resource_is_a_422(self):
         resource = self.make_resource(status="p")
         response = self.get(f"/workspaceresource/{resource.id}/open", user=self.owner)
@@ -117,7 +127,7 @@ class WorkspaceResourceApiTest(ApiTestCase):
     def test_delete_removes_the_row_and_schedules_cleanup(self):
         resource = self.make_resource()
         response = self.delete(f"/workspaceresource/{resource.id}", user=self.owner)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 204)
         self.assertFalse(models.WorkspaceResource.objects.filter(id=resource.id).exists())
 
 

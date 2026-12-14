@@ -3,11 +3,17 @@ from typing import Optional
 from ninja import File, Router, UploadedFile
 
 from workspaces import models
-from workspaces.api.docs import doc_responses
+from workspaces.api.docs import doc_responses, no_content
 from workspaces.api.security import bearer_auth
 from workspaces.exceptions import BadRequest, NotAuthorized, NotFoundError
-from workspaces.schema import InlineObject, InlineResponse200, Workspace
-from workspaces.services import etl_service, workspace_service
+from workspaces.schema import (
+    InlineObject,
+    InlineResponse200,
+    Workspace,
+    WorkspaceRunRequest,
+    WorkspaceRunResponse,
+)
+from workspaces.services import etl_service, run_service, workspace_service
 from workspaces.services.auth import keycloak_user_id
 from workspaces.utils.images import WORKSPACES_DIR, delete_image, save_image
 
@@ -72,14 +78,14 @@ def workspace_id_put(request, id: int, payload: Workspace):
 
 @router.delete(
     "/{id}",
-    response=str,
+    response={204: None},
     auth=bearer_auth,
     openapi_extra=doc_responses(NOT_FOUND),
     summary="Delete a workspace from the repository.",
 )
 def workspace_id_delete(request, id: int):
     workspace_service.delete(request, id)
-    return "Deleted"
+    return no_content()
 
 
 @router.post(
@@ -99,6 +105,10 @@ def import_resources(request, id: int, payload: InlineObject = None):
     workspace = workspace_service.get_entity(id)
     if workspace is None:
         raise NotFoundError(f"Workspace with id {id} not found.")
+    # The Flask app let any logged-in user import into any workspace; importing
+    # writes to the workspace's volume, so it takes the same right as editing it.
+    if not workspace_service.can_write(workspace, keycloak_user_id(request)):
+        raise NotAuthorized("Access to the requested resources not authorized")
 
     origins = list(payload.resourceorigins or []) if payload else []
     # An empty body means "rescan the workspace": no copy tasks, just the scan.
@@ -188,7 +198,7 @@ def addimage(request, id: int, image: UploadedFile = File(None)):
 
 @router.delete(
     "/{id}/gallery/{image_id}",
-    response=str,
+    response={204: None},
     auth=bearer_auth,
     openapi_extra=doc_responses(NOT_FOUND),
     summary="Delete a Workspace Image from the workspace.",
@@ -211,4 +221,36 @@ def delimage(request, id: int, image_id: int):
     path = image.image
     image.delete()
     delete_image(path)
-    return "Deleted"
+    return no_content()
+
+
+@router.post(
+    "/{id}/run",
+    response={202: WorkspaceRunResponse},
+    auth=bearer_auth,
+    tags=["run"],
+    openapi_extra=doc_responses(
+        {
+            400: "A path is not inside the workspace, or the request is incomplete.",
+            401: "Missing or invalid token.",
+            403: "Only the workspace's owner may run in it.",
+            404: "The workspace was not found.",
+            409: (
+                "A run is already in progress in this workspace, or its owner has as many "
+                "runs in progress as their quota allows (quota-ws-open)."
+            ),
+        }
+    ),
+    summary=(
+        "Run notebooks of a repository on the workspace's volume (papermill in an Argo "
+        "task), in the order given, after setting up what the request names "
+        "(requirements, PYTHONPATH, installs). Returns at once."
+    ),
+    description=(
+        'Run submitted. While it runs, GET /workspace/{id} lists the "Refreshing '
+        'resources" placeholder, as for an import.'
+    ),
+)
+def run_notebooks(request, id: int, payload: WorkspaceRunRequest):
+    run_id = run_service.run_notebooks(id, payload, keycloak_user_id(request))
+    return 202, WorkspaceRunResponse(workflow=run_id)

@@ -2,7 +2,7 @@ from typing import Optional
 
 from ninja import Router
 
-from workspaces.api.docs import doc_responses
+from workspaces.api.docs import doc_responses, no_content
 from workspaces.api.security import bearer_auth
 from workspaces.schema import InlineResponse2003, Tag
 from workspaces.services import tag_service
@@ -54,11 +54,11 @@ def tag_id_put(request, id: int, payload: Tag):
 
 @router.delete(
     "/{id}",
-    response=str,
+    response={204: None},
     auth=bearer_auth,
     openapi_extra=doc_responses(NOT_FOUND),
     summary="Delete an tag from the repository.",
 )
 def tag_id_delete(request, id: int):
     tag_service.delete(request, id)
-    return "Deleted"
+    return no_content()

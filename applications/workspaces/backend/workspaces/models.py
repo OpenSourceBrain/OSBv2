@@ -45,11 +45,12 @@ class Workspace(models.Model):
     publicable = models.BooleanField(default=False)
     featured = models.BooleanField(default=False)
     license = models.TextField(null=True, blank=True)
+    # OpenAlchemy named the column after the referenced table, not the property.
     storage = models.ForeignKey(
         VolumeStorage,
         null=True,
         blank=True,
-        db_column="storage_id",
+        db_column="volumestorage_id",
         on_delete=models.SET_NULL,
         related_name="workspaces",
     )

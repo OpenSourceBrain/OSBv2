@@ -163,6 +163,24 @@ class WorkspaceWriteTest(ApiTestCase):
         self.assertEqual(response.json()["user_id"], OWNER)
         self.create_volume.assert_called_once()
 
+    def test_create_in_another_users_name_is_forbidden(self):
+        # The Flask app stored whatever user_id the body carried.
+        response = self.post("/workspace", json=self.payload(user_id=OTHER), user=self.owner)
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(models.Workspace.objects.filter(user_id=OTHER).exists())
+
+    def test_create_naming_the_caller_as_owner_is_accepted(self):
+        response = self.post("/workspace", json=self.payload(user_id=OWNER), user=self.owner)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["user_id"], OWNER)
+
+    def test_an_administrator_may_create_in_another_users_name(self):
+        self.administrators = (ADMIN_KC_ID,)
+        admin = make_user(ADMIN_KC_ID)
+        response = self.post("/workspace", json=self.payload(user_id=OTHER), user=admin)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["user_id"], OTHER)
+
     def test_create_resolves_tags_without_duplicating_them(self):
         existing = models.Tag.objects.create(tag="shared")
         self.post(
@@ -210,7 +228,7 @@ class WorkspaceWriteTest(ApiTestCase):
     def test_delete_removes_the_workspace_and_its_volume(self):
         workspace = make_workspace(user_id=OWNER)
         response = self.delete(f"/workspace/{workspace.id}", user=self.owner)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 204)
         self.assertFalse(models.Workspace.objects.filter(id=workspace.id).exists())
         self.delete_volume.assert_called_once_with(f"workspace-{workspace.id}")
 
@@ -247,6 +265,27 @@ class WorkspaceCloneTest(ApiTestCase):
 
     def test_clone_of_a_missing_workspace_is_a_404(self):
         self.assertEqual(self.put("/workspace/999/clone", user=self.owner).status_code, 404)
+
+    def test_a_private_workspace_is_cloned_only_by_who_may_read_it(self):
+        # The Flask app cloned private workspaces for anyone, files included.
+        self.source.publicable = False
+        self.source.save()
+        response = self.put(f"/workspace/{self.source.id}/clone", user=self.other)
+        self.assertEqual(response.status_code, 401)
+        self.assertFalse(models.Workspace.objects.filter(user_id=OTHER).exists())
+        self.clone_content.assert_not_called()
+
+        response = self.put(f"/workspace/{self.source.id}/clone", user=self.owner)
+        self.assertEqual(response.status_code, 200)
+
+    def test_a_refused_clone_does_not_depend_on_the_quota(self):
+        self.source.publicable = False
+        self.source.save()
+        self.max_workspaces = 0
+        self.assertEqual(
+            self.put(f"/workspace/{self.source.id}/clone", user=self.other).status_code,
+            401,
+        )
 
     def test_clone_respects_the_quota(self):
         self.max_workspaces = 0

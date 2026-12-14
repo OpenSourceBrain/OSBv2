@@ -15,25 +15,30 @@ class BiomodelsException(Exception):
     pass
 
 
+# BioModels moved from www.ebi.ac.uk/biomodels to biomodels.org; the old address
+# redirects. Repositories added before the move keep the old URL, so the model id
+# is read from either form, and the API is always called at its current address.
+BIOMODELS_URL_RE = re.compile(
+    r"^https?://(?:www\.)?(?:biomodels\.org|ebi\.ac\.uk/biomodels)/(\w+)"
+)
+
+
 class BiomodelsAdapter:
     """
     Adapter for Biomodels
 
-    https://www.ebi.ac.uk/biomodels/
+    https://www.biomodels.org/
     """
 
     def __init__(self, osbrepository, uri=None):
         self.osbrepository = osbrepository
         self.uri = uri if uri else osbrepository.uri
-        self.api_url = "https://www.ebi.ac.uk/biomodels"
+        self.api_url = "https://www.biomodels.org"
 
-        try:
-            self.model_id = re.search(
-                f"{self.api_url}/(\\w+)",
-                self.uri.strip("/")).group(1)
-
-        except AttributeError:
+        match = BIOMODELS_URL_RE.match(self.uri.strip("/"))
+        if match is None:
             raise BiomodelsException(f"{uri} is not a valid Biomodels URL")
+        self.model_id = match.group(1)
 
     def get_json(self, uri):
         logger.debug(f"Getting: {uri}")
@@ -56,7 +61,13 @@ class BiomodelsAdapter:
     def get_info(self) -> RepositoryInfo:
         info = self.get_json(
             f"{self.api_url}/{self.model_id}")
-        return RepositoryInfo(name=info["name"], contexts=self.get_contexts(), tags=info["format"]["name"], summary=info.get("description", ""))
+        # BioModels has no keywords: the model's format stands in for a tag.
+        return RepositoryInfo(
+            name=info["name"],
+            contexts=self.get_contexts(),
+            tags=[info["format"]["name"]],
+            summary=info.get("description", ""),
+        )
 
     def get_contexts(self):
         result = self.get_json(f"{self.api_url}/{self.model_id}")
@@ -110,7 +121,7 @@ class BiomodelsAdapter:
         # tags/keywords
         logger.debug(f"Getting tags: {context}")
         result = self.get_json(f"{self.api_url}/{self.model_id}.{context}")
-        return result["format"]["name"]
+        return [result["format"]["name"]]
 
     # biomodels files are usually small, so one task is enough
     def create_copy_task(self, workspace_id, origins: List[ResourceOrigin]):

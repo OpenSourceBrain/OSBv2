@@ -1,0 +1,308 @@
+{
+ "source": "www.v2dev.opensourcebrain.org",
+ "recorded_at": "2026-12-04T17:13:14.634527+00:00",
+ "exchanges": [
+  {
+   "name": "existing notebook run",
+   "workflows": [
+    {
+     "name": "osb-run-notebooks-jobsjxll",
+     "spec": {
+      "templates": [
+       {
+        "name": "osb-run-notebooks-job-pipeline",
+        "inputs": {},
+        "outputs": {},
+        "metadata": {
+         "labels": {
+          "workspace": "136"
+         }
+        },
+        "steps": [
+         [
+          {
+           "name": "run-notebooks-2c1826ae",
+           "template": "run-notebooks-2c1826ae",
+           "arguments": {}
+          }
+         ]
+        ]
+       },
+       {
+        "name": "run-notebooks-2c1826ae",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "136"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/jupyterlab:5a7e21b4796208706a306886ae184f45cf9715f7",
+         "command": [
+          "bash",
+          "/opt/run-notebooks/run.sh"
+         ],
+         "env": [
+          {
+           "name": "run_id",
+           "value": "{{workflow.name}}"
+          },
+          {
+           "name": "repo_dir",
+           "value": "four-choice-reversal/run-four-choice-reversal-2026-12-01T12-20-39Z/four-choice-example-main"
+          },
+          {
+           "name": "project_dir",
+           "value": "four-choice-reversal/run-four-choice-reversal-2026-12-01T12-20-39Z"
+          },
+          {
+           "name": "notebooks",
+           "value": "notebooks/01_read_and_standardize_input.ipynb\nnotebooks/02_quality_control_and_plots.ipynb\nnotebooks/03_pca_and_cross_lab_ready_outputs.ipynb"
+          },
+          {
+           "name": "executed_notebooks_dir",
+           "value": "four-choice-reversal/run-four-choice-reversal-2026-12-01T12-20-39Z/notebooks"
+          },
+          {
+           "name": "log_file",
+           "value": "four-choice-reversal/run-four-choice-reversal-2026-12-01T12-20-39Z/run.log"
+          },
+          {
+           "name": "requirements",
+           "value": "requirements.txt"
+          },
+          {
+           "name": "python_path",
+           "value": "scripts"
+          },
+          {
+           "name": "install",
+           "value": "scripts/install.py\nscripts/setup.py\nscripts/pyproject.toml"
+          },
+          {
+           "name": "input_dir",
+           "value": "four-choice-reversal/run-four-choice-reversal-2026-12-01T12-20-39Z/inputs"
+          },
+          {
+           "name": "output_dir",
+           "value": "four-choice-reversal/run-four-choice-reversal-2026-12-01T12-20-39Z/outputs"
+          },
+          {
+           "name": "shared_directory",
+           "value": "workspace-136:/project_download:rwx"
+          }
+         ],
+         "resources": {
+          "limits": {
+           "cpu": "1",
+           "memory": "1G"
+          },
+          "requests": {
+           "cpu": "200m",
+           "memory": "500M"
+          }
+         },
+         "volumeMounts": [
+          {
+           "name": "run-notebooks-script",
+           "readOnly": true,
+           "mountPath": "/opt/run-notebooks"
+          },
+          {
+           "name": "no-service-account-token",
+           "readOnly": true,
+           "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 0
+        }
+       },
+       {
+        "name": "workspaces-scan-workspace-14e76549",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "136"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workspaces-scan-workspace:cb327da5ab4e827009ca181b7aa30f7d5acad987",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-136:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "136"
+          },
+          {
+           "name": "queue",
+           "value": "osb-update-workspace-resources"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       }
+      ],
+      "entrypoint": "osb-run-notebooks-job-pipeline",
+      "arguments": {},
+      "serviceAccountName": "argo-workflows",
+      "volumes": [
+       {
+        "name": "cloudharness-allvalues",
+        "configMap": {
+         "name": "cloudharness-allvalues"
+        }
+       },
+       {
+        "name": "cloudharness-kc-accounts",
+        "secret": {
+         "secretName": "accounts"
+        }
+       },
+       {
+        "name": "projectdownload",
+        "persistentVolumeClaim": {
+         "claimName": "workspace-136"
+        }
+       },
+       {
+        "name": "run-notebooks-script",
+        "configMap": {
+         "name": "workspaces-run-notebooks"
+        }
+       },
+       {
+        "name": "no-service-account-token",
+        "emptyDir": {}
+       }
+      ],
+      "affinity": {
+       "nodeAffinity": {
+        "preferredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "weight": 100,
+          "preference": {
+           "matchExpressions": [
+            {
+             "key": "hub.jupyter.org/node-purpose",
+             "operator": "In",
+             "values": [
+              "user"
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "podAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "labelSelector": {
+           "matchExpressions": [
+            {
+             "key": "workspace",
+             "operator": "In",
+             "values": [
+              "136"
+             ]
+            }
+           ]
+          },
+          "topologyKey": "kubernetes.io/hostname"
+         }
+        ]
+       }
+      },
+      "tolerations": [
+       {
+        "key": "cloudharness/temporary-job",
+        "operator": "Equal",
+        "value": "true"
+       },
+       {
+        "key": "hub.jupyter.org/dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "hub.jupyter.org_dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "node.kubernetes.io/not-ready",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       },
+       {
+        "key": "node.kubernetes.io/unreachable",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       }
+      ],
+      "onExit": "workspaces-scan-workspace-14e76549",
+      "ttlStrategy": {
+       "secondsAfterCompletion": 3600,
+       "secondsAfterSuccess": 1200,
+       "secondsAfterFailure": 604800
+      },
+      "podGC": {
+       "strategy": "OnWorkflowSuccess",
+       "deleteDelayDuration": "1200s"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "users": {
+  "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f": {
+   "alias": "me",
+   "administrator": true
+  }
+ },
+ "me": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f"
+}

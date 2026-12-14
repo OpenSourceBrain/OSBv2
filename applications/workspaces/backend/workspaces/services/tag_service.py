@@ -46,6 +46,52 @@ def delete(request, tag_id):
     tag.delete()
 
 
+def ordered_tags(instance) -> list:
+    """The tags of a workspace or repository, in the order they were attached.
+
+    That is the order the Flask application listed them in (the association
+    table's), and the portal shows them in that order. Reads the association
+    rows prefetched by ``tag_links_prefetch``.
+    """
+    links = (
+        instance.workspacetag_set.all()
+        if isinstance(instance, models.Workspace)
+        else instance.osbrepositorytag_set.all()
+    )
+    return [TagSchema(id=link.tag.id, tag=link.tag.tag) for link in sorted(links, key=lambda link: link.id)]
+
+
+def tag_links_prefetch(model):
+    """Prefetch the association rows (with their tag) that ``ordered_tags`` reads."""
+    from django.db.models import Prefetch
+
+    if model is models.Workspace:
+        return Prefetch("workspacetag_set", queryset=models.WorkspaceTag.objects.select_related("tag"))
+    return Prefetch("osbrepositorytag_set", queryset=models.OSBRepositoryTag.objects.select_related("tag"))
+
+
+def set_tags(instance, tags):
+    """Attach exactly ``tags`` to a workspace or repository, in their order.
+
+    Unlike ``instance.tags.set()``, which inserts the new links from a set, the
+    links of new tags are created one by one so their ids keep the order
+    ``ordered_tags`` lists them in. Links to tags that stay are left alone.
+    """
+    if isinstance(instance, models.Workspace):
+        link_model, owner_field = models.WorkspaceTag, "workspace"
+    else:
+        link_model, owner_field = models.OSBRepositoryTag, "osbrepository"
+    wanted = []
+    for tag in tags:
+        if tag.id not in wanted:
+            wanted.append(tag.id)
+    link_model.objects.filter(**{owner_field: instance}).exclude(tag_id__in=wanted).delete()
+    existing = set(link_model.objects.filter(**{owner_field: instance}).values_list("tag_id", flat=True))
+    for tag_id in wanted:
+        if tag_id not in existing:
+            link_model.objects.create(**{owner_field: instance, "tag_id": tag_id})
+
+
 def get_or_create_tags(tags) -> list:
     """Resolve incoming tags to rows, reusing an existing tag with the same name.
 
