@@ -168,6 +168,11 @@ A caller is authenticated either by an `Authorization: Bearer` header, which is
 what the generated API clients send, or by the `kc-access` cookie the gatekeeper
 sets for a logged-in browser. Both are accepted on every endpoint.
 
+The Django admin (`/admin/`) is for OSB's administrators, the holders of the
+`administrator` realm role: the gatekeeper lets only them through, and the admin
+site (`workspaces/admin_site.py`) gives them superuser rights from their token,
+with no separate Django login. Logging out of the admin logs out of Keycloak.
+
 ### Processes and images
 
 The container runs nginx in front of uvicorn, supervised by supervisord

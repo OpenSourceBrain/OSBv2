@@ -50,6 +50,28 @@ def keycloak_user_id(request=None):
     return None
 
 
+def token_realm_roles() -> set:
+    """Realm roles carried by the caller's token; empty without a valid one.
+
+    ``decode_token`` verifies the token, and reading the roles from it needs no
+    call to Keycloak, unlike ``is_administrator``.
+    """
+    authentication_token = get_authentication_token()
+    if not authentication_token:
+        return set()
+    try:
+        claims = AuthClient.decode_token(authentication_token.split(" ")[-1]) or {}
+    except Exception:
+        return set()
+    return set((claims.get("realm_access") or {}).get("roles") or [])
+
+
+def request_is_administrator(request) -> bool:
+    """Whether the authenticated caller holds the ``administrator`` realm role."""
+    user = getattr(request, "user", None)
+    return bool(user is not None and user.is_authenticated and ADMIN_REALM_ROLE in token_realm_roles())
+
+
 def owner_for_create(request, requested_owner=None):
     """Owner of an object the caller creates.
 
