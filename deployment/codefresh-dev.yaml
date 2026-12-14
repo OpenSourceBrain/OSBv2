@@ -35,11 +35,18 @@ steps:
         revision: ${{CLOUDHARNESS_BRANCH}}
         working_directory: .
         git: github
-      clone_nwb_explorer_git_development_nwb_explorer:
+      clone_nwb_explorer_git_feature_jupyter_server_2_nwb_explorer:
         title: Cloning nwb-explorer.git repository...
         type: git-clone
         repo: https://github.com/MetaCell/nwb-explorer.git
-        revision: development
+        revision: feature/jupyter-server-2
+        working_directory: applications/nwb-explorer/dependencies
+        git: github
+      clone_geppetto_meta_git_feature_jupyter_server_2_nwb_explorer:
+        title: Cloning geppetto-meta.git repository...
+        type: git-clone
+        repo: https://github.com/MetaCell/geppetto-meta.git
+        revision: feature/jupyter-server-2
         working_directory: applications/nwb-explorer/dependencies
         git: github
   prepare_deployment:

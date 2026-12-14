@@ -31,23 +31,39 @@ RUN apt-get update -qq &&\
 RUN chown $NB_UID /opt
 RUN chown $NB_UID .
 
+# uv is the package manager of NWB Explorer: the Python packages are the ones locked in its uv.lock.
+# They are installed in the conda environment of the image, with its Python (the image's, not .python-version).
+# The uv cache is a build cache mount, on another file system than the environment, so uv copies from it.
+COPY --from=ghcr.io/astral-sh/uv:0.13.8 /uv /usr/local/bin/uv
+ENV UV_PROJECT_ENVIRONMENT=$CONDA_DIR \
+    UV_PYTHON=$CONDA_DIR/bin/python \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1
+
 USER $NB_UID
-COPY requirements.txt requirements.txt
-RUN --mount=type=cache,target=/root/.cache python -m pip install --upgrade pip &&\ 
-    pip install cython  && pip install -r requirements.txt --prefer-binary
-COPY dependencies/nwb-explorer/requirements.txt requirements.txt
-RUN --mount=type=cache,target=/root/.cache python -m pip install --upgrade pip &&\ 
-    pip install cython  && pip install -r requirements.txt --prefer-binary
+# The locked dependencies, in a layer rebuilt only when the lock changes.
+# --inexact keeps the packages of the image that are not in the lock, such as conda and jupyterhub-singleuser.
+# pygeppetto and jupyter-geppetto are left out: they come from the geppetto-meta clone, see below
+COPY --chown=$NB_UID:$NB_UID dependencies/nwb-explorer/pyproject.toml dependencies/nwb-explorer/uv.lock ./
+RUN --mount=type=cache,target=/home/jovyan/.cache/uv,uid=1000,gid=100 \
+    uv sync --locked --inexact --no-dev --no-install-project \
+    --no-install-package pygeppetto --no-install-package jupyter-geppetto
 
 COPY --chown=$NB_UID:$NB_UID dependencies/nwb-explorer/ .
 
 # sym link workspace pvc to $FOLDER
 RUN mkdir -p /opt/workspace
 RUN mkdir -p /opt/home
-RUN --mount=type=cache,target=/root/.cache python -m pip install --upgrade pip &&\
-     python utilities/install.py --npm-skip
-
-COPY --chown=$NB_UID:$NB_UID dependencies/nwb-explorer/utilities/custom.css /home/jovyan/.jupyter/custom/custom.css
+# pygeppetto and jupyter-geppetto from the geppetto-meta clone, whose branch or tag deploy/values.yaml chooses
+COPY --chown=$NB_UID:$NB_UID dependencies/geppetto-meta/pygeppetto /tmp/geppetto-meta/pygeppetto
+COPY --chown=$NB_UID:$NB_UID dependencies/geppetto-meta/jupyter-geppetto /tmp/geppetto-meta/jupyter-geppetto
+# Installs the application, pygeppetto and jupyter-geppetto, and the settings of the notebook embedded as Python
+# console. Node.js builds the notebook extension of jupyter-geppetto. The frontend comes from the jsbuild stage
+RUN --mount=type=cache,target=/home/jovyan/.cache/uv,uid=1000,gid=100 \
+    --mount=type=bind,from=node:20,source=/usr/local/bin/node,target=/usr/local/bin/node \
+    UV_LOCKED=1 python utilities/install.py --npm-skip --no-test --geppetto-meta /tmp/geppetto-meta \
+    && rm -rf /tmp/geppetto-meta
 
 # this removes the frame ancestor default cors settings
 RUN rm -f ~/.jupyter/*.json
