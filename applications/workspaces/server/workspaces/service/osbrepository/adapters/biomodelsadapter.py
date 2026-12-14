@@ -25,8 +25,9 @@ class BiomodelsAdapter:
     def __init__(self, osbrepository, uri=None):
         self.osbrepository = osbrepository
         self.uri = uri if uri else osbrepository.uri
-        self.api_url = "https://biomodels.org/"
-        self.legacy_api_url = "https://www.ebi.ac.uk/biomodels/"
+        # do not include training slash: breaks the regular expression match below
+        self.api_url = "https://biomodels.org"
+        self.legacy_api_url = "https://www.ebi.ac.uk/biomodels"
 
         # repositories already added may still use the older URL, so we must
         # support it to exctract the modelid from. However, once the modelid
