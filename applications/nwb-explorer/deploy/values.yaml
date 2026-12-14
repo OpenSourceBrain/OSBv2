@@ -12,7 +12,10 @@ harness:
       - jupyterhub
     git:
       - url: https://github.com/MetaCell/nwb-explorer.git
-        branch_tag: development
+        branch_tag: feature/jupyter-server-2
+      # pygeppetto and jupyter-geppetto are installed from this checkout, in place of the versions locked by nwb-explorer
+      - url: https://github.com/MetaCell/geppetto-meta.git
+        branch_tag: feature/jupyter-server-2
   jupyterhub:
     args: ["--debug", "--ServerApp.default_url=/geppetto", "--library=nwb_explorer", "--ServerApp.notebook_dir=/opt/workspace", "--NotebookApp.notebook_dir=/opt/workspace", '--NotebookApp.tornado_settings={"headers":{"Content-Security-Policy": "frame-ancestors *;"}}']
     applicationHook: "osb_jupyter.change_pod_manifest"

@@ -1,0 +1,70 @@
+# The cloud-harness configuration (allvalues.yaml) the tests run with: the keys
+# the workflows and notebook runs read, as a deployment like osb2dev has them.
+namespace: osb2dev
+domain: v2dev.opensourcebrain.org
+registry:
+  name: gcr.io/metacellllc
+  secret: {}
+tag: test
+task-images:
+  cloudharness-base: gcr.io/metacellllc/osb/cloudharness-base:test
+  workflows-extract-download: gcr.io/metacellllc/osb/workflows-extract-download:test
+  workspaces-scan-workspace: gcr.io/metacellllc/osb/workspaces-scan-workspace:test
+  workspaces-github-copy: gcr.io/metacellllc/osb/workspaces-github-copy:test
+  workspaces-dandi-copy: gcr.io/metacellllc/osb/workspaces-dandi-copy:test
+  workspaces-figshare-copy: gcr.io/metacellllc/osb/workspaces-figshare-copy:test
+  workspaces-biomodels-copy: gcr.io/metacellllc/osb/workspaces-biomodels-copy:test
+apps:
+  workspaces:
+    name: workspaces
+    harness:
+      name: workspaces
+      deployment:
+        image: gcr.io/metacellllc/osb/workspaces:test
+      quotas:
+        quota-ws-max: 5
+        quota-ws-storage-max: 1
+    notebook_run_image_registries:
+      - gcr.io/metacellllc/
+  jupyterhub:
+    name: jupyterhub
+    harness:
+      name: jupyterhub
+      deployment:
+        image: gcr.io/metacellllc/osb/jupyterhub:test
+      quotas:
+        quota-ws-open: 3
+        quota-ws-guaranteecpu: 0.2
+        quota-ws-maxcpu: 1
+        quota-ws-guaranteemem: 0.5
+        quota-ws-maxmem: 1
+  jupyterlab:
+    name: jupyterlab
+    harness:
+      name: jupyterlab
+      jupyterhub:
+        args: []
+      deployment:
+        image: gcr.io/metacellllc/osb/jupyterlab:test
+  netpyne:
+    name: netpyne
+    harness:
+      name: netpyne
+      jupyterhub:
+        args: []
+      deployment:
+        image: gcr.io/metacellllc/osb/netpyne:test
+  nwb-explorer:
+    name: nwb-explorer
+    harness:
+      name: nwb-explorer
+      jupyterhub:
+        args: []
+      deployment:
+        image: gcr.io/metacellllc/osb/nwb-explorer:test
+  accounts:
+    name: accounts
+    harness:
+      name: accounts
+      deployment:
+        image: gcr.io/metacellllc/osb/accounts:test

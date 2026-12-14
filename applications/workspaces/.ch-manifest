@@ -1,0 +1,4 @@
+app-name: workspaces
+inferred: false
+templates: [base, db-postgres, django-ninja]
+version: '1'

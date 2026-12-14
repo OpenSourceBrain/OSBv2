@@ -1,0 +1,3827 @@
+{
+ "source": "www.v2dev.opensourcebrain.org",
+ "recorded_at": "2026-12-04T17:13:50.000044+00:00",
+ "exchanges": [
+  {
+   "name": "repository info",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/info",
+    "query": "uri=https%3A%2F%2Fgithub.com%2FOpenSourceBrain%2FBindsNETShowcase&repository_type=github",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "contexts": [
+      "main"
+     ],
+     "name": "BindsNETShowcase",
+     "summary": "",
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "repository description",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/description",
+    "query": "uri=https%3A%2F%2Fgithub.com%2FOpenSourceBrain%2FBindsNETShowcase&repository_type=github&context=main",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "# BindsNETShowcase\nExamples of interactions between BindsNET, NeuroML and MDF\n"
+   }
+  },
+  {
+   "name": "repository create",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/osbrepository",
+    "query": "",
+    "json": {
+     "name": "osb-api-recording BindsNETShowcase",
+     "summary": "Recorded by the workspaces API parity recorder",
+     "repository_type": "github",
+     "content_types": "modeling",
+     "auto_sync": true,
+     "uri": "https://github.com/OpenSourceBrain/BindsNETShowcase",
+     "default_context": "main",
+     "tags": [
+      {
+       "tag": "osb-api-recording"
+      },
+      {
+       "tag": "neuroml"
+      }
+     ],
+     "content_types_list": [
+      "modeling"
+     ]
+    },
+    "files": null
+   },
+   "response": {
+    "status": 201,
+    "content_type": "application/json",
+    "body": {
+     "id": 3162,
+     "name": "osb-api-recording BindsNETShowcase",
+     "summary": "Recorded by the workspaces API parity recorder",
+     "repository_type": "github",
+     "content_types": "modeling",
+     "auto_sync": true,
+     "uri": "https://github.com/OpenSourceBrain/BindsNETShowcase",
+     "default_context": "main",
+     "thumbnail": null,
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "timestamp_created": "2026-12-04T17:13:53.798783Z",
+     "timestamp_updated": "2026-12-04T17:13:53.798783Z",
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "id": 4179,
+       "tag": "neuroml"
+      }
+     ],
+     "context_resources": null,
+     "contexts": null,
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     },
+     "content_types_list": [
+      "modeling"
+     ],
+     "description": null,
+     "timestamp_modified": null
+    }
+   }
+  },
+  {
+   "name": "repository read",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/3162",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 3162,
+     "name": "osb-api-recording BindsNETShowcase",
+     "summary": "Recorded by the workspaces API parity recorder",
+     "repository_type": "github",
+     "content_types": "modeling",
+     "auto_sync": true,
+     "uri": "https://github.com/OpenSourceBrain/BindsNETShowcase",
+     "default_context": "main",
+     "thumbnail": null,
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "timestamp_created": "2026-12-04T17:13:53.798783Z",
+     "timestamp_updated": "2026-12-04T17:13:53.798783Z",
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "id": 4179,
+       "tag": "neuroml"
+      }
+     ],
+     "context_resources": {
+      "resource": {
+       "name": "/",
+       "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main",
+       "osbrepository_id": 3162,
+       "size": null,
+       "timestamp_modified": null,
+       "ref": "main",
+       "sha": null
+      },
+      "children": [
+       {
+        "resource": {
+         "name": ".gitignore",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/.gitignore",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "1e8d040b610b843308fb99a302dec18d65bbeef8"
+        },
+        "children": []
+       },
+       {
+        "resource": {
+         "name": "BindsNET",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/BindsNET",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "d55a83a9b9c17288030e51b1e9304e5941021f0d"
+        },
+        "children": [
+         {
+          "resource": {
+           "name": "simplespiking.py",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/BindsNET/simplespiking.py",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "91e025685f4578161094e19a37e4ea81c164083e"
+          },
+          "children": []
+         }
+        ]
+       },
+       {
+        "resource": {
+         "name": "NeuroML2",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "9ef139cdf3a4c0a58723607c2c476bc055add301"
+        },
+        "children": [
+         {
+          "resource": {
+           "name": "CellNetworkBuilder.ipynb",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/CellNetworkBuilder.ipynb",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "212057906f80ce8561e8170fc6be2e7b50b9bfd7"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "SimTestNet.json",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/SimTestNet.json",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "66a7f0ccd72f6817ac1f962cd5195881c74f5748"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "TestNet.json",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/TestNet.json",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "f1638f317b9ce124b31d3d63a7679626335c18f7"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "TestNet.net.nml",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/TestNet.net.nml",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "fd7a0049e48ed268edf5797118b7b4a11d2d7deb"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "run_example.py",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/run_example.py",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "0c4eeece60f673a3158feba025dc10694640e650"
+          },
+          "children": []
+         }
+        ]
+       },
+       {
+        "resource": {
+         "name": "README.md",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/README.md",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "5f14eba18e3c89a27fa0e364d429c486273a2c7c"
+        },
+        "children": []
+       }
+      ]
+     },
+     "contexts": [
+      "main"
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     },
+     "content_types_list": [
+      "modeling"
+     ],
+     "description": "# BindsNETShowcase\nExamples of interactions between BindsNET, NeuroML and MDF\n",
+     "timestamp_modified": null
+    }
+   }
+  },
+  {
+   "name": "repository read with context",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/3162",
+    "query": "context=main",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 3162,
+     "name": "osb-api-recording BindsNETShowcase",
+     "summary": "Recorded by the workspaces API parity recorder",
+     "repository_type": "github",
+     "content_types": "modeling",
+     "auto_sync": true,
+     "uri": "https://github.com/OpenSourceBrain/BindsNETShowcase",
+     "default_context": "main",
+     "thumbnail": null,
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "timestamp_created": "2026-12-04T17:13:53.798783Z",
+     "timestamp_updated": "2026-12-04T17:13:53.798783Z",
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "id": 4179,
+       "tag": "neuroml"
+      }
+     ],
+     "context_resources": {
+      "resource": {
+       "name": "/",
+       "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main",
+       "osbrepository_id": 3162,
+       "size": null,
+       "timestamp_modified": null,
+       "ref": "main",
+       "sha": null
+      },
+      "children": [
+       {
+        "resource": {
+         "name": ".gitignore",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/.gitignore",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "1e8d040b610b843308fb99a302dec18d65bbeef8"
+        },
+        "children": []
+       },
+       {
+        "resource": {
+         "name": "BindsNET",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/BindsNET",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "d55a83a9b9c17288030e51b1e9304e5941021f0d"
+        },
+        "children": [
+         {
+          "resource": {
+           "name": "simplespiking.py",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/BindsNET/simplespiking.py",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "91e025685f4578161094e19a37e4ea81c164083e"
+          },
+          "children": []
+         }
+        ]
+       },
+       {
+        "resource": {
+         "name": "NeuroML2",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "9ef139cdf3a4c0a58723607c2c476bc055add301"
+        },
+        "children": [
+         {
+          "resource": {
+           "name": "CellNetworkBuilder.ipynb",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/CellNetworkBuilder.ipynb",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "212057906f80ce8561e8170fc6be2e7b50b9bfd7"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "SimTestNet.json",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/SimTestNet.json",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "66a7f0ccd72f6817ac1f962cd5195881c74f5748"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "TestNet.json",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/TestNet.json",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "f1638f317b9ce124b31d3d63a7679626335c18f7"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "TestNet.net.nml",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/TestNet.net.nml",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "fd7a0049e48ed268edf5797118b7b4a11d2d7deb"
+          },
+          "children": []
+         },
+         {
+          "resource": {
+           "name": "run_example.py",
+           "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/run_example.py",
+           "osbrepository_id": 3162,
+           "size": null,
+           "timestamp_modified": null,
+           "ref": "main",
+           "sha": "0c4eeece60f673a3158feba025dc10694640e650"
+          },
+          "children": []
+         }
+        ]
+       },
+       {
+        "resource": {
+         "name": "README.md",
+         "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/README.md",
+         "osbrepository_id": 3162,
+         "size": null,
+         "timestamp_modified": null,
+         "ref": "main",
+         "sha": "5f14eba18e3c89a27fa0e364d429c486273a2c7c"
+        },
+        "children": []
+       }
+      ]
+     },
+     "contexts": [
+      "main"
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     },
+     "content_types_list": [
+      "modeling"
+     ],
+     "description": "# BindsNETShowcase\nExamples of interactions between BindsNET, NeuroML and MDF\n",
+     "timestamp_modified": null
+    }
+   }
+  },
+  {
+   "name": "repository update",
+   "user": "me",
+   "request": {
+    "method": "PUT",
+    "path": "/osbrepository/3162",
+    "query": "",
+    "json": {
+     "id": 3162,
+     "name": "osb-api-recording BindsNETShowcase",
+     "summary": "Edited by the workspaces API parity recorder",
+     "repository_type": "github",
+     "content_types": "modeling",
+     "uri": "https://github.com/OpenSourceBrain/BindsNETShowcase",
+     "default_context": "main",
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "id": 4179,
+       "tag": "neuroml"
+      },
+      {
+       "tag": "osb-api-recording-edited"
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     },
+     "content_types_list": [
+      "modeling"
+     ],
+     "description": "# BindsNETShowcase\nExamples of interactions between BindsNET, NeuroML and MDF\n"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "A parameter was passed in that is not a property in the model schema. The parameter is user. The model schema is {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"integer\", \"x-generated\": true}, \"name\": {\"type\": \"string\", \"description\": \"Repository name.\"}, \"summary\": {\"type\": \"string\", \"description\": \"Summary describing the OSB Repository\"}, \"repository_type\": {\"type\": \"string\", \"description\": \"Repository type:\\n  * dandi - DANDI repository\\n  * figshare - FigShare repository\\n  * github - Github repository\\n\"}, \"content_types\": {\"type\": \"string\", \"description\": \"List of Repository Content Types\"}, \"auto_sync\": {\"type\": \"boolean\", \"description\": \"Auto sync of the resources\", \"default\": true}, \"uri\": {\"type\": \"string\", \"description\": \"URI of the repository\"}, \"default_context\": {\"type\": \"string\", \"description\": \"The default branch to show for this repository\"}, \"thumbnail\": {\"type\": \"string\"}, \"user_id\": {\"type\": \"string\", \"description\": \"OSBRepository keycloak user id, will be automatically be set to the logged in user\"}, \"timestamp_created\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time the Workspace is created\"}, \"timestamp_updated\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time the Workspace is last updated\"}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"x-de-$ref\": \"Tag\"}}}, \"required\": [\"name\", \"repository_type\", \"content_types\", \"uri\"], \"description\": \"OSB Repository Base model\"}.",
+     "type": "MalformedModelDictionaryError",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/security/security_handler_factory.py\", line 388, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 196, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/crud/base_model_controller.py\", line 63, in put\n    return self.service.put(body, id_).to_dict()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 484, in put\n    return super().put(body, id_)\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 147, in put\n    dao = self.to_dao(body)\n          ^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 496, in to_dao\n    osbrepository: TOSBRepositoryEntity = super().to_dao(body)\n                                          ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 120, in to_dao\n    return cls.repository.model.from_dict(**d)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/open_alchemy/utility_base.py\", line 237, in from_dict\n    init_dict = cls.construct_from_dict_init(**kwargs)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/open_alchemy/utility_base.py\", line 140, in construct_from_dict_init\n    raise exceptions.MalformedModelDictionaryError(\nopen_alchemy.exceptions.MalformedModelDictionaryError: A parameter was passed in that is not a property in the model schema. The parameter is user. The model schema is {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"integer\", \"x-generated\": true}, \"name\": {\"type\": \"string\", \"description\": \"Repository name.\"}, \"summary\": {\"type\": \"string\", \"description\": \"Summary describing the OSB Repository\"}, \"repository_type\": {\"type\": \"string\", \"description\": \"Repository type:\\n  * dandi - DANDI repository\\n  * figshare - FigShare repository\\n  * github - Github repository\\n\"}, \"content_types\": {\"type\": \"string\", \"description\": \"List of Repository Content Types\"}, \"auto_sync\": {\"type\": \"boolean\", \"description\": \"Auto sync of the resources\", \"default\": true}, \"uri\": {\"type\": \"string\", \"description\": \"URI of the repository\"}, \"default_context\": {\"type\": \"string\", \"description\": \"The default branch to show for this repository\"}, \"thumbnail\": {\"type\": \"string\"}, \"user_id\": {\"type\": \"string\", \"description\": \"OSBRepository keycloak user id, will be automatically be set to the logged in user\"}, \"timestamp_created\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time the Workspace is created\"}, \"timestamp_updated\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time the Workspace is last updated\"}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"x-de-$ref\": \"Tag\"}}}, \"required\": [\"name\", \"repository_type\", \"content_types\", \"uri\"], \"description\": \"OSB Repository Base model\"}.\n"
+    }
+   }
+  },
+  {
+   "name": "repository thumbnail",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/osbrepository/3162/thumbnail/",
+    "query": "",
+    "json": null,
+    "files": {
+     "thumbNail": {
+      "filename": "blob",
+      "content_type": "image/png",
+      "content_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+     }
+    }
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "Saved"
+   }
+  },
+  {
+   "name": "repository list mine",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository",
+    "query": "page=1&per_page=1000&user_id=d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "pagination": {
+      "current_page": 1,
+      "number_of_pages": 1,
+      "total": 1
+     },
+     "osbrepositories": [
+      {
+       "id": 3162,
+       "name": "osb-api-recording BindsNETShowcase",
+       "summary": "Recorded by the workspaces API parity recorder",
+       "repository_type": "github",
+       "content_types": "modeling",
+       "auto_sync": true,
+       "uri": "https://github.com/OpenSourceBrain/BindsNETShowcase",
+       "default_context": "main",
+       "thumbnail": "repositories/3162/thumbnail.png",
+       "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+       "timestamp_created": "2026-12-04T17:13:53.798783Z",
+       "timestamp_updated": "2026-12-04T17:13:53.798783Z",
+       "tags": [
+        {
+         "id": 4178,
+         "tag": "osb-api-recording"
+        },
+        {
+         "id": 4179,
+         "tag": "neuroml"
+        }
+       ],
+       "user": {
+        "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+        "first_name": "Me",
+        "last_name": "Recorded",
+        "username": "me",
+        "email": "me@example.org"
+       },
+       "content_types_list": [
+        "modeling"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "workspace create",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace",
+    "query": "",
+    "json": {
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "publicable": false,
+     "tags": [
+      {
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": []
+    },
+    "files": null
+   },
+   "response": {
+    "status": 201,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace read",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace import from repository",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/231/import",
+    "query": "",
+    "json": {
+     "resourceorigins": [
+      {
+       "name": "CellNetworkBuilder.ipynb",
+       "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2/CellNetworkBuilder.ipynb",
+       "osbrepository_id": 3162,
+       "size": null,
+       "timestamp_modified": null,
+       "ref": "main",
+       "sha": "212057906f80ce8561e8170fc6be2e7b50b9bfd7"
+      },
+      {
+       "name": "NeuroML2",
+       "path": "https://github.com/OpenSourceBrain/BindsNETShowcase/branches/main/NeuroML2",
+       "osbrepository_id": 3162,
+       "size": null,
+       "timestamp_modified": null,
+       "ref": "main",
+       "sha": "9ef139cdf3a4c0a58723607c2c476bc055add301"
+      }
+     ]
+    },
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "Scheduled"
+   },
+   "workflows": [
+    {
+     "name": "osb-copy-tasks-jobqtl4t",
+     "spec": {
+      "templates": [
+       {
+        "name": "osb-copy-tasks-job-simpledag",
+        "inputs": {},
+        "outputs": {},
+        "metadata": {
+         "labels": {
+          "workspace": "231"
+         }
+        },
+        "steps": [
+         [
+          {
+           "name": "workspaces-github-copy-d5f229f5",
+           "template": "workspaces-github-copy-d5f229f5",
+           "arguments": {}
+          }
+         ],
+         [
+          {
+           "name": "workspaces-scan-workspace-902d0691",
+           "template": "workspaces-scan-workspace-902d0691",
+           "arguments": {}
+          }
+         ]
+        ]
+       },
+       {
+        "name": "workspaces-github-copy-d5f229f5",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "231"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workspaces-github-copy:deb49492ae6340686c1a089f05d0a1e20991e681",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-231:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "231"
+          },
+          {
+           "name": "folder",
+           "value": "BindsNETShowcase/main"
+          },
+          {
+           "name": "url",
+           "value": "https://github.com/OpenSourceBrain/BindsNETShowcase"
+          },
+          {
+           "name": "paths",
+           "value": "NeuroML2/CellNetworkBuilder.ipynb\\NeuroML2"
+          },
+          {
+           "name": "branch",
+           "value": "main"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       },
+       {
+        "name": "workspaces-scan-workspace-902d0691",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "231"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workspaces-scan-workspace:cb327da5ab4e827009ca181b7aa30f7d5acad987",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-231:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "231"
+          },
+          {
+           "name": "queue",
+           "value": "osb-update-workspace-resources"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       }
+      ],
+      "entrypoint": "osb-copy-tasks-job-simpledag",
+      "arguments": {},
+      "serviceAccountName": "argo-workflows",
+      "volumes": [
+       {
+        "name": "cloudharness-allvalues",
+        "configMap": {
+         "name": "cloudharness-allvalues"
+        }
+       },
+       {
+        "name": "cloudharness-kc-accounts",
+        "secret": {
+         "secretName": "accounts"
+        }
+       },
+       {
+        "name": "projectdownload",
+        "persistentVolumeClaim": {
+         "claimName": "workspace-231"
+        }
+       }
+      ],
+      "affinity": {
+       "nodeAffinity": {
+        "preferredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "weight": 100,
+          "preference": {
+           "matchExpressions": [
+            {
+             "key": "hub.jupyter.org/node-purpose",
+             "operator": "In",
+             "values": [
+              "user"
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "podAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "labelSelector": {
+           "matchExpressions": [
+            {
+             "key": "workspace",
+             "operator": "In",
+             "values": [
+              "231"
+             ]
+            }
+           ]
+          },
+          "topologyKey": "kubernetes.io/hostname"
+         }
+        ]
+       }
+      },
+      "tolerations": [
+       {
+        "key": "cloudharness/temporary-job",
+        "operator": "Equal",
+        "value": "true"
+       },
+       {
+        "key": "hub.jupyter.org/dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "hub.jupyter.org_dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "node.kubernetes.io/not-ready",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       },
+       {
+        "key": "node.kubernetes.io/unreachable",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       }
+      ],
+      "ttlStrategy": {
+       "secondsAfterCompletion": 3600,
+       "secondsAfterSuccess": 1200,
+       "secondsAfterFailure": 604800
+      },
+      "podGC": {
+       "strategy": "OnWorkflowSuccess",
+       "deleteDelayDuration": "1200s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "workspace read while importing",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [
+      {
+       "id": -1,
+       "name": "Refreshing resources",
+       "status": null,
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "u",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "Importing resources, progress 0 of 1",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": null
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace read after import",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [
+      {
+       "id": 468,
+       "name": "CellNetworkBuilder.ipynb",
+       "status": "a",
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "g",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "resource add by url",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspaceresource",
+    "query": "",
+    "json": {
+     "name": "example.ipynb",
+     "origin": {
+      "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb"
+     },
+     "resource_type": "u",
+     "workspace_id": 231
+    },
+    "files": null
+   },
+   "response": {
+    "status": 201,
+    "content_type": "application/json",
+    "body": {
+     "id": 469,
+     "name": "example.ipynb",
+     "status": "p",
+     "timestamp_created": "2026-12-04T17:14:48.542180Z",
+     "timestamp_updated": "2026-12-04T17:14:48.542180Z",
+     "timestamp_last_opened": null,
+     "resource_type": "g",
+     "workspace_id": 231,
+     "origin": {
+      "name": [
+       "example.ipynb"
+      ],
+      "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb",
+      "osbrepository_id": null,
+      "size": null,
+      "timestamp_modified": null,
+      "ref": null,
+      "sha": null
+     },
+     "path": "example.ipynb"
+    }
+   },
+   "workflows": [
+    {
+     "name": "osb-copy-tasks-jobng4sm",
+     "spec": {
+      "templates": [
+       {
+        "name": "osb-copy-tasks-job-simpledag",
+        "inputs": {},
+        "outputs": {},
+        "metadata": {
+         "labels": {
+          "workspace": "231"
+         }
+        },
+        "steps": [
+         [
+          {
+           "name": "workflows-extract-download-2a06d072",
+           "template": "workflows-extract-download-2a06d072",
+           "arguments": {}
+          }
+         ],
+         [
+          {
+           "name": "workspaces-scan-workspace-908f3d7e",
+           "template": "workspaces-scan-workspace-908f3d7e",
+           "arguments": {}
+          }
+         ]
+        ]
+       },
+       {
+        "name": "workflows-extract-download-2a06d072",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "231"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workflows-extract-download:c8e98a6b1b49b3891e8dcbcd9d49674259b9d6ea",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-231:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "231"
+          },
+          {
+           "name": "folder"
+          },
+          {
+           "name": "path",
+           "value": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb"
+          },
+          {
+           "name": "url",
+           "value": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       },
+       {
+        "name": "workspaces-scan-workspace-908f3d7e",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "231"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workspaces-scan-workspace:cb327da5ab4e827009ca181b7aa30f7d5acad987",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-231:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "231"
+          },
+          {
+           "name": "queue",
+           "value": "osb-update-workspace-resources"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       }
+      ],
+      "entrypoint": "osb-copy-tasks-job-simpledag",
+      "arguments": {},
+      "serviceAccountName": "argo-workflows",
+      "volumes": [
+       {
+        "name": "cloudharness-allvalues",
+        "configMap": {
+         "name": "cloudharness-allvalues"
+        }
+       },
+       {
+        "name": "cloudharness-kc-accounts",
+        "secret": {
+         "secretName": "accounts"
+        }
+       },
+       {
+        "name": "projectdownload",
+        "persistentVolumeClaim": {
+         "claimName": "workspace-231"
+        }
+       }
+      ],
+      "affinity": {
+       "nodeAffinity": {
+        "preferredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "weight": 100,
+          "preference": {
+           "matchExpressions": [
+            {
+             "key": "hub.jupyter.org/node-purpose",
+             "operator": "In",
+             "values": [
+              "user"
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "podAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "labelSelector": {
+           "matchExpressions": [
+            {
+             "key": "workspace",
+             "operator": "In",
+             "values": [
+              "231"
+             ]
+            }
+           ]
+          },
+          "topologyKey": "kubernetes.io/hostname"
+         }
+        ]
+       }
+      },
+      "tolerations": [
+       {
+        "key": "cloudharness/temporary-job",
+        "operator": "Equal",
+        "value": "true"
+       },
+       {
+        "key": "hub.jupyter.org/dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "hub.jupyter.org_dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "node.kubernetes.io/not-ready",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       },
+       {
+        "key": "node.kubernetes.io/unreachable",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       }
+      ],
+      "ttlStrategy": {
+       "secondsAfterCompletion": 3600,
+       "secondsAfterSuccess": 1200,
+       "secondsAfterFailure": 604800
+      },
+      "podGC": {
+       "strategy": "OnWorkflowSuccess",
+       "deleteDelayDuration": "1200s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "resource read pending",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspaceresource/469",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 469,
+     "name": "example.ipynb",
+     "status": "p",
+     "timestamp_created": "2026-12-04T17:14:48.542180Z",
+     "timestamp_updated": "2026-12-04T17:14:48.542180Z",
+     "timestamp_last_opened": null,
+     "resource_type": "g",
+     "workspace_id": 231,
+     "origin": {
+      "name": null,
+      "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb",
+      "osbrepository_id": null,
+      "size": null,
+      "timestamp_modified": null,
+      "ref": null,
+      "sha": null
+     },
+     "path": "example.ipynb"
+    }
+   }
+  },
+  {
+   "name": "resource open pending",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspaceresource/469/open",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 422,
+    "content_type": "application/json",
+    "body": "WorkspaceResource with id 469 is not yet available for opening. Please wait until the status is a(vailable)"
+   }
+  },
+  {
+   "name": "workspace read with pending resource",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [
+      {
+       "id": 468,
+       "name": "CellNetworkBuilder.ipynb",
+       "status": "a",
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "g",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+      },
+      {
+       "id": 469,
+       "name": "example.ipynb",
+       "status": "p",
+       "timestamp_created": "2026-12-04T17:14:48.542180Z",
+       "timestamp_updated": "2026-12-04T17:14:48.542180Z",
+       "timestamp_last_opened": null,
+       "resource_type": "g",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "example.ipynb"
+      },
+      {
+       "id": -1,
+       "name": "Importing resources into workspace",
+       "status": null,
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "u",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "Importing resources",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": null
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace read after url import",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [
+      {
+       "id": 468,
+       "name": "CellNetworkBuilder.ipynb",
+       "status": "a",
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "g",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+      },
+      {
+       "id": 469,
+       "name": "example.ipynb",
+       "status": "a",
+       "timestamp_created": "2026-12-04T17:14:48.542180Z",
+       "timestamp_updated": "2026-12-04T17:14:48.542180Z",
+       "timestamp_last_opened": null,
+       "resource_type": "g",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "example.ipynb"
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "resource open",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspaceresource/468/open",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "Saved"
+   }
+  },
+  {
+   "name": "resource read available",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspaceresource/468",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 468,
+     "name": "CellNetworkBuilder.ipynb",
+     "status": "a",
+     "timestamp_created": null,
+     "timestamp_updated": null,
+     "timestamp_last_opened": "2026-12-04T17:15:23.358700Z",
+     "resource_type": "g",
+     "workspace_id": 231,
+     "origin": {
+      "name": null,
+      "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb",
+      "osbrepository_id": null,
+      "size": null,
+      "timestamp_modified": null,
+      "ref": null,
+      "sha": null
+     },
+     "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+    }
+   }
+  },
+  {
+   "name": "resource update",
+   "user": "me",
+   "request": {
+    "method": "PUT",
+    "path": "/workspaceresource/468",
+    "query": "",
+    "json": {
+     "name": "renamed-by-recorder",
+     "status": "a",
+     "resource_type": "g",
+     "workspace_id": 231,
+     "origin": {
+      "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+     },
+     "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "A parameter was passed in that is not a property in the model schema. The parameter is path. The model schema is {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"integer\", \"x-generated\": true}, \"name\": {\"type\": \"string\", \"description\": \"WorkspaceResource name\"}, \"status\": {\"type\": \"string\", \"description\": \"Resource status:\\n * a - Available\\n * e - Error, not available\\n * p - Pending\\n\", \"default\": \"p\"}, \"timestamp_created\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time of creation of the WorkspaceResource\"}, \"timestamp_updated\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time of last updating of the WorkspaceResource\"}, \"timestamp_last_opened\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time of last opening of the WorkspaceResource\"}, \"resource_type\": {\"type\": \"string\", \"description\": \"Resource type:\\n * e - Experimental\\n * m - Model\\n * g - Generic\\n * u - Unknown (to be defined)\\n\", \"default\": \"g\"}, \"origin\": {\"type\": \"string\", \"description\": \"Origin data JSON formatted of the WorkspaceResource\"}, \"workspace_id\": {\"type\": \"integer\", \"description\": \"workspace_id\"}, \"folder\": {\"type\": \"string\", \"description\": \"WorkspaceResource path where the resource will stored in the pvc.\"}}, \"required\": [\"name\", \"resource_type\"]}.",
+     "type": "MalformedModelDictionaryError",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/security/security_handler_factory.py\", line 388, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 196, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/crud/base_model_controller.py\", line 63, in put\n    return self.service.put(body, id_).to_dict()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 147, in put\n    dao = self.to_dao(body)\n          ^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 535, in to_dao\n    workspace_resource: TWorkspaceResourceEntity = super().to_dao(ws_dict)\n                                                   ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 120, in to_dao\n    return cls.repository.model.from_dict(**d)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/open_alchemy/utility_base.py\", line 237, in from_dict\n    init_dict = cls.construct_from_dict_init(**kwargs)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/open_alchemy/utility_base.py\", line 140, in construct_from_dict_init\n    raise exceptions.MalformedModelDictionaryError(\nopen_alchemy.exceptions.MalformedModelDictionaryError: A parameter was passed in that is not a property in the model schema. The parameter is path. The model schema is {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"integer\", \"x-generated\": true}, \"name\": {\"type\": \"string\", \"description\": \"WorkspaceResource name\"}, \"status\": {\"type\": \"string\", \"description\": \"Resource status:\\n * a - Available\\n * e - Error, not available\\n * p - Pending\\n\", \"default\": \"p\"}, \"timestamp_created\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time of creation of the WorkspaceResource\"}, \"timestamp_updated\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time of last updating of the WorkspaceResource\"}, \"timestamp_last_opened\": {\"type\": \"string\", \"format\": \"date-time\", \"description\": \"Date/time of last opening of the WorkspaceResource\"}, \"resource_type\": {\"type\": \"string\", \"description\": \"Resource type:\\n * e - Experimental\\n * m - Model\\n * g - Generic\\n * u - Unknown (to be defined)\\n\", \"default\": \"g\"}, \"origin\": {\"type\": \"string\", \"description\": \"Origin data JSON formatted of the WorkspaceResource\"}, \"workspace_id\": {\"type\": \"integer\", \"description\": \"workspace_id\"}, \"folder\": {\"type\": \"string\", \"description\": \"WorkspaceResource path where the resource will stored in the pvc.\"}}, \"required\": [\"name\", \"resource_type\"]}.\n"
+    }
+   }
+  },
+  {
+   "name": "resource delete",
+   "user": "me",
+   "request": {
+    "method": "DELETE",
+    "path": "/workspaceresource/469",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 204,
+    "content_type": "application/json",
+    "body": ""
+   },
+   "workflows": [
+    {
+     "name": "osb-delete-resource-job6bpqp",
+     "spec": {
+      "templates": [
+       {
+        "name": "osb-delete-resource-job-pipeline",
+        "inputs": {},
+        "outputs": {},
+        "metadata": {
+         "labels": {
+          "usesvolume": "workspace-231",
+          "workspace": "231"
+         }
+        },
+        "steps": [
+         [
+          {
+           "name": "osb-delete-resource",
+           "template": "osb-delete-resource",
+           "arguments": {}
+          }
+         ],
+         [
+          {
+           "name": "workspaces-scan-workspace-769e2d61",
+           "template": "workspaces-scan-workspace-769e2d61",
+           "arguments": {}
+          }
+         ]
+        ]
+       },
+       {
+        "name": "osb-delete-resource",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "usesvolume": "workspace-231",
+          "workspace": "231"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/cloudharness-base:3fbd86611eebbf5c3a128eef39f2781a47e65502",
+         "command": [
+          "rm",
+          "-Rf",
+          "project_download/example.ipynb"
+         ],
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-231:/project_download"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       },
+       {
+        "name": "workspaces-scan-workspace-769e2d61",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "usesvolume": "workspace-231",
+          "workspace": "231"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workspaces-scan-workspace:cb327da5ab4e827009ca181b7aa30f7d5acad987",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-231:/project_download"
+          },
+          {
+           "name": "workspace_id",
+           "value": "231"
+          },
+          {
+           "name": "queue",
+           "value": "osb-update-workspace-resources"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       }
+      ],
+      "entrypoint": "osb-delete-resource-job-pipeline",
+      "arguments": {},
+      "serviceAccountName": "argo-workflows",
+      "volumes": [
+       {
+        "name": "cloudharness-allvalues",
+        "configMap": {
+         "name": "cloudharness-allvalues"
+        }
+       },
+       {
+        "name": "cloudharness-kc-accounts",
+        "secret": {
+         "secretName": "accounts"
+        }
+       },
+       {
+        "name": "projectdownload",
+        "persistentVolumeClaim": {
+         "claimName": "workspace-231"
+        }
+       }
+      ],
+      "affinity": {
+       "nodeAffinity": {
+        "preferredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "weight": 100,
+          "preference": {
+           "matchExpressions": [
+            {
+             "key": "hub.jupyter.org/node-purpose",
+             "operator": "In",
+             "values": [
+              "user"
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "podAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "labelSelector": {
+           "matchExpressions": [
+            {
+             "key": "workspace",
+             "operator": "In",
+             "values": [
+              "231"
+             ]
+            }
+           ]
+          },
+          "topologyKey": "kubernetes.io/hostname"
+         },
+         {
+          "labelSelector": {
+           "matchExpressions": [
+            {
+             "key": "usesvolume",
+             "operator": "In",
+             "values": [
+              "workspace-231"
+             ]
+            }
+           ]
+          },
+          "topologyKey": "kubernetes.io/hostname"
+         }
+        ]
+       }
+      },
+      "tolerations": [
+       {
+        "key": "cloudharness/temporary-job",
+        "operator": "Equal",
+        "value": "true"
+       },
+       {
+        "key": "hub.jupyter.org/dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "hub.jupyter.org_dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "node.kubernetes.io/not-ready",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       },
+       {
+        "key": "node.kubernetes.io/unreachable",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       }
+      ],
+      "ttlStrategy": {
+       "secondsAfterCompletion": 3600,
+       "secondsAfterSuccess": 1200,
+       "secondsAfterFailure": 604800
+      },
+      "podGC": {
+       "strategy": "OnWorkflowSuccess",
+       "deleteDelayDuration": "1200s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "resource read deleted",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspaceresource/469",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "'NoneType' object has no attribute 'workspace_id'",
+     "type": "AttributeError",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/security/security_handler_factory.py\", line 388, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/crud/base_model_controller.py\", line 50, in get\n    obj = self.service.get(id_)\n          ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 599, in get\n    workspace_resource: WorkspaceResourceEntity = super().get(id_)\n                                                  ^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 141, in get\n    if not self.is_authorized(res):\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 593, in is_authorized\n    self.workspace_service.get(resource.workspace_id)\n                               ^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'workspace_id'\n"
+    }
+   }
+  },
+  {
+   "name": "workspace read after resource delete",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": 468,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [
+      {
+       "id": 468,
+       "name": "CellNetworkBuilder.ipynb",
+       "status": "a",
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": "2026-12-04T17:15:23.358700Z",
+       "resource_type": "g",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace read before edit",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording from repository",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:14:00.328884Z",
+     "last_opened_resource_id": 468,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      }
+     ],
+     "resources": [
+      {
+       "id": 468,
+       "name": "CellNetworkBuilder.ipynb",
+       "status": "a",
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": "2026-12-04T17:15:23.358700Z",
+       "resource_type": "g",
+       "workspace_id": 231,
+       "origin": {
+        "name": null,
+        "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "BindsNETShowcase/main/NeuroML2/CellNetworkBuilder.ipynb"
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace update",
+   "user": "me",
+   "request": {
+    "method": "PUT",
+    "path": "/workspace/231",
+    "query": "",
+    "json": {
+     "name": "osb-api-recording edited",
+     "description": "osb-api-recording from repository",
+     "last_opened_resource_id": 468,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "collaborators": [],
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "tag": "osb-api-recording-edited"
+      }
+     ]
+    },
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording edited",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:15:59.773448Z",
+     "last_opened_resource_id": 468,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "id": 4180,
+       "tag": "osb-api-recording-edited"
+      }
+     ],
+     "resources": [],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace read after edit",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording edited",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:15:59.773448Z",
+     "last_opened_resource_id": 468,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "id": 4180,
+       "tag": "osb-api-recording-edited"
+      }
+     ],
+     "resources": [],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace thumbnail",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/231/thumbnail",
+    "query": "",
+    "json": null,
+    "files": {
+     "thumbNail": {
+      "filename": "blob",
+      "content_type": "image/png",
+      "content_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+     }
+    }
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "Saved"
+   }
+  },
+  {
+   "name": "workspace gallery add",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/231/gallery",
+    "query": "",
+    "json": null,
+    "files": {
+     "image": {
+      "filename": "gallery.png",
+      "content_type": "image/png",
+      "content_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+     }
+    }
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "_save_image() got an unexpected keyword argument 'id'",
+     "type": "TypeError",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/security/security_handler_factory.py\", line 388, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 196, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/workspace_controller.py\", line 61, in addimage\n    saved_filename = _save_image(id=id_, image=image, dirname=Config.WORKSPACES_DIR)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: _save_image() got an unexpected keyword argument 'id'\n"
+    }
+   }
+  },
+  {
+   "name": "workspace read with gallery",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 231,
+     "name": "osb-api-recording edited",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:14:00.328884Z",
+     "timestamp_updated": "2026-12-04T17:15:59.773448Z",
+     "last_opened_resource_id": 468,
+     "thumbnail": "workspaces/231/thumbnail.png",
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [
+      {
+       "id": 4178,
+       "tag": "osb-api-recording"
+      },
+      {
+       "id": 4180,
+       "tag": "osb-api-recording-edited"
+      }
+     ],
+     "resources": [],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace gallery delete missing",
+   "user": "me",
+   "request": {
+    "method": "DELETE",
+    "path": "/workspace/231/gallery/999999999",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 404,
+    "content_type": "application/json",
+    "body": "Workspace Image with id 999999999 not found."
+   }
+  },
+  {
+   "name": "workspace open",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231/open",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "status": "ready",
+     "workspace_id": 231
+    }
+   }
+  },
+  {
+   "name": "workspace list mine",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace",
+    "query": "page=1&per_page=1000&q=user_id%3Dd0b4b823-cc6e-5069-8044-6d1dc6b5cc7f&tags=",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "pagination": {
+      "current_page": 1,
+      "number_of_pages": 1,
+      "total": 2
+     },
+     "workspaces": [
+      {
+       "id": 231,
+       "name": "osb-api-recording edited",
+       "description": "osb-api-recording from repository",
+       "timestamp_created": "2026-12-04T17:14:00.328884Z",
+       "timestamp_updated": "2026-12-04T17:15:59.773448Z",
+       "last_opened_resource_id": 468,
+       "thumbnail": "workspaces/231/thumbnail.png",
+       "gallery": [],
+       "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+       "publicable": false,
+       "featured": false,
+       "collaborators": [],
+       "tags": [
+        {
+         "id": 4178,
+         "tag": "osb-api-recording"
+        },
+        {
+         "id": 4180,
+         "tag": "osb-api-recording-edited"
+        }
+       ],
+       "resources": [],
+       "user": {
+        "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+        "first_name": "Me",
+        "last_name": "Recorded",
+        "username": "me",
+        "email": "me@example.org"
+       }
+      },
+      {
+       "id": 18,
+       "name": "np",
+       "description": "np",
+       "timestamp_created": "2026-10-23T08:16:40.184421Z",
+       "timestamp_updated": "2026-10-23T08:16:40.184421Z",
+       "gallery": [],
+       "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+       "publicable": false,
+       "featured": false,
+       "collaborators": [],
+       "tags": [],
+       "resources": [],
+       "user": {
+        "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+        "first_name": "Me",
+        "last_name": "Recorded",
+        "username": "me",
+        "email": "me@example.org"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "workspace list by tag",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace",
+    "query": "page=1&per_page=24&q=&tags=osb-api-recording",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "pagination": {
+      "current_page": 1,
+      "number_of_pages": 1,
+      "total": 1
+     },
+     "workspaces": [
+      {
+       "id": 231,
+       "name": "osb-api-recording edited",
+       "description": "osb-api-recording from repository",
+       "timestamp_created": "2026-12-04T17:14:00.328884Z",
+       "timestamp_updated": "2026-12-04T17:15:59.773448Z",
+       "last_opened_resource_id": 468,
+       "thumbnail": "workspaces/231/thumbnail.png",
+       "gallery": [],
+       "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+       "publicable": false,
+       "featured": false,
+       "collaborators": [],
+       "tags": [
+        {
+         "id": 4178,
+         "tag": "osb-api-recording"
+        },
+        {
+         "id": 4180,
+         "tag": "osb-api-recording-edited"
+        }
+       ],
+       "resources": [],
+       "user": {
+        "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+        "first_name": "Me",
+        "last_name": "Recorded",
+        "username": "me",
+        "email": "me@example.org"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "workspace list by name",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace",
+    "query": "page=1&per_page=24&q=name__like%3Dosb-api-recording%2Bdescription__like%3Dosb-api-recording&tags=",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "pagination": {
+      "current_page": 1,
+      "number_of_pages": 1,
+      "total": 1
+     },
+     "workspaces": [
+      {
+       "id": 231,
+       "name": "osb-api-recording edited",
+       "description": "osb-api-recording from repository",
+       "timestamp_created": "2026-12-04T17:14:00.328884Z",
+       "timestamp_updated": "2026-12-04T17:15:59.773448Z",
+       "last_opened_resource_id": 468,
+       "thumbnail": "workspaces/231/thumbnail.png",
+       "gallery": [],
+       "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+       "publicable": false,
+       "featured": false,
+       "collaborators": [],
+       "tags": [
+        {
+         "id": 4178,
+         "tag": "osb-api-recording"
+        },
+        {
+         "id": 4180,
+         "tag": "osb-api-recording-edited"
+        }
+       ],
+       "resources": [],
+       "user": {
+        "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+        "first_name": "Me",
+        "last_name": "Recorded",
+        "username": "me",
+        "email": "me@example.org"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "workspace refresh",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/231/import",
+    "query": "",
+    "json": {},
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "(400)\nReason: Bad Request\nHTTP response headers: HTTPHeaderDict({'Content-Type': 'application/json', 'Grpc-Metadata-Content-Type': 'application/grpc', 'Grpc-Metadata-Trailer': 'Grpc-Status, Grpc-Message, Grpc-Status-Details-Bin', 'X-Ratelimit-Limit': '1000', 'X-Ratelimit-Remaining': '999', 'X-Ratelimit-Reset': 'Fri, 04 Dec 2026 17:16:06 UTC', 'Date': 'Fri, 04 Dec 2026 17:16:05 GMT', 'Content-Length': '366'})\nHTTP response body: {\"code\":3,\"message\":\"Workflow.argoproj.io \\\"osb-copy-tasks-jobs8m89\\\" is invalid: [spec.templates[0].steps[0]: Invalid value: \\\"null\\\": spec.templates[0].steps[0] in body must be of type array: \\\"null\\\", \\u003cnil\\u003e: Invalid value: null: some validation rules were not checked because the object was invalid; correct the existing errors to complete validation]\"}\n",
+     "type": "ApiException",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/security/security_handler_factory.py\", line 388, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 196, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/workspace_controller.py\", line 98, in import_resources\n    copy_origins(id_, resource_origins)\n  File \"/usr/src/app/workspaces/helpers/etl_helpers.py\", line 45, in copy_origins\n    workflow.run_copy_tasks(workspace_id, tasks)\n  File \"/usr/src/app/workspaces/service/workflow.py\", line 60, in run_copy_tasks\n    workflow = op.execute()\n               ^^^^^^^^^^^^\n  File \"/libraries/cloudharness-common/cloudharness/workflows/operations.py\", line 352, in execute\n    return self.submit(**kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/libraries/cloudharness-common/cloudharness/workflows/operations.py\", line 221, in submit\n    self.persisted = argo_service.submit_workflow(op, **kwargs)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/libraries/cloudharness-common/cloudharness/workflows/argo_service.py\", line 237, in submit_workflow\n    wf = service.create_workflow(namespace, req, **options)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/api/workflow_service_api.py\", line 1508, in create_workflow\n    return self.create_workflow_endpoint.call_with_http_info(**kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/api_client.py\", line 850, in call_with_http_info\n    return self.api_client.call_api(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/api_client.py\", line 409, in call_api\n    return self.__call_api(resource_path, method,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/api_client.py\", line 203, in __call_api\n    raise e\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/api_client.py\", line 196, in __call_api\n    response_data = self.request(\n                    ^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/api_client.py\", line 455, in request\n    return self.rest_client.POST(url,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/rest.py\", line 280, in POST\n    return self.request(\"POST\", url,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/argo_workflows/rest.py\", line 239, in request\n    raise ApiException(http_resp=r)\nargo_workflows.exceptions.ApiException: (400)\nReason: Bad Request\nHTTP response headers: HTTPHeaderDict({'Content-Type': 'application/json', 'Grpc-Metadata-Content-Type': 'application/grpc', 'Grpc-Metadata-Trailer': 'Grpc-Status, Grpc-Message, Grpc-Status-Details-Bin', 'X-Ratelimit-Limit': '1000', 'X-Ratelimit-Remaining': '999', 'X-Ratelimit-Reset': 'Fri, 04 Dec 2026 17:16:06 UTC', 'Date': 'Fri, 04 Dec 2026 17:16:05 GMT', 'Content-Length': '366'})\nHTTP response body: {\"code\":3,\"message\":\"Workflow.argoproj.io \\\"osb-copy-tasks-jobs8m89\\\" is invalid: [spec.templates[0].steps[0]: Invalid value: \\\"null\\\": spec.templates[0].steps[0] in body must be of type array: \\\"null\\\", \\u003cnil\\u003e: Invalid value: null: some validation rules were not checked because the object was invalid; correct the existing errors to complete validation]\"}\n\n"
+    }
+   },
+   "workflows": []
+  },
+  {
+   "name": "workspace clone",
+   "user": "me",
+   "request": {
+    "method": "PUT",
+    "path": "/workspace/231/clone",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 232,
+     "name": "Clone of osb-api-recording edited",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:16:15.459619",
+     "timestamp_updated": "2026-12-04T17:16:15.459619",
+     "last_opened_resource_id": 468,
+     "thumbnail": "workspaces/231/thumbnail.png",
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [],
+     "resources": []
+    }
+   },
+   "workflows": [
+    {
+     "name": "osb-clone-workspace-jobml6pg",
+     "spec": {
+      "templates": [
+       {
+        "name": "osb-clone-workspace-job-pipeline",
+        "inputs": {},
+        "outputs": {},
+        "metadata": {
+         "labels": {
+          "workspace": "232"
+         }
+        },
+        "steps": [
+         [
+          {
+           "name": "clone-workspace-data",
+           "template": "clone-workspace-data",
+           "arguments": {}
+          }
+         ],
+         [
+          {
+           "name": "workspaces-scan-workspace-74d0a35b",
+           "template": "workspaces-scan-workspace-74d0a35b",
+           "arguments": {}
+          }
+         ]
+        ]
+       },
+       {
+        "name": "clone-workspace-data",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "232"
+         }
+        },
+        "script": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/cloudharness-base:3fbd86611eebbf5c3a128eef39f2781a47e65502",
+         "command": [
+          "bash"
+         ],
+         "env": [],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "source",
+           "mountPath": "/source"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "source": "sleep 1 && cp -R /source/* /project_download && chown -R 1000:1000 /project_download"
+        }
+       },
+       {
+        "name": "workspaces-scan-workspace-74d0a35b",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "232"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workspaces-scan-workspace:cb327da5ab4e827009ca181b7aa30f7d5acad987",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-232:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "232"
+          },
+          {
+           "name": "queue",
+           "value": "osb-update-workspace-resources"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "source",
+           "mountPath": "/source"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       }
+      ],
+      "entrypoint": "osb-clone-workspace-job-pipeline",
+      "arguments": {},
+      "serviceAccountName": "argo-workflows",
+      "volumes": [
+       {
+        "name": "cloudharness-allvalues",
+        "configMap": {
+         "name": "cloudharness-allvalues"
+        }
+       },
+       {
+        "name": "cloudharness-kc-accounts",
+        "secret": {
+         "secretName": "accounts"
+        }
+       },
+       {
+        "name": "source",
+        "persistentVolumeClaim": {
+         "claimName": "workspace-231"
+        }
+       },
+       {
+        "name": "projectdownload",
+        "persistentVolumeClaim": {
+         "claimName": "workspace-232"
+        }
+       }
+      ],
+      "affinity": {
+       "nodeAffinity": {
+        "preferredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "weight": 100,
+          "preference": {
+           "matchExpressions": [
+            {
+             "key": "hub.jupyter.org/node-purpose",
+             "operator": "In",
+             "values": [
+              "user"
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "podAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "labelSelector": {
+           "matchExpressions": [
+            {
+             "key": "workspace",
+             "operator": "In",
+             "values": [
+              "232"
+             ]
+            }
+           ]
+          },
+          "topologyKey": "kubernetes.io/hostname"
+         }
+        ]
+       }
+      },
+      "tolerations": [
+       {
+        "key": "cloudharness/temporary-job",
+        "operator": "Equal",
+        "value": "true"
+       },
+       {
+        "key": "hub.jupyter.org/dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "hub.jupyter.org_dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "node.kubernetes.io/not-ready",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       },
+       {
+        "key": "node.kubernetes.io/unreachable",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       }
+      ],
+      "ttlStrategy": {
+       "secondsAfterCompletion": 3600,
+       "secondsAfterSuccess": 1200,
+       "secondsAfterFailure": 604800
+      },
+      "podGC": {
+       "strategy": "OnWorkflowSuccess",
+       "deleteDelayDuration": "1200s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "workspace read clone",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/232",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 232,
+     "name": "Clone of osb-api-recording edited",
+     "description": "osb-api-recording from repository",
+     "timestamp_created": "2026-12-04T17:16:15.459619Z",
+     "timestamp_updated": "2026-12-04T17:16:15.459619Z",
+     "last_opened_resource_id": 468,
+     "thumbnail": "workspaces/231/thumbnail.png",
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": false,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [],
+     "resources": [
+      {
+       "id": -1,
+       "name": "Refreshing resources",
+       "status": null,
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "u",
+       "workspace_id": 232,
+       "origin": {
+        "name": null,
+        "path": "Importing resources, progress 0 of 1",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": null
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace create with resource",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace",
+    "query": "",
+    "json": {
+     "name": "osb-api-recording with resource",
+     "description": "osb-api-recording with resource",
+     "publicable": true,
+     "tags": [],
+     "resources": [
+      {
+       "name": "example.ipynb",
+       "origin": {
+        "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb"
+       },
+       "resource_type": "u",
+       "status": "p"
+      }
+     ]
+    },
+    "files": null
+   },
+   "response": {
+    "status": 201,
+    "content_type": "application/json",
+    "body": {
+     "id": 233,
+     "name": "osb-api-recording with resource",
+     "description": "osb-api-recording with resource",
+     "timestamp_created": "2026-12-04T17:16:26.984583Z",
+     "timestamp_updated": "2026-12-04T17:16:26.984583Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": true,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [],
+     "resources": [
+      {
+       "id": 470,
+       "name": "example.ipynb",
+       "status": "p",
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "g",
+       "workspace_id": 233,
+       "origin": {
+        "name": [
+         "example.ipynb"
+        ],
+        "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "example.ipynb"
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   },
+   "workflows": [
+    {
+     "name": "osb-copy-tasks-jobts9v9",
+     "spec": {
+      "templates": [
+       {
+        "name": "osb-copy-tasks-job-simpledag",
+        "inputs": {},
+        "outputs": {},
+        "metadata": {
+         "labels": {
+          "workspace": "233"
+         }
+        },
+        "steps": [
+         [
+          {
+           "name": "workflows-extract-download-f2359112",
+           "template": "workflows-extract-download-f2359112",
+           "arguments": {}
+          }
+         ],
+         [
+          {
+           "name": "workspaces-scan-workspace-1b0ca754",
+           "template": "workspaces-scan-workspace-1b0ca754",
+           "arguments": {}
+          }
+         ]
+        ]
+       },
+       {
+        "name": "workflows-extract-download-f2359112",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "233"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workflows-extract-download:c8e98a6b1b49b3891e8dcbcd9d49674259b9d6ea",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-233:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "233"
+          },
+          {
+           "name": "folder"
+          },
+          {
+           "name": "path",
+           "value": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb"
+          },
+          {
+           "name": "url",
+           "value": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       },
+       {
+        "name": "workspaces-scan-workspace-1b0ca754",
+        "inputs": {},
+        "outputs": {},
+        "affinity": {
+         "podAffinity": {}
+        },
+        "metadata": {
+         "labels": {
+          "workspace": "233"
+         }
+        },
+        "container": {
+         "name": "",
+         "image": "gcr.io/metacellllc/osb/workspaces-scan-workspace:cb327da5ab4e827009ca181b7aa30f7d5acad987",
+         "env": [
+          {
+           "name": "shared_directory",
+           "value": "workspace-233:/project_download:rwx"
+          },
+          {
+           "name": "workspace_id",
+           "value": "233"
+          },
+          {
+           "name": "queue",
+           "value": "osb-update-workspace-resources"
+          }
+         ],
+         "resources": {},
+         "volumeMounts": [
+          {
+           "name": "cloudharness-allvalues",
+           "mountPath": "/opt/cloudharness/resources/allvalues.yaml",
+           "subPath": "allvalues.yaml"
+          },
+          {
+           "name": "cloudharness-kc-accounts",
+           "mountPath": "/opt/cloudharness/resources/auth"
+          },
+          {
+           "name": "projectdownload",
+           "mountPath": "/project_download"
+          }
+         ],
+         "imagePullPolicy": "IfNotPresent"
+        },
+        "retryStrategy": {
+         "limit": 10
+        }
+       }
+      ],
+      "entrypoint": "osb-copy-tasks-job-simpledag",
+      "arguments": {},
+      "serviceAccountName": "argo-workflows",
+      "volumes": [
+       {
+        "name": "cloudharness-allvalues",
+        "configMap": {
+         "name": "cloudharness-allvalues"
+        }
+       },
+       {
+        "name": "cloudharness-kc-accounts",
+        "secret": {
+         "secretName": "accounts"
+        }
+       },
+       {
+        "name": "projectdownload",
+        "persistentVolumeClaim": {
+         "claimName": "workspace-233"
+        }
+       }
+      ],
+      "affinity": {
+       "nodeAffinity": {
+        "preferredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "weight": 100,
+          "preference": {
+           "matchExpressions": [
+            {
+             "key": "hub.jupyter.org/node-purpose",
+             "operator": "In",
+             "values": [
+              "user"
+             ]
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "podAffinity": {
+        "requiredDuringSchedulingIgnoredDuringExecution": [
+         {
+          "labelSelector": {
+           "matchExpressions": [
+            {
+             "key": "workspace",
+             "operator": "In",
+             "values": [
+              "233"
+             ]
+            }
+           ]
+          },
+          "topologyKey": "kubernetes.io/hostname"
+         }
+        ]
+       }
+      },
+      "tolerations": [
+       {
+        "key": "cloudharness/temporary-job",
+        "operator": "Equal",
+        "value": "true"
+       },
+       {
+        "key": "hub.jupyter.org/dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "hub.jupyter.org_dedicated",
+        "operator": "Equal",
+        "value": "user",
+        "effect": "NoSchedule"
+       },
+       {
+        "key": "node.kubernetes.io/not-ready",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       },
+       {
+        "key": "node.kubernetes.io/unreachable",
+        "operator": "Exists",
+        "effect": "NoExecute",
+        "tolerationSeconds": 300
+       }
+      ],
+      "ttlStrategy": {
+       "secondsAfterCompletion": 3600,
+       "secondsAfterSuccess": 1200,
+       "secondsAfterFailure": 604800
+      },
+      "podGC": {
+       "strategy": "OnWorkflowSuccess",
+       "deleteDelayDuration": "1200s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "workspace read created with resource",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/233",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "id": 233,
+     "name": "osb-api-recording with resource",
+     "description": "osb-api-recording with resource",
+     "timestamp_created": "2026-12-04T17:16:26.984583Z",
+     "timestamp_updated": "2026-12-04T17:16:26.984583Z",
+     "last_opened_resource_id": null,
+     "thumbnail": null,
+     "gallery": [],
+     "user_id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+     "publicable": true,
+     "featured": false,
+     "license": null,
+     "collaborators": [],
+     "storage": null,
+     "tags": [],
+     "resources": [
+      {
+       "id": 470,
+       "name": "example.ipynb",
+       "status": "p",
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "g",
+       "workspace_id": 233,
+       "origin": {
+        "name": null,
+        "path": "https://raw.githubusercontent.com/OpenSourceBrain/NeuroElectroSciUnit/master/example.ipynb",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": "example.ipynb"
+      },
+      {
+       "id": -1,
+       "name": "Importing resources into workspace",
+       "status": null,
+       "timestamp_created": null,
+       "timestamp_updated": null,
+       "timestamp_last_opened": null,
+       "resource_type": "u",
+       "workspace_id": 233,
+       "origin": {
+        "name": null,
+        "path": "Importing resources",
+        "osbrepository_id": null,
+        "size": null,
+        "timestamp_modified": null,
+        "ref": null,
+        "sha": null
+       },
+       "path": null
+      }
+     ],
+     "user": {
+      "id": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f",
+      "first_name": "Me",
+      "last_name": "Recorded",
+      "username": "me",
+      "email": "me@example.org"
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace create invalid",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace",
+    "query": "",
+    "json": {
+     "description": "no name"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "body": {
+     "type": "about:blank",
+     "title": "Bad Request",
+     "detail": "'name' is a required property",
+     "status": 400
+    }
+   }
+  },
+  {
+   "name": "resource create invalid",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspaceresource",
+    "query": "",
+    "json": {
+     "name": "no type"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "body": {
+     "type": "about:blank",
+     "title": "Bad Request",
+     "detail": "'resource_type' is a required property",
+     "status": 400
+    }
+   }
+  },
+  {
+   "name": "repository create invalid",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/osbrepository",
+    "query": "",
+    "json": {
+     "name": "no uri"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "body": {
+     "type": "about:blank",
+     "title": "Bad Request",
+     "detail": "'repository_type' is a required property",
+     "status": 400
+    }
+   }
+  },
+  {
+   "name": "run invalid path",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/231/run",
+    "query": "",
+    "json": {
+     "repo": {
+      "dir": "../escape"
+     },
+     "notebooks": [
+      "a.ipynb"
+     ],
+     "output_dir": "out",
+     "results": {
+      "notebooks": "executed",
+      "log": "run.log"
+     }
+    },
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": "repo.dir must not contain '..'"
+   }
+  },
+  {
+   "name": "run missing fields",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/231/run",
+    "query": "",
+    "json": {
+     "notebooks": []
+    },
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "body": {
+     "type": "about:blank",
+     "title": "Bad Request",
+     "detail": "'repo' is a required property",
+     "status": 400
+    }
+   }
+  },
+  {
+   "name": "run bad image",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/231/run",
+    "query": "",
+    "json": {
+     "repo": {
+      "dir": "run/repo"
+     },
+     "notebooks": [
+      "a.ipynb"
+     ],
+     "output_dir": "out",
+     "results": {
+      "notebooks": "run/executed",
+      "log": "run/run.log"
+     },
+     "image": "docker.io/library/python:3"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": "image must be a workspace application (jupyterlab, netpyne, nwb-explorer) or an image under gcr.io/metacellllc/"
+   }
+  },
+  {
+   "name": "run missing workspace",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/workspace/999999999/run",
+    "query": "",
+    "json": {
+     "repo": {
+      "dir": "run/repo"
+     },
+     "notebooks": [
+      "a.ipynb"
+     ],
+     "output_dir": "out",
+     "results": {
+      "notebooks": "run/executed",
+      "log": "run/run.log"
+     }
+    },
+    "files": null
+   },
+   "response": {
+    "status": 404,
+    "content_type": "application/json",
+    "body": "Workspace with id 999999999 not found."
+   }
+  },
+  {
+   "name": "dandi urls invalid",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/dandi/get_upload_urls",
+    "query": "",
+    "json": {
+     "instance": "nope"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "body": {
+     "type": "about:blank",
+     "title": "Bad Request",
+     "detail": "'username' is a required property",
+     "status": 400
+    }
+   }
+  },
+  {
+   "name": "dandi urls unknown user",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/dandi/get_upload_urls",
+    "query": "",
+    "json": {
+     "instance": "dandi-sandbox",
+     "username": "osb-api-recording-nobody",
+     "dandiset_id": "000001",
+     "filename": "a.nwb",
+     "size": 1,
+     "dandi_etag": "00000000000000000000000000000000-1"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 503,
+    "content_type": "application/json",
+    "body": "DANDI uploads are not available right now"
+   }
+  },
+  {
+   "name": "dandi validate foreign path",
+   "user": "me",
+   "request": {
+    "method": "POST",
+    "path": "/dandi/validate_upload",
+    "query": "",
+    "json": {
+     "instance": "dandi-sandbox",
+     "username": "osb-api-recording-nobody",
+     "dandiset_id": "000001",
+     "path": "someone-else/d2f19dff-6054-4393-8d8a-d91c78606a9f/a.nwb",
+     "blob_id": "582a1873-7bac-4321-9eff-fee440374f8e"
+    },
+    "files": null
+   },
+   "response": {
+    "status": 403,
+    "content_type": "application/json",
+    "body": "The path does not belong to the caller: 'someone-else/d2f19dff-6054-4393-8d8a-d91c78606a9f/a.nwb'"
+   }
+  },
+  {
+   "name": "user resource counts",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/user-resource-counts",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+     "ef8e6d9e-97ee-534b-9e86-c2bfe242a2c5": {
+      "workspaces": 3,
+      "repositories": 0
+     },
+     "0b46415a-5ee1-524e-8409-afd35d04dce5": {
+      "workspaces": 3,
+      "repositories": 1
+     },
+     "661f4c30-ced7-5098-a67b-5bcec6ac17ef": {
+      "workspaces": 1,
+      "repositories": 0
+     },
+     "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f": {
+      "workspaces": 4,
+      "repositories": 1
+     },
+     "0b6b69a5-d1f8-5fb9-900d-92abce4a9c2c": {
+      "workspaces": 3,
+      "repositories": 1
+     },
+     "6eee1e9b-fa2d-56f5-b40e-bb3c2191fb42": {
+      "workspaces": 5,
+      "repositories": 0
+     },
+     "ed116a6b-ed35-545b-a6f8-0f29d8252b32": {
+      "workspaces": 0,
+      "repositories": 3102
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace delete",
+   "user": "me",
+   "request": {
+    "method": "DELETE",
+    "path": "/workspace/233",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 204,
+    "content_type": "application/json",
+    "body": ""
+   }
+  },
+  {
+   "name": "workspace read deleted",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/233",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": "Access to the requested resources not authorized"
+   }
+  },
+  {
+   "name": "workspace delete",
+   "user": "me",
+   "request": {
+    "method": "DELETE",
+    "path": "/workspace/232",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 204,
+    "content_type": "application/json",
+    "body": ""
+   }
+  },
+  {
+   "name": "workspace read deleted",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/232",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": "Access to the requested resources not authorized"
+   }
+  },
+  {
+   "name": "workspace delete",
+   "user": "me",
+   "request": {
+    "method": "DELETE",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 204,
+    "content_type": "application/json",
+    "body": ""
+   }
+  },
+  {
+   "name": "workspace read deleted",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/workspace/231",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": "Access to the requested resources not authorized"
+   }
+  },
+  {
+   "name": "repository delete",
+   "user": "me",
+   "request": {
+    "method": "DELETE",
+    "path": "/osbrepository/3162",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 204,
+    "content_type": "application/json",
+    "body": ""
+   }
+  },
+  {
+   "name": "repository read deleted",
+   "user": "me",
+   "request": {
+    "method": "GET",
+    "path": "/osbrepository/3162",
+    "query": "",
+    "json": null,
+    "files": null
+   },
+   "response": {
+    "status": 500,
+    "content_type": "text/html",
+    "body": {
+     "description": "'NoneType' object has no attribute 'repository_type'",
+     "type": "AttributeError",
+     "trace": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1823, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1799, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/controllers/crud/crud_controllers.py\", line 66, in get\n    osbrepository_ext = self.service.get(id_)\n                        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/service/crud_service.py\", line 140, in get\n    res = self.repository.get(id_)\n          ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/src/app/workspaces/persistence/crud_persistence.py\", line 135, in get\n    repository_type=repository.repository_type, uri=repository.uri\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'repository_type'\n"
+    }
+   }
+  }
+ ],
+ "users": {
+  "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f": {
+   "alias": "me",
+   "administrator": true
+  },
+  "ef8e6d9e-97ee-534b-9e86-c2bfe242a2c5": {
+   "alias": "user1",
+   "administrator": false
+  },
+  "0b46415a-5ee1-524e-8409-afd35d04dce5": {
+   "alias": "user2",
+   "administrator": false
+  },
+  "661f4c30-ced7-5098-a67b-5bcec6ac17ef": {
+   "alias": "user3",
+   "administrator": false
+  },
+  "0b6b69a5-d1f8-5fb9-900d-92abce4a9c2c": {
+   "alias": "user4",
+   "administrator": false
+  },
+  "6eee1e9b-fa2d-56f5-b40e-bb3c2191fb42": {
+   "alias": "user5",
+   "administrator": false
+  },
+  "ed116a6b-ed35-545b-a6f8-0f29d8252b32": {
+   "alias": "user6",
+   "administrator": false
+  }
+ },
+ "me": "d0b4b823-cc6e-5069-8044-6d1dc6b5cc7f"
+}

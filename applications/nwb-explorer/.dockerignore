@@ -9,3 +9,4 @@
 **/*.log
 **/.jupyter-config
 **/.vs-code
+**/.venv

@@ -1,0 +1,4 @@
+# The cloud-harness base image brings kubernetes >= 29, whose recent releases
+# need pydantic >= 2.14: a hard pin here would downgrade pydantic under it.
+pydantic>=2.9.2,<3
+django-ninja>=1.0,<2

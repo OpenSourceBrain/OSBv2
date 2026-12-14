@@ -1,0 +1,3414 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OSB Workspaces manager API",
+    "version": "0.2.0",
+    "description": "Opensource Brain Platform - Reference Workspaces manager API"
+  },
+  "paths": {
+    "/api/live": {
+      "get": {
+        "operationId": "workspaces_api_live",
+        "summary": "Test if application is healthy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Application is not healthy"
+          }
+        },
+        "tags": [
+          "k8s"
+        ]
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "operationId": "workspaces_api_ready",
+        "summary": "Test if application is ready to take requests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Application is not ready yet"
+          }
+        },
+        "tags": [
+          "k8s"
+        ]
+      }
+    },
+    "/api/user-resource-counts": {
+      "get": {
+        "operationId": "workspaces_api_user_resource_counts",
+        "summary": "Per-user workspace and repository counts (admin only).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/UserResourceCount"
+                  },
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not authorized."
+          }
+        },
+        "description": "Per-user workspace and repository counts.",
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace": {
+      "get": {
+        "operationId": "workspaces_api_workspace_get",
+        "summary": "Used to list all available workspaces.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "schema": {
+              "default": 20,
+              "title": "Per Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tags",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tags"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InlineResponse200"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      },
+      "post": {
+        "operationId": "workspaces_api_workspace_post",
+        "summary": "Used to save a Workspace to the repository. The user_id (keycloak user id) will be automatically filled with the current user",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The Workspace already exists."
+          },
+          "405": {
+            "description": "Not allowed to create a new workspace"
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Workspace"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}": {
+      "get": {
+        "operationId": "workspaces_api_workspace_id_get",
+        "summary": "Used to retrieve a workspace from the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      },
+      "put": {
+        "operationId": "workspaces_api_workspace_id_put",
+        "summary": "Update a workspace in the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Workspace"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "workspaces_api_workspace_id_delete",
+        "summary": "Delete a workspace from the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "The workspace was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}/import": {
+      "post": {
+        "operationId": "workspaces.controllers.workspace_controller.import_resources",
+        "summary": "Imports the ResourceOrigins into the Workspace and creates/updates the workspace resources",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace was not found or the thumbnail was not specified"
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InlineObject"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "required": false
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}/clone": {
+      "put": {
+        "operationId": "workspaces.controllers.workspace_controller.workspace_clone",
+        "summary": "Clones a workspace",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace was not found"
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}/open": {
+      "get": {
+        "operationId": "workspaces.controllers.workspace_controller.open",
+        "summary": "Ensure the workspace volume exists and is ready before opening the workspace.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "The workspace was not found."
+          },
+          "503": {
+            "description": "The workspace volume is not ready yet. Temporary error, the client should retry."
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      }
+    },
+    "/api/workspace/{id}/thumbnail": {
+      "post": {
+        "operationId": "workspaces.controllers.workspace_controller.setthumbnail",
+        "summary": "Sets the thumbnail of the workspace.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace was not found or the thumbnail was not specified"
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "thumbNail": {
+                    "format": "binary",
+                    "title": "Thumbnail",
+                    "type": "string"
+                  }
+                },
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}/gallery": {
+      "post": {
+        "operationId": "workspaces.controllers.workspace_controller.addimage",
+        "summary": "Adds and image to the workspace.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace was not found or the image was not specified"
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "image": {
+                    "format": "binary",
+                    "title": "Image",
+                    "type": "string"
+                  }
+                },
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}/gallery/{image_id}": {
+      "delete": {
+        "operationId": "workspaces_api_delimage",
+        "summary": "Delete a Workspace Image from the workspace.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "image_id",
+            "schema": {
+              "title": "Image Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "The workspace was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspace/{id}/run": {
+      "post": {
+        "operationId": "workspaces_api_run_notebooks",
+        "summary": "Run notebooks of a repository on the workspace's volume (papermill in an Argo task), in the order given, after setting up what the request names (requirements, PYTHONPATH, installs). Returns at once.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A path is not inside the workspace, or the request is incomplete."
+          },
+          "401": {
+            "description": "Missing or invalid token."
+          },
+          "403": {
+            "description": "Only the workspace's owner may run in it."
+          },
+          "404": {
+            "description": "The workspace was not found."
+          },
+          "409": {
+            "description": "A run is already in progress in this workspace, or its owner has as many runs in progress as their quota allows (quota-ws-open)."
+          }
+        },
+        "description": "Run submitted. While it runs, GET /workspace/{id} lists the \"Refreshing resources\" placeholder, as for an import.",
+        "tags": [
+          "run"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspaceresource": {
+      "post": {
+        "operationId": "workspaces_api_workspaceresource_post",
+        "summary": "Used to save a WorkspaceResource to the repository.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The WorkspaceResource already exists."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceResource"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspaceresource/{id}": {
+      "get": {
+        "operationId": "workspaces_api_workspaceresource_id_get",
+        "summary": "Used to retrieve a WorkspaceResource.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The WorkspaceResource was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "workspaces_api_workspaceresource_id_put",
+        "summary": "Update the WorkspaceResource.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The WorkspaceResource was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceResource"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "workspaces_api_workspaceresource_id_delete",
+        "summary": "Delete a WorkspaceResource.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "The WorkspaceResource was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/workspaceresource/{id}/open": {
+      "get": {
+        "operationId": "workspaces.controllers.workspace_resource_controller.open",
+        "summary": "Used to register a WorkspaceResource open action. The WorkspaceResource timestamp last open will be updated",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The WorkspaceResource was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/osbrepository": {
+      "get": {
+        "operationId": "workspaces_api_osbrepository_get",
+        "summary": "Used to list all available repositories.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "schema": {
+              "default": 20,
+              "title": "Per Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tags",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tags"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "types",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Types"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InlineResponse2001"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      },
+      "post": {
+        "operationId": "workspaces_api_osbrepository_post",
+        "summary": "Used to save a OSB Repository. The user_id (keycloak user id) will be automatically filled with the current user",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OSBRepository"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The OSB repository already exists."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OSBRepository"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/osbrepository/description": {
+      "get": {
+        "operationId": "workspaces_api_get_description",
+        "summary": "Used to retrieve description for a repository.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "uri",
+            "schema": {
+              "title": "Uri",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "repository_type",
+            "schema": {
+              "enum": [
+                "dandi",
+                "figshare",
+                "github",
+                "biomodels"
+              ],
+              "title": "RepositoryType",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "context",
+            "schema": {
+              "title": "Context",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The repository was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      }
+    },
+    "/api/osbrepository/info": {
+      "get": {
+        "operationId": "workspaces_api_get_info",
+        "summary": "Used to retrieve a list of contexts of a repository.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "uri",
+            "schema": {
+              "title": "Uri",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "repository_type",
+            "schema": {
+              "enum": [
+                "dandi",
+                "figshare",
+                "github",
+                "biomodels"
+              ],
+              "title": "RepositoryType",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The repository was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      }
+    },
+    "/api/osbrepository/{id}": {
+      "get": {
+        "operationId": "workspaces_api_osbrepository_id_get",
+        "summary": "Used to retrieve a repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "context",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Context"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OSBRepository"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The repository was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      },
+      "put": {
+        "operationId": "workspaces_api_osbrepository_id_put",
+        "summary": "Update a OSB repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "context",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Context"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OSBRepository"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OSBRepository"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "workspaces_api_osbrepository_id_delete",
+        "summary": "Delete a OSBRepository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "context",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Context"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "The OSBRepository was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/osbrepository/{id}/thumbnail/": {
+      "post": {
+        "operationId": "workspaces.controllers.osbrepository_controller.setthumbnail",
+        "summary": "Sets the thumbnail of the workspace.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The repository was not found or the thumbnail was not specified"
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "thumbNail": {
+                    "format": "binary",
+                    "title": "Thumbnail",
+                    "type": "string"
+                  }
+                },
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/volumestorage": {
+      "get": {
+        "operationId": "workspaces_api_volumestorage_get",
+        "summary": "Used to list all available volumestorages.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "schema": {
+              "default": 20,
+              "title": "Per Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InlineResponse2002"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "workspaces_api_volumestorage_post",
+        "summary": "Used to save a VolumeStorage to the repository. The user_id (keycloak user id) will be automatically filled with the current user",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VolumeStorage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The VolumeStorage already exists."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VolumeStorage"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/volumestorage/{id}": {
+      "get": {
+        "operationId": "workspaces_api_volumestorage_id_get",
+        "summary": "Used to retrieve an volumestorage from the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VolumeStorage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The volumestorage was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      },
+      "put": {
+        "operationId": "workspaces_api_volumestorage_id_put",
+        "summary": "Update an volumestorage in the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VolumeStorage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The volumestorage was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VolumeStorage"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "workspaces_api_volumestorage_id_delete",
+        "summary": "Delete an volumestorage from the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "The volumestorage was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/tag": {
+      "get": {
+        "operationId": "workspaces_api_tag_get",
+        "summary": "Used to list all available tags.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "schema": {
+              "default": 20,
+              "title": "Per Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InlineResponse2003"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      },
+      "post": {
+        "operationId": "workspaces_api_tag_post",
+        "summary": "Used to save a Tag to the repository. The user_id (keycloak user id) will be automatically filled with the current user",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tag"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The Tag already exists."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tag"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/tag/{id}": {
+      "get": {
+        "operationId": "workspaces_api_tag_id_get",
+        "summary": "Used to retrieve an tag from the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tag"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The tag was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ]
+      },
+      "put": {
+        "operationId": "workspaces_api_tag_id_put",
+        "summary": "Update an tag in the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tag"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The tag was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tag"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "workspaces_api_tag_id_delete",
+        "summary": "Delete an tag from the repository.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "The tag was not found."
+          }
+        },
+        "tags": [
+          "rest"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/dandi/get_upload_urls": {
+      "post": {
+        "operationId": "workspaces_api_get_upload_urls",
+        "summary": "Reserve an upload into a dandiset and return presigned part URLs. OSB builds the asset path from the caller's id.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DandiUploadUrlsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A missing or invalid field, or an unknown instance."
+          },
+          "401": {
+            "description": "Missing or invalid OSB token."
+          },
+          "403": {
+            "description": "The path does not belong to the caller."
+          },
+          "502": {
+            "description": "The DANDI deployment refused or failed the call."
+          },
+          "503": {
+            "description": "Uploads are not available (no key for that user, or Keycloak unreachable)."
+          }
+        },
+        "description": "Upload reserved: presigned S3 part URLs the client PUTs to directly, or, when the deployment already holds this content, no parts and the existing blob_id.",
+        "tags": [
+          "dandi"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DandiUploadUrlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/dandi/validate_upload": {
+      "post": {
+        "operationId": "workspaces_api_validate_upload",
+        "summary": "Complete the multipart upload, validate the blob and register the asset in the dandiset's draft.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DandiValidateUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A missing or invalid field, or an unknown instance."
+          },
+          "401": {
+            "description": "Missing or invalid OSB token."
+          },
+          "403": {
+            "description": "The path does not belong to the caller."
+          },
+          "502": {
+            "description": "The DANDI deployment refused or failed the call."
+          },
+          "503": {
+            "description": "Uploads are not available (no key for that user, or Keycloak unreachable)."
+          }
+        },
+        "tags": [
+          "dandi"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DandiValidateUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UserResourceCount": {
+        "properties": {
+          "workspaces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspaces"
+          },
+          "repositories": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repositories"
+          }
+        },
+        "title": "UserResourceCount",
+        "type": "object"
+      },
+      "InlineResponse200": {
+        "properties": {
+          "pagination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pagination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspaces": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Workspace"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspaces"
+          }
+        },
+        "title": "InlineResponse200",
+        "type": "object"
+      },
+      "Pagination": {
+        "properties": {
+          "current_page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Page"
+          },
+          "number_of_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number Of Pages"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "title": "Pagination",
+        "type": "object"
+      },
+      "ResourceOrigin": {
+        "additionalProperties": true,
+        "description": "Flattened union of RepositoryResource and DownloadResource.\n\nThe legacy spec declared a discriminator-less ``oneOf``; every generated\nclient merged both branches into one flat object, and origins round-trip\nverbatim between the repository tree and the import endpoint, so extra keys\nare preserved rather than dropped.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "osbrepository_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osbrepository Id"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "timestamp_modified": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Modified"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha"
+          }
+        },
+        "title": "ResourceOrigin",
+        "type": "object"
+      },
+      "ResourceStatus": {
+        "enum": [
+          "a",
+          "e",
+          "p"
+        ],
+        "title": "ResourceStatus",
+        "type": "string"
+      },
+      "ResourceType": {
+        "enum": [
+          "e",
+          "m",
+          "g",
+          "u"
+        ],
+        "title": "ResourceType",
+        "type": "string"
+      },
+      "Tag": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          }
+        },
+        "title": "Tag",
+        "type": "object"
+      },
+      "User": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "title": "User",
+        "type": "object"
+      },
+      "VolumeStorage": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "VolumeStorage",
+        "type": "object"
+      },
+      "Workspace": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "timestamp_created": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Created"
+          },
+          "timestamp_updated": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Updated"
+          },
+          "last_opened_resource_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Opened Resource Id"
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail"
+          },
+          "gallery": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WorkspaceImage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gallery"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "publicable": {
+            "default": false,
+            "title": "Publicable",
+            "type": "boolean"
+          },
+          "featured": {
+            "default": false,
+            "title": "Featured",
+            "type": "boolean"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "collaborators": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WorkspaceCollaborator"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collaborators"
+          },
+          "storage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeStorage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Tag"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "resources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WorkspaceResource"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resources"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "Workspace",
+        "type": "object"
+      },
+      "WorkspaceCollaborator": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "WorkspaceCollaborator",
+        "type": "object"
+      },
+      "WorkspaceImage": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "WorkspaceImage",
+        "type": "object"
+      },
+      "WorkspaceResource": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "p"
+          },
+          "timestamp_created": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Created"
+          },
+          "timestamp_updated": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Updated"
+          },
+          "timestamp_last_opened": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Last Opened"
+          },
+          "resource_type": {
+            "$ref": "#/components/schemas/ResourceType"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Id"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          }
+        },
+        "required": [
+          "name",
+          "resource_type"
+        ],
+        "title": "WorkspaceResource",
+        "type": "object"
+      },
+      "InlineObject": {
+        "description": "Body of ``POST /workspace/{id}/import``.",
+        "properties": {
+          "resourceorigins": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ResourceOrigin"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resourceorigins"
+          }
+        },
+        "title": "InlineObject",
+        "type": "object"
+      },
+      "WorkspaceRunResponse": {
+        "properties": {
+          "workflow": {
+            "description": "The run's Argo workflow name.",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow"
+        ],
+        "title": "WorkspaceRunResponse",
+        "type": "object"
+      },
+      "WorkspaceRunRepo": {
+        "description": "The repository the notebooks are in.",
+        "properties": {
+          "dir": {
+            "description": "The repository on the volume, as imported, inside the run's folder (e.g. the zip's <repo>-<ref>/). That folder is the notebooks' project: the run copies the repository's files there, except names it already has (e.g. the input and output folders), and runs the notebooks from there as they would from the repository, so their executed copies can be run again in JupyterLab. The repository is left as it is.",
+            "title": "Dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dir"
+        ],
+        "title": "WorkspaceRunRepo",
+        "type": "object"
+      },
+      "WorkspaceRunRequest": {
+        "description": "What to run, how to set it up, and where its files go. All paths are relative.",
+        "properties": {
+          "repo": {
+            "$ref": "#/components/schemas/WorkspaceRunRepo"
+          },
+          "setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceRunSetup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notebooks": {
+            "description": "The notebooks to run, relative to repo.dir, in this order. Each runs in its own folder in the project (see repo.dir); the run stops at the first that fails.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Notebooks",
+            "type": "array"
+          },
+          "input_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The run's input on the volume, passed to the notebooks as their INPUT_DIR parameter, relative to the notebook's folder. Without it they use their own default (e.g. example data).",
+            "title": "Input Dir"
+          },
+          "output_dir": {
+            "description": "Where the notebooks write their results on the volume, passed to them as their OUTPUT_DIR parameter, relative to the notebook's folder.",
+            "title": "Output Dir",
+            "type": "string"
+          },
+          "results": {
+            "$ref": "#/components/schemas/WorkspaceRunResults"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The image to run the notebooks in: an OSB workspace application (e.g. netpyne) or an image from a trusted registry. Defaults to OSB's JupyterLab.",
+            "title": "Image"
+          }
+        },
+        "required": [
+          "repo",
+          "notebooks",
+          "output_dir",
+          "results"
+        ],
+        "title": "WorkspaceRunRequest",
+        "type": "object"
+      },
+      "WorkspaceRunResults": {
+        "description": "Where the run task's own products go on the volume.",
+        "properties": {
+          "notebooks": {
+            "description": "Folder for the executed notebooks, created only if every notebook passes; if one fails, they are in <folder>.failed instead. To run them again in JupyterLab, it is their own folder in the project (e.g. <run folder>/notebooks): they replace the originals there.",
+            "title": "Notebooks",
+            "type": "string"
+          },
+          "log": {
+            "description": "The run's log file. The run is refused if it already exists.",
+            "title": "Log",
+            "type": "string"
+          }
+        },
+        "required": [
+          "notebooks",
+          "log"
+        ],
+        "title": "WorkspaceRunResults",
+        "type": "object"
+      },
+      "WorkspaceRunSetup": {
+        "description": "How to set up the repository before the notebooks run; paths it doesn't have are skipped.",
+        "properties": {
+          "requirements": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A requirements file in the repository, installed with pip first.",
+            "title": "Requirements"
+          },
+          "python_path": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Folders in the repository to put on PYTHONPATH.",
+            "title": "Python Path"
+          },
+          "install": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Candidates for installing the repository's own code; the first it has is used. A setup.py or pyproject.toml has its folder pip-installed; any other .py is run. A failure is logged and the run goes on.",
+            "title": "Install"
+          }
+        },
+        "title": "WorkspaceRunSetup",
+        "type": "object"
+      },
+      "InlineResponse2001": {
+        "properties": {
+          "pagination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pagination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "osbrepositories": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/OSBRepository"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osbrepositories"
+          }
+        },
+        "title": "InlineResponse2001",
+        "type": "object"
+      },
+      "OSBRepository": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "repository_type": {
+            "$ref": "#/components/schemas/RepositoryType"
+          },
+          "content_types": {
+            "title": "Content Types",
+            "type": "string"
+          },
+          "auto_sync": {
+            "default": true,
+            "title": "Auto Sync",
+            "type": "boolean"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          },
+          "default_context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Context"
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "timestamp_created": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Created"
+          },
+          "timestamp_updated": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Updated"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Tag"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "context_resources": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepositoryResourceNode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contexts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contexts"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_types_list": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RepositoryContentType"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Types List"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "timestamp_modified": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Modified"
+          }
+        },
+        "required": [
+          "name",
+          "repository_type",
+          "content_types",
+          "uri"
+        ],
+        "title": "OSBRepository",
+        "type": "object"
+      },
+      "RepositoryContentType": {
+        "enum": [
+          "experimental",
+          "modeling"
+        ],
+        "title": "RepositoryContentType",
+        "type": "string"
+      },
+      "RepositoryResourceNode": {
+        "properties": {
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "children": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RepositoryResourceNode"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Children"
+          }
+        },
+        "title": "RepositoryResourceNode",
+        "type": "object"
+      },
+      "RepositoryType": {
+        "enum": [
+          "dandi",
+          "figshare",
+          "github",
+          "biomodels"
+        ],
+        "title": "RepositoryType",
+        "type": "string"
+      },
+      "RepositoryInfo": {
+        "properties": {
+          "contexts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contexts"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          }
+        },
+        "title": "RepositoryInfo",
+        "type": "object"
+      },
+      "InlineResponse2002": {
+        "properties": {
+          "pagination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pagination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volumestorages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/VolumeStorage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volumestorages"
+          }
+        },
+        "title": "InlineResponse2002",
+        "type": "object"
+      },
+      "InlineResponse2003": {
+        "properties": {
+          "pagination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pagination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Tag"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          }
+        },
+        "title": "InlineResponse2003",
+        "type": "object"
+      },
+      "DandiUploadPart": {
+        "properties": {
+          "part_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Number"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Presigned S3 URL the client PUTs this part's bytes to directly.",
+            "title": "Url"
+          }
+        },
+        "title": "DandiUploadPart",
+        "type": "object"
+      },
+      "DandiUploadUrlsResponse": {
+        "properties": {
+          "dandiset_id": {
+            "title": "Dandiset Id",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent when the deployment already held this content.",
+            "title": "Upload Id"
+          },
+          "path": {
+            "description": "Asset path, built by OSB from the caller's id.",
+            "title": "Path",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/DandiUploadPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "blob_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only when the deployment already held this content (parts is then empty).",
+            "title": "Blob Id"
+          }
+        },
+        "required": [
+          "dandiset_id",
+          "path",
+          "parts"
+        ],
+        "title": "DandiUploadUrlsResponse",
+        "type": "object"
+      },
+      "DandiInstance": {
+        "description": "The DANDI deployment, by its dandi-cli name.",
+        "enum": [
+          "dandi",
+          "dandi-sandbox",
+          "ember-dandi",
+          "ember-dandi-sandbox"
+        ],
+        "title": "DandiInstance",
+        "type": "string"
+      },
+      "DandiUploadUrlsRequest": {
+        "properties": {
+          "instance": {
+            "$ref": "#/components/schemas/DandiInstance"
+          },
+          "username": {
+            "description": "Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.",
+            "minLength": 1,
+            "title": "Username",
+            "type": "string"
+          },
+          "dandiset_id": {
+            "description": "The dandiset to upload into, chosen by the client.",
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "title": "Dandiset Id",
+            "type": "string"
+          },
+          "filename": {
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "dandi_etag": {
+            "description": "S3-multipart digest in DANDI's format (32 hex chars, a dash, the part count), computed by the client since the bytes never reach this server.",
+            "title": "Dandi Etag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance",
+          "username",
+          "dandiset_id",
+          "filename",
+          "size",
+          "dandi_etag"
+        ],
+        "title": "DandiUploadUrlsRequest",
+        "type": "object"
+      },
+      "DandiValidateUploadResponse": {
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "asset_path": {
+            "title": "Asset Path",
+            "type": "string"
+          },
+          "dandiset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dandiset Id"
+          },
+          "download_url": {
+            "description": "Where the asset's bytes can be fetched from, e.g. by OSB's workspace import.",
+            "title": "Download Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "asset_path",
+          "download_url"
+        ],
+        "title": "DandiValidateUploadResponse",
+        "type": "object"
+      },
+      "DandiUploadedPart": {
+        "properties": {
+          "part_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Number"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ETag S3 returned for this part's PUT.",
+            "title": "Etag"
+          }
+        },
+        "title": "DandiUploadedPart",
+        "type": "object"
+      },
+      "DandiValidateUploadRequest": {
+        "properties": {
+          "instance": {
+            "$ref": "#/components/schemas/DandiInstance"
+          },
+          "username": {
+            "description": "Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.",
+            "minLength": 1,
+            "title": "Username",
+            "type": "string"
+          },
+          "dandiset_id": {
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "title": "Dandiset Id",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omitted when get_upload_urls returned a blob_id (nothing was uploaded).",
+            "title": "Upload Id"
+          },
+          "path": {
+            "description": "The path get_upload_urls returned.",
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DandiUploadedPart"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omitted when get_upload_urls returned a blob_id.",
+            "title": "Parts"
+          },
+          "blob_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Echoed from get_upload_urls; when present, complete/validate are skipped.",
+            "title": "Blob Id"
+          }
+        },
+        "required": [
+          "instance",
+          "username",
+          "dandiset_id",
+          "path"
+        ],
+        "title": "DandiValidateUploadRequest",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "servers": []
+}
