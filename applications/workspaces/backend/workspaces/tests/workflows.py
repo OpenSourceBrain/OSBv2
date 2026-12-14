@@ -16,8 +16,9 @@ from unittest import mock
 # Generated suffixes: uuid4()[:8] in OSB task names.
 _SUFFIX = re.compile(r"-[0-9a-f]{8}$")
 # Variables cloud-harness copies into every task from the server's environment,
-# some of them secrets: never part of a recording.
-_UNCOMPARED_ENV = re.compile(r"^CH_|SECRET|PASSWORD|TOKEN|KEY", re.IGNORECASE)
+# some of them secrets: never part of a recording. CF_* are the Codefresh build
+# variables (CF_BRANCH_TAG_NORMALIZED, ...) present only when the tests run in CI.
+_UNCOMPARED_ENV = re.compile(r"^(CH|CF)_|SECRET|PASSWORD|TOKEN|KEY", re.IGNORECASE)
 
 
 def template_name(name):
