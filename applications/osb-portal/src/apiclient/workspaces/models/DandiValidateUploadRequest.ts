@@ -33,11 +33,12 @@ export interface DandiValidateUploadRequest {
      */
     instance: DandiValidateUploadRequestInstanceEnum;
     /**
-     * Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.
+     * Ignored: OSB chooses the key it signs with. Still accepted so that older clients keep working.
      * @type {string}
      * @memberof DandiValidateUploadRequest
+     * @deprecated
      */
-    username: string;
+    username?: string;
     /**
      * 
      * @type {string}
@@ -92,7 +93,7 @@ export function DandiValidateUploadRequestFromJSONTyped(json: any, ignoreDiscrim
     return {
         
         'instance': json['instance'],
-        'username': json['username'],
+        'username': !exists(json, 'username') ? undefined : json['username'],
         'dandisetId': json['dandiset_id'],
         'uploadId': !exists(json, 'upload_id') ? undefined : json['upload_id'],
         'path': json['path'],

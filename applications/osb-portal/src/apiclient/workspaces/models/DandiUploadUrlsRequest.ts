@@ -26,11 +26,12 @@ export interface DandiUploadUrlsRequest {
      */
     instance: DandiUploadUrlsRequestInstanceEnum;
     /**
-     * Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.
+     * Ignored: OSB chooses the key it signs with. Still accepted so that older clients keep working.
      * @type {string}
      * @memberof DandiUploadUrlsRequest
+     * @deprecated
      */
-    username: string;
+    username?: string;
     /**
      * The dandiset to upload into, chosen by the client.
      * @type {string}
@@ -79,7 +80,7 @@ export function DandiUploadUrlsRequestFromJSONTyped(json: any, ignoreDiscriminat
     return {
         
         'instance': json['instance'],
-        'username': json['username'],
+        'username': !exists(json, 'username') ? undefined : json['username'],
         'dandisetId': json['dandiset_id'],
         'filename': json['filename'],
         'size': json['size'],

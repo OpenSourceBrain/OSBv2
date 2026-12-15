@@ -109,7 +109,7 @@ class DandiValidateUploadRequest(Model):
     def username(self):
         """Gets the username of this DandiValidateUploadRequest.
 
-        Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.  # noqa: E501
+        Ignored: OSB chooses the key it signs with. Still accepted so that older clients keep working.  # noqa: E501
 
         :return: The username of this DandiValidateUploadRequest.
         :rtype: str
@@ -120,15 +120,11 @@ class DandiValidateUploadRequest(Model):
     def username(self, username):
         """Sets the username of this DandiValidateUploadRequest.
 
-        Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.  # noqa: E501
+        Ignored: OSB chooses the key it signs with. Still accepted so that older clients keep working.  # noqa: E501
 
         :param username: The username of this DandiValidateUploadRequest.
         :type username: str
         """
-        if username is None:
-            raise ValueError("Invalid value for `username`, must not be `None`")  # noqa: E501
-        if username is not None and len(username) < 1:
-            raise ValueError("Invalid value for `username`, length must be greater than or equal to `1`")  # noqa: E501
 
         self._username = username
 

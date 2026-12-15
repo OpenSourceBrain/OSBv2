@@ -24,13 +24,18 @@ def get_auth_client():
     return _auth_client
 
 
-def keycloak_user_id():
+def keycloak_token_claims():
+    """The claims of the caller's token, or None when there is no token or it does not decode."""
     authentication_token = get_authentication_token()
-    print(f"Authentication token: {authentication_token}")
     if not authentication_token:
         return None
     try:
-        return AuthClient.decode_token(authentication_token).get("sub", None)
+        return AuthClient.decode_token(authentication_token)
     except Exception as e:
         log.error(f"Failed to decode authentication token: {e}")
         return None
+
+
+def keycloak_user_id():
+    claims = keycloak_token_claims()
+    return claims.get("sub", None) if claims else None

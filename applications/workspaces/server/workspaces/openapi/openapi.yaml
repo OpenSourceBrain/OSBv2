@@ -1087,11 +1087,11 @@ paths:
                 '401':
                     description: Missing or invalid OSB token.
                 '403':
-                    description: The path does not belong to the caller.
+                    description: The token was not issued to IDP, or the path does not belong to the caller.
                 '502':
                     description: The DANDI deployment refused or failed the call.
                 '503':
-                    description: Uploads are not available (no key for that user, or Keycloak unreachable).
+                    description: Uploads are not available (no usable key, or Keycloak unreachable).
             security:
                 -
                     bearerAuth: []
@@ -1123,11 +1123,11 @@ paths:
                 '401':
                     description: Missing or invalid OSB token.
                 '403':
-                    description: The path does not belong to the caller.
+                    description: The token was not issued to IDP, or the path does not belong to the caller.
                 '502':
                     description: The DANDI deployment refused or failed the call.
                 '503':
-                    description: Uploads are not available (no key for that user, or Keycloak unreachable).
+                    description: Uploads are not available (no usable key, or Keycloak unreachable).
             security:
                 -
                     bearerAuth: []
@@ -1160,7 +1160,6 @@ components:
             type: object
             required:
                 - instance
-                - username
                 - dandiset_id
                 - filename
                 - size
@@ -1176,10 +1175,10 @@ components:
                     description: The DANDI deployment, by its dandi-cli name.
                 username:
                     type: string
-                    minLength: 1
+                    deprecated: true
                     description: >-
-                        Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must
-                        belong to that deployment.
+                        Ignored: OSB chooses the key it signs with. Still accepted so that older
+                        clients keep working.
                 dandiset_id:
                     type: string
                     pattern: '^[0-9]{6}$'
@@ -1221,7 +1220,6 @@ components:
             type: object
             required:
                 - instance
-                - username
                 - dandiset_id
                 - path
             properties:
@@ -1235,10 +1233,10 @@ components:
                     description: The DANDI deployment, by its dandi-cli name.
                 username:
                     type: string
-                    minLength: 1
+                    deprecated: true
                     description: >-
-                        Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must
-                        belong to that deployment.
+                        Ignored: OSB chooses the key it signs with. Still accepted so that older
+                        clients keep working.
                 dandiset_id:
                     type: string
                     pattern: '^[0-9]{6}$'

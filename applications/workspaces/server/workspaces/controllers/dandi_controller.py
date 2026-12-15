@@ -1,4 +1,5 @@
-"""Uploads into a DANDI deployment for clients that don't hold its key.
+"""Uploads into a DANDI deployment for clients that don't hold its key: OSB signs with the consortium
+key it holds (service/dandi_credentials.py), for IDP's users only.
 
 1. POST /dandi/get_upload_urls: reserve the upload, return the S3 part URLs.
 2. The client PUTs each part to S3 itself; the bytes never pass through OSB.
@@ -18,7 +19,7 @@ from workspaces.models.dandi_upload_part import DandiUploadPart
 from workspaces.models.dandi_validate_upload_request import DandiValidateUploadRequest
 from workspaces.models.dandi_validate_upload_response import DandiValidateUploadResponse
 from workspaces.service import dandi_credentials
-from workspaces.service.auth import keycloak_user_id
+from workspaces.service.auth import keycloak_token_claims
 from workspaces.service.dandi_credentials import DandiKeyMissing, DandiKeyUnavailable
 from workspaces.service.osbrepository.adapters import dandi_upload
 
@@ -35,10 +36,19 @@ class _Forbidden(Exception):
     pass
 
 
+# The Keycloak clients whose tokens may have OSB sign with its key: IDP (idp-arc) signs in as `maabcd`.
+DANDI_UPLOAD_CLIENTS = frozenset({"maabcd"})
+
+
 def _caller_sub() -> str:
-    sub = keycloak_user_id()
+    """The caller's Keycloak id, once its token is known to have been issued to IDP.
+    Connexion has already checked the token's signature (bearerAuth), so `azp` can be trusted."""
+    claims = keycloak_token_claims()
+    sub = claims.get("sub") if claims else None
     if not sub:
         raise _NotAuthenticated("Not authorized")
+    if claims.get("azp") not in DANDI_UPLOAD_CLIENTS:
+        raise _Forbidden(f"DANDI uploads are only available through IDP; the token was issued to {claims.get('azp')!r}")
     return sub
 
 
@@ -96,7 +106,7 @@ def _get_upload_urls(body):
     sub = _caller_sub()
     path = _asset_path(sub, request.filename)
     init = dandi_upload.initialize_upload(
-        api_url, dandi_credentials.dandi_api_key(request.username), dandiset_id, request.size, request.dandi_etag
+        api_url, dandi_credentials.dandi_api_key(), dandiset_id, request.size, request.dandi_etag
     )
     # When the deployment already has the content: no upload_id or parts, just its blob_id.
     return DandiUploadUrlsResponse(
@@ -119,7 +129,7 @@ def _validate_upload(body):
     dandiset_id = request.dandiset_id
     sub = _caller_sub()
     _assert_path_owned_by_caller(request.path, sub)
-    api_key = dandi_credentials.dandi_api_key(request.username)
+    api_key = dandi_credentials.dandi_api_key()
 
     if request.blob_id:
         # The deployment already had the content: nothing to complete or validate.
