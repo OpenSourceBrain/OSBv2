@@ -1,8 +1,10 @@
 """Initial schema, matching the tables OpenAlchemy created for the Flask app.
 
-An existing deployment adopts its data with ``migrate --fake-initial``: every
-table already exists under these names, so this migration is recorded without
-running any DDL.
+An existing deployment adopts its data with ``locked_migrate --fake-initial``:
+every table already exists under these names, so this migration is recorded
+without running any DDL. ``--fake-initial`` only checks that the tables exist,
+so ``locked_migrate`` first adds the one thing they lack, the ``id`` of the tag
+association tables (``workspaces.legacy_schema``); plain ``migrate`` would not.
 """
 
 import django.db.models.deletion

@@ -140,19 +140,40 @@ OSB_RECORD_PROVIDERS=1 python manage.py test workspaces.tests.v2dev
 ### Database
 
 The application keeps the database the Flask implementation created: the models
-declare the legacy table names, so no data is moved. Before the new image serves
-traffic on an existing deployment, run once:
+declare the legacy table names, so no data is moved. The `run-migrations` init
+container (`manage.py locked_migrate --fake-initial`) adopts it on rollout, with
+no manual step: under a PostgreSQL advisory lock it first gives the tag
+association tables (`workspace_tag`, `osbrepository_tag`) the surrogate `id` key
+Django needs, then records the initial migration without touching any other
+table (`workspaces/legacy_schema.py`). Both steps are no-ops on every later
+rollout, and on a fresh database, which `migrate` simply creates.
+
+Without that key every request that loads tags fails with `column
+workspace_tag.id does not exist` (the repository listing, a logged-in user's
+workspace list, …). If a table stores the same (workspace or repository, tag)
+link twice, the init container stops with an error naming the table, before
+changing it, and the previous pods keep serving: delete the extra copies and
+roll out again.
+
+To adopt a database outside a deployment (e.g. a restored dump), run
+`python manage.py adopt_legacy_db` (`--no-migrate` to only add the keys).
+
+The tests of this path (`workspaces/tests/test_legacy_database.py`) rebuild the
+legacy schema captured on osb2dev and need PostgreSQL; on SQLite they are
+skipped. To run them, point the settings at a PostgreSQL server:
 
 ```bash
-python manage.py adopt_legacy_db
+docker run -d --rm --name ws-test-pg -p 127.0.0.1:55432:5432 \
+  -e POSTGRES_USER=workspace -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=workspaces postgres:18
+# an allvalues.yaml whose apps.workspaces.harness.database is
+# {type: postgres, name: 127.0.0.1, user: workspace, pass: secret,
+#  postgres: {initialdb: workspaces, ports: [{port: 55432}]}}
+CH_CURRENT_APP_NAME=workspaces CH_VALUES_PATH=/path/to/allvalues.yaml \
+  python manage.py test workspaces
 ```
 
-It gives the tag association tables the surrogate key Django needs and records
-the initial migration without touching any existing table. Afterwards the
-`run-migrations` init container (`manage.py locked_migrate --fake-initial`)
-keeps the schema up to date on every rollout.
-
-A fresh database needs none of this — `migrate` creates everything.
+`CH_CURRENT_APP_NAME` is required: without it the settings silently fall back
+to SQLite.
 
 ### Access control
 
