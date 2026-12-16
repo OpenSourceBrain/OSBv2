@@ -10,7 +10,7 @@ import { retrieveAllTags } from "./store/actions/tags";
 
 import { CONFIGURATION } from "./config";
 import { initErrorHandler } from "./service/ErrorHandleService";
-import { initUser, refreshExpiredSession } from "./service/UserService";
+import { endExpiredSession, initUser, refreshExpiredSession } from "./service/UserService";
 
 import { UserInfo } from "./types/user";
 import { init } from "@sentry/react/types/sdk";
@@ -33,8 +33,11 @@ console.log(root, App);
 // Set the APP_DOMAIN in the window object for backwards compatibility
 (window as any).APP_DOMAIN = import.meta.env.VITE_APP_DOMAIN;
 
-// Nothing to render while an expired session is being renewed through /login
-if (!refreshExpiredSession()) {
+async function start() {
+  // Nothing to render while an expired session is renewed through /login or ended in Keycloak
+  if (refreshExpiredSession() || (await endExpiredSession())) {
+    return;
+  }
   const user = initUser();
   if(user) {
     store.dispatch(userLogin(user));
@@ -51,3 +54,5 @@ if (!refreshExpiredSession()) {
 
   store.dispatch(retrieveAllTags);
 }
+
+start();

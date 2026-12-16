@@ -27,6 +27,12 @@ const SESSION_IDLE_SECONDS = 30 * 60;
 // The expired token a silent session refresh was last tried for, so a failed one can't loop.
 const SESSION_REFRESH_KEY = "osb-session-refresh";
 
+// The expired token the Keycloak session was last ended for, so a failed end can't loop.
+const SESSION_END_KEY = "osb-session-end";
+
+// The gatekeeper's id token cookie (enable-id-token-cookie in deploy/values.yaml).
+const ID_TOKEN_COOKIE = "id_token";
+
 
 let usersApi: accountsApi.UsersApi = new accountsApi.UsersApi(
   new Configuration({ basePath: accountsApiUri })
@@ -88,6 +94,11 @@ function getCookie(name): string {
 
 function deleteCookie(name: string) {
   document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${getBaseDomain()}`;
+}
+
+// The gatekeeper's cookies are host-only, so deleting them must not set a domain either.
+function deleteHostCookie(name: string) {
+  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
 }
 
 function isLocalhost(): boolean {
@@ -244,22 +255,77 @@ export function refreshExpiredSession(): boolean {
 }
 
 // Keycloak end-session URL built from the portal's /keycloak.json; null if unavailable.
-async function getKeycloakLogoutUrl(): Promise<string | null> {
+// Without an id token hint Keycloak asks the user to confirm before ending a live session.
+async function getKeycloakLogoutUrl(idTokenHint: string | null, returnTo = "/"): Promise<string | null> {
   try {
     const response = await fetch("/keycloak.json");
     const config = await response.json();
     const base = `${config["auth-server-url"]}/realms/${config.realm}`;
     const params = new URLSearchParams({
-      client_id: config.resource,
-      post_logout_redirect_uri: `${window.location.origin}/`,
+      post_logout_redirect_uri: `${window.location.origin}${returnTo}`,
     });
+    if (idTokenHint) {
+      params.set("id_token_hint", idTokenHint);
+    } else {
+      params.set("client_id", config.resource);
+    }
     return `${base}/protocol/openid-connect/logout?${params}`;
   } catch {
     return null;
   }
 }
 
+// Once kc-access has expired for good the portal shows the user as logged out, but the Keycloak
+// SSO session can outlive www's refresh token: every gatekeeper of the deployment (argo, admin...)
+// shares it and keeps it alive. Sign in would then get in without asking for credentials (#1076),
+// so end the Keycloak session too; Keycloak sends the user back to this page. True when redirecting.
+export async function endExpiredSession(): Promise<boolean> {
+  if (isLocalhost() || window.location.pathname === "/login") {
+    return false;
+  }
+  let decoded: any = null;
+  try {
+    decoded = parseJwt(getCookie("kc-access"));
+  } catch {
+    return false;
+  }
+  // Only once getToken() treats the user as logged out too
+  if (!decoded?.exp || !isTokenExpired(decoded)) {
+    return false;
+  }
+  // Without it Keycloak would show its logout confirmation page out of the blue (sessions from
+  // before enable-id-token-cookie): leave those as they were.
+  const idToken = getCookie(ID_TOKEN_COOKIE);
+  if (!idToken) {
+    return false;
+  }
+  try {
+    const attempt = String(decoded.jti ?? decoded.iat);
+    if (sessionStorage.getItem(SESSION_END_KEY) === attempt) {
+      return false;
+    }
+    sessionStorage.setItem(SESSION_END_KEY, attempt);
+  } catch {
+    // Without sessionStorage a failed end could loop: don't try.
+    return false;
+  }
+  const keycloakLogoutUrl = await getKeycloakLogoutUrl(
+    idToken,
+    window.location.pathname + window.location.search
+  );
+  // These can't renew anything any more: drop them so that other tabs don't end the session again.
+  ["kc-access", "kc-state", ID_TOKEN_COOKIE].forEach(deleteHostCookie);
+  clearAuthCookies();
+  if (!keycloakLogoutUrl) {
+    return false;
+  }
+  window.location.href = keycloakLogoutUrl;
+  return true;
+}
+
 export async function logout() {
+  // Read it first: the gatekeeper's logout clears its cookies.
+  const idToken = getCookie(ID_TOKEN_COOKIE);
   // Call the gatekeeper before clearing cookies: it needs them to revoke the session.
   try {
     await fetch("/oauth/logout", {
@@ -271,9 +337,9 @@ export async function logout() {
   }
   clearAuthCookies();
 
-  // The gatekeeper doesn't end the Keycloak SSO session, so the next sign-in
-  // would skip the login form. Only a top-level navigation sends Keycloak its cookie.
-  const keycloakLogoutUrl = await getKeycloakLogoutUrl();
+  // Once www's refresh token has expired the gatekeeper can't revoke the Keycloak SSO session,
+  // so the next sign-in would skip the login form. Only a top-level navigation sends Keycloak its cookie.
+  const keycloakLogoutUrl = await getKeycloakLogoutUrl(idToken);
   window.location.href = keycloakLogoutUrl || "/";
 }
 

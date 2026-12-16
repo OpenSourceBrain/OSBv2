@@ -36,6 +36,12 @@ harness:
       smoketest: true
       ignoreRequestErrors: false
       ignoreConsoleErrors: false
+  proxy:
+    gatekeeper:
+      configuration:
+        # The portal reads the id_token cookie as id_token_hint to end the Keycloak
+        # session without a confirmation page (UserService.tsx, #1076)
+        enable-id-token-cookie: true
   uri_role_mapping:
     - roles: []
       uri: /*
