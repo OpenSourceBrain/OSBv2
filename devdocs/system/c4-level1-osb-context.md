@@ -66,7 +66,7 @@ flowchart TB
     administrator -->|"R3: Manages users, groups and quotas; reads admin-only statistics -- HTTPS"| osb
 
     osb -->|"R4: Clones/fetches repository content for workspaces -- HTTPS, token-authenticated"| github
-    osb -->|"R5: Downloads assets, uploads and validates files into dandisets -- JSON API, per-user DANDI_API_KEY"| dandi
+    osb -->|"R5: Downloads assets, uploads and validates files into dandisets -- JSON API, the caller's or the deployment's DANDI key"| dandi
     osb -->|"R6: Copies/reads figshare repository resources -- HTTPS"| figshare
     osb -->|"R7: Copies models from EBI BioModels -- HTTPS"| biomodels
     osb -->|"R8: Sends email notifications -- SMTP 587"| smtp

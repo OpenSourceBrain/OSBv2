@@ -81,8 +81,8 @@ steps:
       custom_value_files:
       - ./deployment/helm/values.yaml
       custom_values:
-      - 'apps_workspaces_harness_secrets_github-user="${{GITHUB-USER}}"'
       - 'apps_workspaces_harness_secrets_github-token="${{GITHUB-TOKEN}}"'
+      - 'apps_workspaces_harness_secrets_dandi-api-key-maabcd-consortium="${{DANDI_API_KEY_MAABCD_CONSORTIUM}}"'
       - 'apps_notifications_harness_secrets_email-user="${{EMAIL-USER}}"'
       - 'apps_notifications_harness_secrets_email-password="${{EMAIL-PASSWORD}}"'
     image: codefresh/cfstep-helm:3.6.2

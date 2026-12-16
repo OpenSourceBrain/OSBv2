@@ -20,8 +20,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret! TODO change this
-SECRET_KEY = "django-insecure-81kv$0=07xac7r(pgz6ndb5t0at4-z@ae6&f@u6_3jo&9d#4kl"
+# SECURITY WARNING: keep the secret key used in production secret!
+# Deployed, it is the workspaces secret `django-secret-key` (deploy/values.yaml): CloudHarness generates it
+# once and keeps it across upgrades, so admin-site sessions and other signed values outlive a deploy.
+# Without the secret (local runs, tests, the image build) this public development key is used instead.
+DEVELOPMENT_SECRET_KEY = "django-insecure-81kv$0=07xac7r(pgz6ndb5t0at4-z@ae6&f@u6_3jo&9d#4kl"
+
+
+def _secret_key() -> str:
+    from cloudharness.utils.secrets import SecretNotFound, get_secret
+
+    try:
+        return get_secret("django-secret-key", "workspaces").strip() or DEVELOPMENT_SECRET_KEY
+    except SecretNotFound:
+        return DEVELOPMENT_SECRET_KEY
+
+
+SECRET_KEY = _secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False if os.environ.get("PRODUCTION", None) else True

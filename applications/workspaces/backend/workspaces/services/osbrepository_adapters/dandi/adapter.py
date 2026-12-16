@@ -1,3 +1,5 @@
+"""Browse a dandiset of the public DANDI archive, and import its assets into a workspace."""
+
 import concurrent.futures
 import os
 import re
@@ -10,7 +12,8 @@ from cloudharness import log as logger
 from workspaces.schema import DandiRepositoryResource, RepositoryInfo, RepositoryResource, RepositoryResourceNode
 from workspaces.schema import ResourceOrigin
 
-from .utils import add_to_tree
+from .client import DANDI_API_URLS
+from .uploads import api_keys
 
 MAX_WORKERS = 20
 
@@ -33,10 +36,17 @@ class DandiResource(TypedDict):
 
 
 class DandiAdapter:
-    def __init__(self, osbrepository, uri=None):
+    # The deployment's credentials (adapter_secrets): the keys of the stored credentials uploads may be signed
+    # with, one per entry of adapters.dandi.uploads.credentials (uploads.py).
+    secrets = staticmethod(api_keys)
+
+    def __init__(self, osbrepository, uri=None, auth_token=None):
         self.osbrepository = osbrepository
         self.uri = uri if uri else osbrepository.uri
-        self.api_url = "https://api.dandiarchive.org/api"
+        self.api_url = DANDI_API_URLS["dandi"]
+        # Sent as given, or no credentials at all. The API controllers pass none for browsing
+        # (workspaces/api/credentials.py).
+        self._headers = {"Authorization": f"token {auth_token}"} if auth_token else {}
 
         try:
             self.dandiset_id = re.search(
@@ -47,9 +57,7 @@ class DandiAdapter:
     def get_json(self, uri):
         logger.debug(f"Getting: {uri}")
         try:
-            r = requests.get(
-                uri,
-            )
+            r = requests.get(uri, headers=self._headers)
             if r.status_code == 200:
                 return r.json()
             else:

@@ -43,7 +43,7 @@ flowchart TB
         crudViews["Workspace + repository views<br/>controllers/workspaces"]
         eventConsumer["CloudHarness event consumer<br/>events/"]
         authClient["Auth / authorization client"]
-        dandiCreds["DANDI credentials helper"]
+        adapterSecrets["Adapter credentials<br/>osbrepository_adapters/adapter_secrets"]
         crudSvc["Workspace CRUD service<br/>service/workspaces_service"]
         workflowSvc["Workflow service<br/>service/workflows_service"]
         k8sVolumes["Kubernetes volume service<br/>service/volumes"]
@@ -59,9 +59,9 @@ flowchart TB
     wsdb[("Workspace DB")]
     argo["Argo Workflows"]
     k8s["Kubernetes<br/>(jobs, volumes)"]
+    wsSecrets[("workspaces secret<br/>(mounted files)")]
     nfs[("NFS / shared storage")]
     keycloak["Keycloak"]
-    accountsApi["Accounts API"]
     github["GitHub"]
     dandi["DANDI"]
     figshare["Figshare"]
@@ -75,7 +75,7 @@ flowchart TB
 
     restCtl --> crudViews
     restCtl --> authClient
-    restCtl --> dandiCreds
+    restCtl --> adapters
     crudViews --> crudSvc
     crudViews --> repoSvc
     crudViews -.->|INFERRED| argo
@@ -83,7 +83,7 @@ flowchart TB
     eventConsumer -.->|INFERRED| persistence
 
     authClient --> keycloak
-    dandiCreds -.->|INFERRED| accountsApi
+    adapterSecrets --> wsSecrets
 
     crudSvc --> persistence
     crudSvc -.->|INFERRED| quotaSvc
@@ -98,6 +98,7 @@ flowchart TB
     repoSvc --> adapters
     adapters -.->|INFERRED| workflowSvc
 
+    adapters --> adapterSecrets
     adapters --> github
     adapters --> dandi
     adapters --> figshare
@@ -120,8 +121,15 @@ soft or inferred link.  The dashed links are:
   found either way in the greps; drawn dashed rather than asserted.
 - `adapters -> workflowSvc` -- INFERRED: the adapters define
   `create_copy_task`, but the call target was not read.
-- `dandiCreds -> accountsapi` -- INFERRED and deliberately ambiguous: user
-  attributes may come from the accounts API or from Keycloak directly.
+- `restCtl -> adapters`, `adapters -> adapterSecrets`, `adapterSecrets ->
+  wsSecrets` -- unlike the rest of this diagram, drawn from the Django backend that
+  replaced the Flask server (`applications/workspaces/backend/workspaces/`). The
+  `/dandi` upload endpoints are served by the DANDI adapter
+  (`services/osbrepository_adapters/dandi/uploads.py`). It signs with the caller's own
+  key, sent as a cookie, or with the stored credentials the request's `username` names,
+  whose key it reads from the mounted workspaces secret `dandi-api-key-<name>`
+  (`services/osbrepository_adapters/adapter_secrets.py`;
+  ADR 0002, ADR 0003). The rest of the diagram still describes the Flask server.
 - `crudViews -> argo` -- the `delete_workflow` helper imported from
   CloudHarness `argo_service`, so the target is the Argo boundary rather than an
   internal component.

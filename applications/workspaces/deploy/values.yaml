@@ -64,8 +64,17 @@ harness:
     # sets the storage dedicated to a single workspace in Gb units (float)
     quota-ws-storage-max: 1
   secrets:
-    github-user:
+    # The repository adapters' credentials: one secret per credential, named <adapter>-<name>, as each
+    # adapter declares it (backend/workspaces/services/osbrepository_adapters/adapter_secrets.py). Check them
+    # with `python manage.py adapter_secrets check` in the pod.
+    # Null: set by the pipeline on every deploy, from the Codefresh variable of the same name in upper case
+    # with "_" for "-" (GITHUB_TOKEN). Where nothing sets one (a local deploy), CloudHarness fills it with random
+    # characters on the first deploy. The keys of the stored DANDI credentials, dandi-api-key-<name>, are
+    # declared in the values file of each environment that configures them (adapters.dandi.uploads.credentials).
+    # The GitHub token repositories are read with when the caller sends none of its own.
     github-token:
+    # Django's SECRET_KEY. "": CloudHarness generates it on the first deploy and keeps it across upgrades.
+    django-secret-key: ""
   dependencies:
     build:
       - cloudharness-base
@@ -176,3 +185,20 @@ workspace_size: 2Gi
 # applications. The run executes the notebooks' code in that image.
 notebook_run_image_registries:
   - gcr.io/metacellllc/
+# The repository adapters' deployment-specific settings (backend/workspaces/services/osbrepository_adapters).
+# Their credentials are secrets (harness.secrets above), not settings.
+adapters:
+  dandi:
+    uploads:
+      # The DANDI credentials OSB holds, by the name an upload request gives as `username`
+      # (POST /dandi/get_upload_urls and /dandi/validate_upload). Each lists the Keycloak clients (a token's
+      # `azp`) whose users may sign with it, and the DANDI deployment its key belongs to, as dandi-cli names it
+      # (dandi, dandi-sandbox, ember-dandi, ember-dandi-sandbox): the key is only ever sent there. The key is the
+      # workspaces secret dandi-api-key-<name>, declared null next to it so that the pipeline sets it. Names:
+      # lowercase letters, digits and hyphens. Empty: no stored credentials; only a caller that sends its own
+      # key, in the dandi-api-key cookie, may upload.
+      #   credentials:
+      #     some-consortium:
+      #       clients: [some-client]
+      #       instance: ember-dandi
+      credentials: {}

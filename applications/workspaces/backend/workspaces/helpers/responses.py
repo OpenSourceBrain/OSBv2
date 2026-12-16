@@ -24,6 +24,8 @@ from workspaces.exceptions import (
     NotFoundError,
     PageNotFound,
     ResourceNotAvailable,
+    ServiceUnavailable,
+    UpstreamError,
     VolumeNotReady,
 )
 
@@ -117,15 +119,13 @@ def add_exception_handlers(api):
             status=503,
         )
 
-    from workspaces.services.dandi.uploads import DandiFailed, DandiUnavailable
+    @api.exception_handler(ServiceUnavailable)
+    def service_unavailable(request, exc):
+        return api.create_response(request, str(exc) or "Service unavailable", status=503)
 
-    @api.exception_handler(DandiUnavailable)
-    def dandi_unavailable(request, exc):
-        return api.create_response(request, "DANDI uploads are not available right now", status=503)
-
-    @api.exception_handler(DandiFailed)
-    def dandi_failed(request, exc):
-        return api.create_response(request, str(exc), status=502)
+    @api.exception_handler(UpstreamError)
+    def upstream_error(request, exc):
+        return api.create_response(request, str(exc) or "Bad gateway", status=502)
 
     @api.exception_handler(Exception)
     def internal_error(request, exc):

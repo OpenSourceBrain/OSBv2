@@ -55,6 +55,8 @@ section index.
 | --- | --- |
 | ADR index, rules and template | [adr/README.md](adr/README.md) |
 | 0001. Record architecture decisions | [adr/0001-record-architecture-decisions.md](adr/0001-record-architecture-decisions.md) |
+| 0002. Keep adapter credentials in CloudHarness secrets, which a caller may override | [adr/0002-keep-adapter-credentials-in-cloudharness-secrets.md](adr/0002-keep-adapter-credentials-in-cloudharness-secrets.md) |
+| 0003. Select stored DANDI credentials by name, for the clients they are lent to | [adr/0003-select-stored-dandi-credentials-by-name-for-configured-clients.md](adr/0003-select-stored-dandi-credentials-by-name-for-configured-clients.md) |
 
 ## Topic notes and history
 

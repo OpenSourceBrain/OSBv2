@@ -2,6 +2,7 @@ from typing import Optional
 
 from ninja import File, Router, UploadedFile
 
+from workspaces.api import credentials
 from workspaces.api.docs import doc_responses, no_content
 from workspaces.api.security import bearer_auth
 from workspaces.exceptions import NotAuthorized, NotFoundError
@@ -18,6 +19,17 @@ from workspaces.utils.images import REPOSITORY_DIR, save_image
 router = Router()
 
 NOT_FOUND = {404: "The repository was not found."}
+
+# Reading a repository from its provider (credentials.repository_auth_token).
+READ_DOCS = {
+    **doc_responses(NOT_FOUND),
+    "parameters": [
+        credentials.cookie_parameter(
+            credentials.GITHUB_TOKEN_COOKIE,
+            "The caller's own GitHub token, to read a GitHub repository with instead of the deployment's.",
+        )
+    ],
+}
 
 
 @router.get(
@@ -60,12 +72,14 @@ def osbrepository_post(request, payload: OSBRepository):
 @router.get(
     "/description",
     response=str,
-    openapi_extra=doc_responses(NOT_FOUND),
+    openapi_extra=READ_DOCS,
     summary="Used to retrieve description for a repository.",
 )
 def get_description(request, uri: str, repository_type: RepositoryType, context: str):
     adapter = osbrepository_adapters.get_repository_adapter(
-        repository_type=repository_type, uri=uri
+        repository_type=repository_type,
+        uri=uri,
+        auth_token=credentials.repository_auth_token(request, repository_type),
     )
     if adapter is None:
         raise NotFoundError("The repository was not found.")
@@ -80,12 +94,14 @@ def get_description(request, uri: str, repository_type: RepositoryType, context:
 @router.get(
     "/info",
     response=RepositoryInfo,
-    openapi_extra=doc_responses(NOT_FOUND),
+    openapi_extra=READ_DOCS,
     summary="Used to retrieve a list of contexts of a repository.",
 )
 def get_info(request, uri: str, repository_type: RepositoryType):
     adapter = osbrepository_adapters.get_repository_adapter(
-        repository_type=repository_type, uri=uri
+        repository_type=repository_type,
+        uri=uri,
+        auth_token=credentials.repository_auth_token(request, repository_type),
     )
     if adapter is None:
         raise NotFoundError("The repository was not found.")
@@ -95,11 +111,12 @@ def get_info(request, uri: str, repository_type: RepositoryType):
 @router.get(
     "/{id}",
     response=OSBRepository,
-    openapi_extra=doc_responses(NOT_FOUND),
+    openapi_extra=READ_DOCS,
     summary="Used to retrieve a repository.",
 )
 def osbrepository_id_get(request, id: int, context: Optional[str] = None):
-    return osbrepository_service.get(request, id, context=context)
+    auth_token = credentials.repository_auth_token(request, osbrepository_service.repository_type(id))
+    return osbrepository_service.get(request, id, context=context, auth_token=auth_token)
 
 
 @router.put(

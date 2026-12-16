@@ -123,7 +123,11 @@ and check the new behaviour. Those are fixes of things that were broken on v2dev
   requires read access to the workspace;
 - a `user_id` in the body of `POST /workspace` and `POST /osbrepository` was
   stored as the owner, so a user could create objects in someone else's name:
-  only an administrator may now (403 otherwise).
+  only an administrator may now (403 otherwise);
+- any logged-in user could have OSB sign DANDI uploads with the key of whichever
+  Keycloak user the body's `username` named: `username` now names stored
+  credentials, used only for the Keycloak clients they are lent to (403 otherwise),
+  and any other caller must send its own key.
 
 To re-record (creates and deletes `osb-api-recording*` workspaces and a
 repository on the target, as a realm administrator), then refresh the provider
@@ -193,6 +197,42 @@ The Django admin (`/admin/`) is for OSB's administrators, the holders of the
 `administrator` realm role: the gatekeeper lets only them through, and the admin
 site (`workspaces/admin_site.py`) gives them superuser rights from their token,
 with no separate Django login. Logging out of the admin logs out of Keycloak.
+
+DANDI uploads (`/dandi/...`) are signed with the caller's own key when it sends
+one, in the `dandi-api-key` cookie. Otherwise the request's `username` names stored
+credentials among `adapters.dandi.uploads.credentials`, each lent only to the Keycloak
+clients it lists and only for uploads to its own DANDI deployment
+(`deploy/values-dev.yaml` and `values-prod.yaml` configure `maabcd-consortium`, lent to
+IDP's client `maabcd`, for `ember-dandi`).
+
+### Adapter credentials
+
+The deployment's credentials for the repository adapters are workspaces secrets
+named `<adapter>-<name>`, declared in each adapter's `secrets`
+(`backend/workspaces/services/osbrepository_adapters/adapter_secrets.py`):
+`github-token` in `deploy/values.yaml`, and one `dandi-api-key-<name>` per stored DANDI
+credentials, in the values file of the environment that configures them.
+
+- **Sources.** All are null: the dev and prod pipelines set them on every deploy from
+  the Codefresh variable of the same name in upper case (`GITHUB_TOKEN`,
+  `DANDI_API_KEY_MAABCD_CONSORTIUM`). Where nothing sets one, CloudHarness fills it
+  with random characters.
+- **Who chooses.** An adapter sends only the credential it is given, as `auth_token`,
+  and none without it. The API controllers choose it (`backend/workspaces/api/credentials.py`).
+  A caller may send its own `github-token` or `dandi-api-key` as a cookie of that name,
+  to act with its own rights. The cookies are ignored on requests a browser marks as
+  made by a page of another origin (`Sec-Fetch-Site`).
+
+To check the credentials after a deploy:
+
+```bash
+kubectl --context <ctx> -n <ns> exec deploy/workspaces -- python manage.py adapter_secrets list
+kubectl --context <ctx> -n <ns> exec deploy/workspaces -- python manage.py adapter_secrets check
+```
+
+`check` never prints a value. For the DANDI key, it also asks the key's own DANDI
+deployment whether it accepts the key, which catches the random value of a key never
+set.
 
 ### Processes and images
 

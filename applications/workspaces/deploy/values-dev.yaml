@@ -1,5 +1,9 @@
 harness:
   sentry: false
+  secrets:
+    # The key of the stored DANDI credentials maabcd-consortium (adapters.dandi.uploads.credentials below),
+    # set by the pipeline from the Codefresh variable DANDI_API_KEY_MAABCD_CONSORTIUM.
+    dandi-api-key-maabcd-consortium:
   database:
     size: 10Gi
     resources:
@@ -15,3 +19,13 @@ harness:
         memory: 750Mi
 
     
+# IDP (idp-arc) signs its users in through the Keycloak client `maabcd` (accounts realm, created when
+# idpArc.rootUrl is set) and uploads into the MAABCD consortium's dandisets on EMBER-DANDI with the
+# consortium's key, the stored credentials maabcd-consortium (its key: the secret declared above).
+adapters:
+  dandi:
+    uploads:
+      credentials:
+        maabcd-consortium:
+          clients: [maabcd]
+          instance: ember-dandi

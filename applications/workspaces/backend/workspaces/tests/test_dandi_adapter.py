@@ -9,7 +9,7 @@ import os
 import unittest
 
 from workspaces.schema import OSBRepository
-from workspaces.services.osbrepository_adapters.dandiadapter import DandiAdapter
+from workspaces.services.osbrepository_adapters.dandi import DandiAdapter
 
 try:
     import responses

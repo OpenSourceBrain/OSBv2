@@ -30,7 +30,8 @@ class BiomodelsAdapter:
     https://www.biomodels.org/
     """
 
-    def __init__(self, osbrepository, uri=None):
+    def __init__(self, osbrepository, uri=None, auth_token=None):
+        # auth_token: none is ever passed; BioModels is read anonymously.
         self.osbrepository = osbrepository
         self.uri = uri if uri else osbrepository.uri
         self.api_url = "https://www.biomodels.org"

@@ -199,7 +199,15 @@ comment: "deployment defaults, overridden per user or group in Keycloak").
   `applications/workspaces/deploy/values.yaml` is read by the server for
   `notebook_run_image_registries`
   (`applications/workspaces/server/workspaces/controllers/workspace_run_controller.py:59`,
-  via `CloudharnessConfig.get_configuration()["apps"]["workspaces"]`).
+  via `CloudharnessConfig.get_configuration()["apps"]["workspaces"]`), and for
+  `adapters`, the repository adapters' deployment-specific settings
+  (`applications/workspaces/backend/workspaces/services/osbrepository_adapters/utils.py`,
+  `adapter_config`). `adapters.dandi.uploads.credentials` names the stored DANDI
+  credentials an upload request may select by `username`: for each, the Keycloak clients
+  it is lent to and the DANDI deployment its key belongs to, the only one it is sent to.
+  The base file configures none; `values-dev.yaml` and `values-prod.yaml` configure
+  `maabcd-consortium` (lent to `maabcd`, for `ember-dandi`). The keys are secrets, not
+  settings (next section).
 
 ## The `CH_*` environment-variable convention
 
@@ -292,9 +300,37 @@ which is exactly why the layering above matters.
   `/var/run/secrets/kubernetes.io/serviceaccount` so the run pod has no service
   account token (`:133-135`, `:164-166`). Any new task type that runs third-party
   code needs the same treatment.
-- **No credentials in the DANDI path.** The DANDI key is read from a Keycloak user
-  attribute at call time and never returned or logged
-  (`applications/workspaces/server/workspaces/service/dandi_credentials.py:1-4`).
+- **`django-secret-key`** (workspaces, `harness.secrets`) is Django's `SECRET_KEY`
+  (`applications/workspaces/backend/django_baseapp/settings.py`, `_secret_key`). Its value
+  is `""`: CloudHarness generates a random value on the first deploy and keeps it on every
+  upgrade (a "random static" secret, CloudHarness >= 3.0), and does not export it to the
+  Codefresh pipelines. Without the mounted file (local runs, tests, the image build) the
+  settings fall back to Django's public `django-insecure-` development key.
+- **Repository adapter credentials are workspaces secrets**, one per credential, named
+  `<adapter>-<name>`: `github-token`, and one `dandi-api-key-<name>` per stored DANDI
+  credentials (`dandi-api-key-maabcd-consortium` in dev and prod)
+  (`applications/workspaces/backend/workspaces/services/osbrepository_adapters/adapter_secrets.py`;
+  ADR 0002, ADR 0003). An adapter declares each one in its `secrets` (the DANDI adapter's
+  come from `adapters.dandi.uploads.credentials`) and reads the mounted file on every use,
+  so a changed value applies without a restart.
+  - All are null, and the pipelines set them on every deploy from the Codefresh variable of
+    the same name in upper case, with `_` for `-`: `GITHUB_TOKEN`
+    (`deployment/codefresh-prod.yaml` still names it `GITHUB-TOKEN`) and
+    `DANDI_API_KEY_MAABCD_CONSORTIUM`. The DANDI secret is declared in `values-dev.yaml` and
+    `values-prod.yaml`, next to the credentials it belongs to, so the base file names no
+    partner. Define the variable in each pipeline before deploying. A variable the pipeline
+    doesn't define may reach the pod as its literal `${{...}}` (not verified against
+    Codefresh); OSB reports such a value as unset.
+    `github-user` and its `GITHUB_USER` variable are no longer used.
+  - Where nothing sets a null secret (a local deploy), CloudHarness fills it with random
+    characters on the first deploy, and uploads signed with it get a 503.
+  - `python manage.py adapter_secrets list|check` in the pod lists them and checks each
+    value without printing it. For each DANDI key, `check` also asks the key's own DANDI
+    deployment whether it accepts it.
+  - The API controllers decide when an adapter uses one of them, or instead the caller's
+    own credential, sent in a `github-token` or `dandi-api-key` cookie; see `auth-model.md`.
+- **No credentials in DANDI responses.** The DANDI key, the deployment's or the caller's,
+  is read at call time and never returned or logged (`osbrepository_adapters/dandi/uploads.py`).
 
 ## Every `values*.yaml` under `applications/`
 

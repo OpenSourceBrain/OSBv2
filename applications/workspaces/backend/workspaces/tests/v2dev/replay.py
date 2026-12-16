@@ -402,11 +402,8 @@ def strip_headers(path):
 
 
 def no_github_credentials():
-    """The adapters read GitHub credentials from a secret; recordings are made without."""
-    return mock.patch(
-        "workspaces.services.osbrepository_adapters.githubadapter.get_secret",
-        side_effect=Exception("no secret in tests"),
-    )
+    """GitHub is read anonymously, as the recordings were made: the controllers pass the adapters no token."""
+    return mock.patch("workspaces.api.credentials.repository_auth_token", return_value=None)
 
 
 # ---------------------------------------------------------------------------

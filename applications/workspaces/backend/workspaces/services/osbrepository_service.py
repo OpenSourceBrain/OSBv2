@@ -58,24 +58,29 @@ def get_entity(repository_id):
     return _queryset().filter(id=repository_id).first()
 
 
-def get(request, repository_id, context=None) -> OSBRepository:
-    """Read a repository, enriched with data fetched live from the provider."""
+def repository_type(repository_id):
+    """The repository's type, or None if there is no such repository."""
+    return models.OSBRepository.objects.filter(id=repository_id).values_list("repository_type", flat=True).first()
+
+
+def get(request, repository_id, context=None, auth_token=None) -> OSBRepository:
+    """Read a repository, enriched with data fetched live from the provider, with ``auth_token`` if given."""
     repository = get_entity(repository_id)
     if repository is None:
         raise NotFoundError(f"osbrepository with id {repository_id} not found.")
 
     # Normalizes the stored uri onto the in-memory instance.
-    osbrepository_adapters.adapter_for(repository)
+    osbrepository_adapters.adapter_for(repository, auth_token=auth_token)
     dto = to_dto(repository)
 
     dto.context_resources = osbrepository_adapters.get_resources(
-        osbrepository=dto, osbrepository_id=repository_id, context=context
+        osbrepository=dto, osbrepository_id=repository_id, context=context, auth_token=auth_token
     )
     dto.contexts = osbrepository_adapters.get_contexts(
-        uri=dto.uri, repository_type=dto.repository_type
+        uri=dto.uri, repository_type=dto.repository_type, auth_token=auth_token
     )
     dto.description = osbrepository_adapters.get_description(
-        osbrepository=dto, context=context
+        osbrepository=dto, context=context, auth_token=auth_token
     )
     return dto
 

@@ -1,4 +1,16 @@
+from cloudharness.utils.config import CloudharnessConfig
+
 from workspaces.schema import RepositoryResourceNode
+
+
+def adapter_config(adapter: str) -> dict:
+    """An adapter's settings: ``adapters.<adapter>`` in the workspaces values.yaml, ``{}`` when unset.
+
+    Deployment-specific choices (which clients an adapter serves) live there,
+    never in the adapter's code. Credentials don't: they are secrets (adapter_secrets).
+    """
+    workspaces = (CloudharnessConfig.get_configuration() or {}).get("apps", {}).get("workspaces") or {}
+    return (workspaces.get("adapters") or {}).get(adapter) or {}
 
 
 def find_in_tree(t, name):

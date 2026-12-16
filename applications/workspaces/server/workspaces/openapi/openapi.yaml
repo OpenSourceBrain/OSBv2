@@ -1158,9 +1158,10 @@ components:
                     description: The ETag S3 returned for this part's PUT.
         DandiUploadUrlsRequest:
             type: object
+            # Changed after the Flask app was retired, as the API's parity baseline: `username` is no longer
+            # required. It names stored credentials lent to the token's client (devdocs/adr/0003).
             required:
                 - instance
-                - username
                 - dandiset_id
                 - filename
                 - size
@@ -1176,10 +1177,10 @@ components:
                     description: The DANDI deployment, by its dandi-cli name.
                 username:
                     type: string
-                    minLength: 1
                     description: >-
-                        Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must
-                        belong to that deployment.
+                        The stored DANDI credentials to sign the upload with, by name, among those lent to
+                        the token's client. May be left out when the client may use only one; ignored when
+                        the caller sends its own key in the dandi-api-key cookie.
                 dandiset_id:
                     type: string
                     pattern: '^[0-9]{6}$'
@@ -1219,9 +1220,10 @@ components:
                     description: Set only when the deployment already held this content (parts is then empty).
         DandiValidateUploadRequest:
             type: object
+            # Changed after the Flask app was retired, as the API's parity baseline: `username` is no longer
+            # required. It names stored credentials lent to the token's client (devdocs/adr/0003).
             required:
                 - instance
-                - username
                 - dandiset_id
                 - path
             properties:
@@ -1235,10 +1237,10 @@ components:
                     description: The DANDI deployment, by its dandi-cli name.
                 username:
                     type: string
-                    minLength: 1
                     description: >-
-                        Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must
-                        belong to that deployment.
+                        The stored DANDI credentials to sign the upload with, by name, among those lent to
+                        the token's client. May be left out when the client may use only one; ignored when
+                        the caller sends its own key in the dandi-api-key cookie.
                 dandiset_id:
                     type: string
                     pattern: '^[0-9]{6}$'

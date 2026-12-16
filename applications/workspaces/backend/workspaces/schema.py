@@ -363,8 +363,9 @@ class DandiInstance(str, Enum):
 UUID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 DANDISET_PATTERN = r"^[0-9]{6}$"
 DANDI_USERNAME_DESCRIPTION = (
-    "Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong "
-    "to that deployment."
+    "The stored DANDI credentials to sign the upload with, by name, among those lent to the "
+    "token's client. May be left out when the client may use only one; ignored when the "
+    "caller sends its own key in the dandi-api-key cookie."
 )
 
 
@@ -383,7 +384,7 @@ class DandiUploadedPart(BaseSchema):
 
 class DandiUploadUrlsRequest(BaseSchema):
     instance: DandiInstance
-    username: str = Field(min_length=1, description=DANDI_USERNAME_DESCRIPTION)
+    username: Optional[str] = Field(None, description=DANDI_USERNAME_DESCRIPTION)
     dandiset_id: str = Field(
         max_length=6,
         pattern=DANDISET_PATTERN,
@@ -417,7 +418,7 @@ class DandiUploadUrlsResponse(BaseSchema):
 
 class DandiValidateUploadRequest(BaseSchema):
     instance: DandiInstance
-    username: str = Field(min_length=1, description=DANDI_USERNAME_DESCRIPTION)
+    username: Optional[str] = Field(None, description=DANDI_USERNAME_DESCRIPTION)
     dandiset_id: str = Field(max_length=6, pattern=DANDISET_PATTERN)
     upload_id: Optional[str] = Field(
         None,

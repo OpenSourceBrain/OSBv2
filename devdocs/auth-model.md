@@ -111,6 +111,62 @@ reader of a public workspace start a run.
 server tests `role="administrator"`. A user holding only `administrator` therefore still
 has their workspace quota enforced.
 
+### DANDI uploads
+
+`POST /dandi/get_upload_urls` and `POST /dandi/validate_upload` are served by the DANDI
+adapter of the Django backend
+(`applications/workspaces/backend/workspaces/services/osbrepository_adapters/dandi/uploads.py`),
+and decide from the verified token, the caller's cookie and the deployment's configuration,
+and from the request body only through the `username` it looks up (ADR 0003):
+
+- `authorized_uploader()` reads `sub` and `azp` from `auth.keycloak_token_claims()`
+  (`backend/workspaces/services/auth.py`), the claims `AuthClient.decode_token` verified
+  (signature, expiry, audience `web-client`). A caller known only from the gatekeeper
+  cookie (`request.user`) has no claims and gets a 403.
+- A caller that sends its own DANDI key, in the `dandi-api-key` cookie (see "Caller
+  credentials for the repository adapters" below), uploads with it, whatever its client
+  and whichever DANDI deployment it names. If DANDI refuses that key, the caller gets a
+  403.
+- Otherwise the upload is signed with the stored credentials the request's `username`
+  names, among `adapters.dandi.uploads.credentials`. Each set lists the Keycloak clients
+  it is lent to and the DANDI deployment its key belongs to; the key is the workspaces
+  secret `dandi-api-key-<name>`. Dev and prod configure `maabcd-consortium`, lent to
+  `maabcd` (IDP's client), for `ember-dandi`
+  (`applications/workspaces/deploy/values-dev.yaml` and `values-prod.yaml`).
+  - `username` is only looked up among the names lent to the token's client. Any other
+    name, unknown or lent to another client, gets the same 403 before any secret is read.
+  - An upload to another DANDI deployment than the key's gets a 403.
+  - A client lent exactly one set may leave `username` out. With several it gets a 400;
+    with none, a 403. The base `values.yaml` configures none.
+- The asset path is built from the caller's `sub`, and `validate_upload` refuses a path
+  outside it (403).
+
+### Caller credentials for the repository adapters
+
+A repository adapter sends only the credential it is given, as `auth_token`, and none
+without it. The API controllers choose it (`backend/workspaces/api/credentials.py`; ADR
+0002), taking a caller's own credential from a cookie: `github-token` or `dandi-api-key`.
+
+`caller_credential()` ignores the cookies on a request that a browser marks, in
+`Sec-Fetch-Site`, as made by a page of another origin (`cross-site`, or `same-site` for
+another OSB subdomain such as a notebook server). It reads them for `same-origin`, `none`
+and clients that send no such header. An `Authorization` header would prove nothing here:
+the gatekeeper is set to add one to the requests it forwards for a logged-in browser, from
+its session (gogatekeeper's `enable-authorization-header`, on by default and not overridden in OSB).
+
+- `GET /osbrepository/{id}`, `/osbrepository/info` and `/osbrepository/description` pass
+  a GitHub repository's adapter the caller's `github-token`, else the deployment's
+  (`Authorization: Bearer`). GitHub refusing the caller's token fails the request; there
+  is no fallback.
+- The same endpoints pass a DANDI, Figshare or BioModels adapter nothing, so it reads
+  anonymously. For DANDI, a caller's key may belong to another DANDI deployment than the
+  archive browsed.
+- DANDI uploads: see above.
+
+The portal would set such a cookie from JavaScript, so it cannot be `HttpOnly`. It should be
+host-only, with `Path=/proxy/workspaces/api`, `Secure` and `SameSite=Strict`, so that only
+the workspaces API receives it.
+
 ### accounts-api
 
 accounts-api is configured with `harness.secured: false` and its routes are role-mapped
@@ -128,6 +184,8 @@ for `administrator` on `/*` with `/api/openapi.json` white-listed
 | Anonymous (no bearer, or `Bearer undefined`) | public (`publicable`) workspaces, all OSB repositories, all tags; search is unfiltered but each object is authorised | no -- creation stamps `user_id` from `keycloak_user_id()`, which is `None` | 401 |
 | Registered user | own workspaces + public ones; resources of an authorised workspace | own workspaces, clones; repositories and tags | 401 |
 | `administrator` | all workspaces (`show_all=True` search), volume storage, resource counts | as above, for any workspace | allowed |
+| Token issued to a client listed under stored credentials in `adapters.dandi.uploads.credentials` (IDP's `maabcd`) | -- | DANDI uploads, signed with those credentials' key, under its own `sub` | -- |
+| Any verified token, with a `dandi-api-key` cookie | -- | DANDI uploads, signed with that key, under its own `sub` | -- |
 
 Sources for the table: the `is_authorized` / `search` implementations above,
 `crud_service.py:211-215` (`post` defaults `user_id` from `keycloak_user_id()`),
@@ -147,12 +205,20 @@ Sources for the table: the `is_authorized` / `search` implementations above,
   (`auth.py:33-36`); callers then see "no user" rather than a 401.
 - **Keycloak unreachable**: `get_auth_client()` raises `Exception("Keycloak not
   available")` (`auth.py:22-23`). This is a bare exception, so it surfaces as a 500 from
-  the workspaces server -- only the DANDI upload paths map Keycloak trouble to 503
-  (`DandiKeyUnavailable`, `workspaces/service/dandi_credentials.py:16-31`,
-  `workspaces/controllers/dandi_controller.py:75-81`). Do not assume a 503 means auth
-  trouble: the other 503 in the server is volume readiness
-  (`workspace_controller.py:121`, `:135-139`), and `503` is also what a missing DANDI key
-  returns.
+  the workspaces server. Do not assume a 503 means auth trouble: the 503s are volume
+  readiness (`workspace_controller.py:121`, `:135-139`), and DANDI uploads signed with
+  stored credentials whose key is missing or refused by DANDI (`DandiUnavailable` in
+  the Django backend's `services/osbrepository_adapters/dandi/uploads.py`; the cause goes
+  to the log only).
+- **DANDI upload refused with 403 for an IDP user**: if the caller sent a `dandi-api-key`
+  cookie, DANDI refused that key. Otherwise `username` names credentials not lent to
+  `maabcd`, or the upload goes to another DANDI deployment than the key's, or the token did
+  not verify, so it has no `azp` to check. `decode_token` requires the `web-client` audience. In
+  `applications/accounts/deploy/resources/realm.json`, a `maabcd` token gets it when IDP
+  requests the client's optional `{admin.role}-scope` (its `{admin.role}-audience`
+  mapper adds `web-client`). It may also get it from the default `roles` scope's
+  "audience resolve" mapper, when the user holds `web-client` client roles. Whether
+  IDP's tokens carry it has not been checked against a real token.
 - **Not authorised (identity known, permission missing)**: `NotAuthorized` from the
   service layer (`crud_service.py:48-49`) becomes 401 at the controller
   (`workspace_controller.py:131`), and the admin endpoints check the role themselves and

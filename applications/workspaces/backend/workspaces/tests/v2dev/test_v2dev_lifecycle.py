@@ -366,7 +366,20 @@ def _refresh(test, exchange, response, actual, submitted):
     test.assertFalse(found, "\n".join(found))
 
 
+def _dandi_upload_refused(test, exchange, response, actual, submitted):
+    # Flask had OSB sign with the DANDI key of whichever Keycloak user the body
+    # named, for any OSB token. The body's username now names stored credentials
+    # among those adapters.dandi.uploads.credentials lends to the token's client
+    # (none here; the recording's caller used the portal's), and the rest are
+    # refused before any key is read or path checked.
+    test.assertEqual(response.status_code, 403, actual)
+    test.assertIn("are available to tokens issued to", actual)
+    test.assertEqual(submitted, [])
+
+
 DIVERGENCES = {
+    "dandi urls unknown user": {"check": _dandi_upload_refused},
+    "dandi validate foreign path": {"check": _dandi_upload_refused},
     "repository update": {"check": _repository_update, "rollback": True},
     "resource update": {"check": _resource_update, "rollback": True},
     "resource read deleted": {"check": _gone},

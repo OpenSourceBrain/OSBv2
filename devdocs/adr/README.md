@@ -106,6 +106,8 @@ Append one line per ADR when the file is created. Keep it in numeric order.
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | accepted |
+| [0002](0002-keep-adapter-credentials-in-cloudharness-secrets.md) | Keep adapter credentials in CloudHarness secrets, which a caller may override | accepted |
+| [0003](0003-select-stored-dandi-credentials-by-name-for-configured-clients.md) | Select stored DANDI credentials by name, for the clients they are lent to | accepted |
 
 ## Related documents
 

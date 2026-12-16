@@ -4,11 +4,15 @@ from typing import List
 import requests
 
 from cloudharness import log as logger
-from cloudharness.utils.secrets import get_secret
 
 from workspaces.schema import GITRepositoryResource, RepositoryResourceNode, RepositoryInfo
 from workspaces.schema import ResourceOrigin
+from .adapter_secrets import AdapterSecret
 from .utils import add_to_tree
+
+# The deployment's GitHub token (the workspaces secret github-token), which raises GitHub's rate limit. The API
+# controllers pass it as auth_token when the caller sends no token of its own (workspaces/api/credentials.py).
+TOKEN = AdapterSecret("github", "token", "the GitHub token OSB reads repositories with when the caller sends none")
 
 
 def _clean_url_and_end_with_slash(url):
@@ -20,8 +24,12 @@ def _clean_url_and_end_with_slash(url):
 
 
 class GitHubAdapter:
-    def __init__(self, osbrepository, uri=None):
+    secrets = (TOKEN,)
+
+    def __init__(self, osbrepository, uri=None, auth_token=None):
         self.osbrepository = osbrepository
+        # Sent as given, or no credentials at all.
+        self._headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
         self.uri = uri if uri else osbrepository.url
         self.api_url = _clean_url_and_end_with_slash(
             self.uri.replace("https://github.com/",
@@ -30,18 +38,7 @@ class GitHubAdapter:
         self.download_base_url = _clean_url_and_end_with_slash(self.uri)
 
     def get_json(self, uri):
-        try:
-            gh_user = get_secret("github-user")
-        except:
-            gh_user = None
-        try:
-            gh_token = get_secret("github-token")
-        except:
-            gh_token = None
-        r = requests.get(
-            uri,
-            auth=(gh_user, gh_token)
-        )
+        r = requests.get(uri, headers=self._headers)
         if r.status_code == 200:
             return r.json()
         elif r.status_code == 403:

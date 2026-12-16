@@ -21,7 +21,8 @@ class FigShareAdapter:
     https://docs.figshare.com/
     """
 
-    def __init__(self, osbrepository, uri=None):
+    def __init__(self, osbrepository, uri=None, auth_token=None):
+        # auth_token: none is ever passed; the adapter reads public articles only.
         self.osbrepository = osbrepository
         self.uri = uri if uri else osbrepository.uri
         # even for different figshare "instances", the IDs remain the same, and

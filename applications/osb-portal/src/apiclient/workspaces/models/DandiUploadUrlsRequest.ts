@@ -26,11 +26,11 @@ export interface DandiUploadUrlsRequest {
      */
     instance: DandiUploadUrlsRequestInstanceEnum;
     /**
-     * Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.
+     * The stored DANDI credentials to sign the upload with, by name, among those lent to the token's client. May be left out when the client may use only one; ignored when the caller sends its own key in the dandi-api-key cookie.
      * @type {string}
      * @memberof DandiUploadUrlsRequest
      */
-    username: string;
+    username?: string;
     /**
      * The dandiset to upload into, chosen by the client.
      * @type {string}
@@ -79,7 +79,7 @@ export function DandiUploadUrlsRequestFromJSONTyped(json: any, ignoreDiscriminat
     return {
         
         'instance': json['instance'],
-        'username': json['username'],
+        'username': !exists(json, 'username') ? undefined : json['username'],
         'dandisetId': json['dandiset_id'],
         'filename': json['filename'],
         'size': json['size'],

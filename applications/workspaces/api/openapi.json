@@ -1057,6 +1057,15 @@
               "type": "string"
             },
             "required": true
+          },
+          {
+            "in": "cookie",
+            "name": "github-token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own GitHub token, to read a GitHub repository with instead of the deployment's. Ignored on a request a browser marks as made by a page of another origin (Sec-Fetch-Site other than same-origin or none)."
           }
         ],
         "responses": {
@@ -1108,6 +1117,15 @@
               "type": "string"
             },
             "required": true
+          },
+          {
+            "in": "cookie",
+            "name": "github-token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own GitHub token, to read a GitHub repository with instead of the deployment's. Ignored on a request a browser marks as made by a page of another origin (Sec-Fetch-Site other than same-origin or none)."
           }
         ],
         "responses": {
@@ -1159,6 +1177,15 @@
               "title": "Context"
             },
             "required": false
+          },
+          {
+            "in": "cookie",
+            "name": "github-token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own GitHub token, to read a GitHub repository with instead of the deployment's. Ignored on a request a browser marks as made by a page of another origin (Sec-Fetch-Site other than same-origin or none)."
           }
         ],
         "responses": {
@@ -1782,7 +1809,17 @@
       "post": {
         "operationId": "workspaces_api_get_upload_urls",
         "summary": "Reserve an upload into a dandiset and return presigned part URLs. OSB builds the asset path from the caller's id.",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "dandi-api-key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own DANDI API key, to sign the upload with instead of stored credentials. Ignored on a request a browser marks as made by a page of another origin (Sec-Fetch-Site other than same-origin or none)."
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -1795,19 +1832,19 @@
             }
           },
           "400": {
-            "description": "A missing or invalid field, or an unknown instance."
+            "description": "A missing or invalid field, or an unknown instance; or no username while the caller's client may use several stored credentials."
           },
           "401": {
             "description": "Missing or invalid OSB token."
           },
           "403": {
-            "description": "The path does not belong to the caller."
+            "description": "Without a dandi-api-key cookie, no stored credentials of that username are lent to the token's client, or the instance is not the one their key belongs to; with one, DANDI refused that key; or the path does not belong to the caller."
           },
           "502": {
             "description": "The DANDI deployment refused or failed the call."
           },
           "503": {
-            "description": "Uploads are not available (no key for that user, or Keycloak unreachable)."
+            "description": "The stored credentials are not available (their key or instance is not configured, or DANDI refused the key)."
           }
         },
         "description": "Upload reserved: presigned S3 part URLs the client PUTs to directly, or, when the deployment already holds this content, no parts and the existing blob_id.",
@@ -1835,7 +1872,17 @@
       "post": {
         "operationId": "workspaces_api_validate_upload",
         "summary": "Complete the multipart upload, validate the blob and register the asset in the dandiset's draft.",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "dandi-api-key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own DANDI API key, to sign the upload with instead of stored credentials. Ignored on a request a browser marks as made by a page of another origin (Sec-Fetch-Site other than same-origin or none)."
+          }
+        ],
         "responses": {
           "201": {
             "description": "Created",
@@ -1848,19 +1895,19 @@
             }
           },
           "400": {
-            "description": "A missing or invalid field, or an unknown instance."
+            "description": "A missing or invalid field, or an unknown instance; or no username while the caller's client may use several stored credentials."
           },
           "401": {
             "description": "Missing or invalid OSB token."
           },
           "403": {
-            "description": "The path does not belong to the caller."
+            "description": "Without a dandi-api-key cookie, no stored credentials of that username are lent to the token's client, or the instance is not the one their key belongs to; with one, DANDI refused that key; or the path does not belong to the caller."
           },
           "502": {
             "description": "The DANDI deployment refused or failed the call."
           },
           "503": {
-            "description": "Uploads are not available (no key for that user, or Keycloak unreachable)."
+            "description": "The stored credentials are not available (their key or instance is not configured, or DANDI refused the key)."
           }
         },
         "tags": [
@@ -3213,10 +3260,16 @@
             "$ref": "#/components/schemas/DandiInstance"
           },
           "username": {
-            "description": "Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.",
-            "minLength": 1,
-            "title": "Username",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stored DANDI credentials to sign the upload with, by name, among those lent to the token's client. May be left out when the client may use only one; ignored when the caller sends its own key in the dandi-api-key cookie.",
+            "title": "Username"
           },
           "dandiset_id": {
             "description": "The dandiset to upload into, chosen by the client.",
@@ -3242,7 +3295,6 @@
         },
         "required": [
           "instance",
-          "username",
           "dandiset_id",
           "filename",
           "size",
@@ -3332,10 +3384,16 @@
             "$ref": "#/components/schemas/DandiInstance"
           },
           "username": {
-            "description": "Keycloak user whose DANDI_API_KEY attribute signs the upload; the key must belong to that deployment.",
-            "minLength": 1,
-            "title": "Username",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stored DANDI credentials to sign the upload with, by name, among those lent to the token's client. May be left out when the client may use only one; ignored when the caller sends its own key in the dandi-api-key cookie.",
+            "title": "Username"
           },
           "dandiset_id": {
             "maxLength": 6,
@@ -3395,7 +3453,6 @@
         },
         "required": [
           "instance",
-          "username",
           "dandiset_id",
           "path"
         ],

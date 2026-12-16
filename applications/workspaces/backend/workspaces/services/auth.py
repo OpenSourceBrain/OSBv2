@@ -50,19 +50,29 @@ def keycloak_user_id(request=None):
     return None
 
 
-def token_realm_roles() -> set:
-    """Realm roles carried by the caller's token; empty without a valid one.
+def keycloak_token_claims() -> dict | None:
+    """Claims of the caller's token, or ``None`` without a valid one.
 
-    ``decode_token`` verifies the token, and reading the roles from it needs no
-    call to Keycloak, unlike ``is_administrator``.
+    ``decode_token`` verifies the token (signature, expiry, audience), so the
+    claims can be trusted. Unlike ``keycloak_user_id`` there is no fallback: a
+    caller recognised only through ``request.user`` has no claims.
     """
     authentication_token = get_authentication_token()
     if not authentication_token:
-        return set()
+        return None
     try:
-        claims = AuthClient.decode_token(authentication_token.split(" ")[-1]) or {}
+        return AuthClient.decode_token(authentication_token.split(" ")[-1]) or None
     except Exception:
-        return set()
+        return None
+
+
+def token_realm_roles() -> set:
+    """Realm roles carried by the caller's token; empty without a valid one.
+
+    Reading the roles from the token needs no call to Keycloak, unlike
+    ``is_administrator``.
+    """
+    claims = keycloak_token_claims() or {}
     return set((claims.get("realm_access") or {}).get("roles") or [])
 
 

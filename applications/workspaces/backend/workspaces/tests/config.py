@@ -1,7 +1,10 @@
 """Run code against a cloud-harness configuration, as a deployment provides it."""
 
+import copy
 import os
+import tempfile
 from contextlib import contextmanager
+from unittest import mock
 
 import yaml
 from cloudharness.utils.config import CloudharnessConfig
@@ -27,3 +30,26 @@ def cloudharness_config(path=ALLVALUES):
             del CloudharnessConfig.apps
         if saved_apps is not None:
             CloudharnessConfig.apps = saved_apps
+
+
+@contextmanager
+def workspaces_config(**settings):
+    """The test allvalues.yaml, with ``settings`` added to the workspaces values
+    (e.g. ``adapters={...}``), as a deployment's values.yaml would."""
+    with cloudharness_config() as values:
+        values["apps"]["workspaces"].update(copy.deepcopy(settings))
+        yield values
+
+
+@contextmanager
+def mounted_secrets(files, app="workspaces"):
+    """The CloudHarness secrets of ``app`` as a deployment mounts them: one file per secret, ``files`` mapping
+    each name to its content. Yields the application's secrets directory, to change or remove them."""
+    with tempfile.TemporaryDirectory() as root:
+        directory = os.path.join(root, app)
+        os.makedirs(directory)
+        for name, content in files.items():
+            with open(os.path.join(directory, name), "w") as handle:
+                handle.write(content)
+        with mock.patch("cloudharness.utils.secrets.SECRETS_PATH", root):
+            yield directory

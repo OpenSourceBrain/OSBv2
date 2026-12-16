@@ -1,5 +1,6 @@
 """Upload calls to a DANDI deployment. Every call is given the deployment's API URL, the key and the
-dandiset; this module holds no credentials. (dandiadapter.py only reads from the public archive.)
+dandiset; this module holds no credentials (uploads.py reads the key). adapter.py only reads from the
+public archive.
 """
 import mimetypes
 
@@ -22,6 +23,10 @@ class DandiError(RuntimeError):
     """A DANDI or S3 call failed. The message carries the response body, never a key."""
 
 
+class DandiKeyRejected(DandiError):
+    """DANDI answered 401 to a signed call: the key is not one of that deployment's (or was never set)."""
+
+
 # (connect, read) seconds. Without one, a call DANDI or S3 never answers holds a server worker forever.
 DANDI_REQUEST_TIMEOUT = (15, 90)
 
@@ -30,8 +35,10 @@ def _headers(api_key: str) -> dict:
     return {"Authorization": f"token {api_key}"}
 
 
-def _check(resp, what: str):
+def _check(resp, what: str, signed: bool = True):
     """Keeps DANDI's explanation of a failure, which raise_for_status() drops (never the request)."""
+    if signed and resp.status_code == 401:
+        raise DandiKeyRejected(f"DANDI {what} refused the key: HTTP 401: {resp.text[:200]}")
     if not resp.ok:
         raise DandiError(f"DANDI {what} failed: HTTP {resp.status_code}: {resp.text[:1000]}")
     return resp
@@ -110,7 +117,7 @@ def complete_upload(api_url: str, api_key: str, upload_id: str, parts: list) -> 
         data=completion["body"],
         headers={"Content-Type": "text/xml"},
     )
-    _check(s3_resp, "S3 complete-multipart")
+    _check(s3_resp, "S3 complete-multipart", signed=False)
     return {"status": s3_resp.status_code}
 
 
@@ -174,3 +181,17 @@ def get_asset_by_path(api_url: str, api_key: str, dandiset_id: str, path: str) -
 def asset_download_url(api_url: str, asset_id: str) -> str:
     """The asset's download endpoint (redirects to S3). Needs a key while the dandiset is embargoed."""
     return f"{api_url}/assets/{asset_id}/download/"
+
+
+def key_accepted(api_url: str, api_key: str) -> bool | None:
+    """Whether the deployment accepts the key, or None if it could not be asked.
+
+    GET /auth/token/ answers 200 to a valid key and 401 to any other: dandi-cli checks a key the same way.
+    """
+    try:
+        resp = requests.get(f"{api_url}/auth/token/", headers=_headers(api_key), timeout=DANDI_REQUEST_TIMEOUT)
+    except requests.RequestException:
+        return None
+    if resp.ok:
+        return True
+    return False if resp.status_code in (401, 403) else None

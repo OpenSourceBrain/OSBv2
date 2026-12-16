@@ -40,3 +40,14 @@ class ResourceNotAvailable(Exception):
 
 class VolumeNotReady(Exception):
     """The workspace volume is not bound yet -> 503, the client should retry."""
+
+
+class ServiceUnavailable(Exception):
+    """Something the operation needs is missing or unreachable -> 503.
+
+    The message is the response body: keep the cause, ours to fix, in the log.
+    """
+
+
+class UpstreamError(Exception):
+    """An external service refused or failed a call -> 502, with its explanation."""

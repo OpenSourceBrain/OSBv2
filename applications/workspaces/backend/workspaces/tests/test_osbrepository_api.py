@@ -2,6 +2,7 @@ from unittest import mock
 
 from workspaces import models
 from workspaces.schema import RepositoryInfo, RepositoryResourceNode, ResourceOrigin
+from workspaces.tests.config import mounted_secrets
 from workspaces.tests.utils import ApiTestCase, make_repository, make_user
 
 OWNER = "owner-kc-id"
@@ -26,11 +27,15 @@ class OSBRepositoryReadTest(ApiTestCase):
     def setUp(self):
         super().setUp()
         self.adapter = fake_adapter()
-        self._patch(
+        self.get_adapter = self._patch(
             "workspaces.services.osbrepository_adapters.get_repository_adapter",
             return_value=self.adapter,
         )
         self.repository = make_repository(default_context="main")
+
+    def auth_tokens(self):
+        """The auth_token values the adapters were built with."""
+        return {call.kwargs.get("auth_token") for call in self.get_adapter.call_args_list}
 
     def test_listing_is_public(self):
         response = self.get("/osbrepository")
@@ -64,6 +69,33 @@ class OSBRepositoryReadTest(ApiTestCase):
     def test_read_honours_the_requested_context(self):
         response = self.get(f"/osbrepository/{self.repository.id}", context="develop")
         self.assertEqual(response.json()["description"], "README of develop")
+
+    # -- the credentials passed to the adapter (api/credentials.py) --------------
+
+    def test_the_callers_github_token_is_passed_to_the_adapter(self):
+        with mounted_secrets({"github-token": "deployment-token"}):
+            self.get(f"/osbrepository/{self.repository.id}", COOKIES={"github-token": "caller-token"})
+        self.assertEqual(self.auth_tokens(), {"caller-token"})
+
+    def test_without_one_the_deployments_github_token_is_passed(self):
+        with mounted_secrets({"github-token": "deployment-token"}):
+            self.get(f"/osbrepository/{self.repository.id}")
+        self.assertEqual(self.auth_tokens(), {"deployment-token"})
+
+    def test_info_and_description_pass_it_too(self):
+        cookies = {"github-token": "caller-token"}
+        uri = "https://github.com/OpenSourceBrain/OSBv2"
+        self.get("/osbrepository/info", uri=uri, repository_type="github", COOKIES=cookies)
+        self.get("/osbrepository/description", uri=uri, repository_type="github", context="main", COOKIES=cookies)
+        self.assertEqual(self.auth_tokens(), {"caller-token"})
+
+    def test_a_dandi_repository_is_read_with_no_token(self):
+        repository = make_repository(
+            name="Allen", repository_type="dandi", uri="https://dandiarchive.org/dandiset/000029"
+        )
+        with mounted_secrets({"github-token": "deployment-token", "dandi-api-key": "deployment-key"}):
+            self.get(f"/osbrepository/{repository.id}", COOKIES={"github-token": "t", "dandi-api-key": "k"})
+        self.assertEqual(self.auth_tokens(), {None})
 
     def test_missing_repository_is_a_404(self):
         self.assertEqual(self.get("/osbrepository/999").status_code, 404)
